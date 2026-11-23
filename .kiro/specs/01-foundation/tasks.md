@@ -12,7 +12,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 1.2_
   - [x] 1.4 Add `.env.example`, extend `.gitignore` (`node_modules/`, `cdk.out/`, `coverage/`, `*.keystore`, `key.properties`) without touching `.kiro`, and add `docs/ASSET_LICENSES.md`
     - _Requirements: 1.3, 1.4, 6.6_
-  - [ ] 1.5 Add `.github/workflows/ci.yml`: analyze, `vesper_core` tests (KIRI_RUNS=300), app widget tests, and `flutter build web --wasm` on push to `develop` and on PRs
+  - [x] 1.5 Add `.github/workflows/ci.yml`: analyze, `vesper_core` tests (KIRI_RUNS=300), app widget tests, and `flutter build web --wasm` on push to `develop` and on PRs
     - _Requirements: 1.5_
   - [ ] 1.6 Spike: confirm Drift + sqlite3 WASM with FTS5 runs on Chrome, Edge and Firefox (`flutter run -d chrome`), and record the result in `design.md`
     - _Requirements: 3.1, 3.2_
