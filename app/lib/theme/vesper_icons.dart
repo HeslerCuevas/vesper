@@ -19,6 +19,7 @@ abstract final class VesperIcons {
   static const IconData voice = LucideIcons300.micVocal;
   static const IconData waveform = LucideIcons300.audioLines;
   static const IconData edit = LucideIcons300.pencil;
+  static const IconData back = LucideIcons300.arrowLeft;
 
   /// Pinning keeps a memory crisp. It replaces "archive": nothing in Vesper is
   /// archived away (GR-03).

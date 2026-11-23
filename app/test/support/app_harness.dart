@@ -47,6 +47,11 @@ Future<void> loadVesperFonts() async {
     }
     await loader.load();
   }
+  final lucide = FontLoader('packages/lucide_icons_flutter/Lucide300')
+    ..addFont(
+      rootBundle.load('packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf'),
+    );
+  await lucide.load();
   _fontsLoaded = true;
 }
 
@@ -64,6 +69,7 @@ Future<VesperDatabase> pumpVesper(
   SettingsState settings = const SettingsState(),
   VesperDatabase? database,
   List<Override> overrides = const [],
+  GlobalKey? captureKey,
 }) async {
   await tester.runAsync(loadVesperFonts);
   final db = database ?? memoryDatabase();
@@ -82,7 +88,9 @@ Future<VesperDatabase> pumpVesper(
         initialSettingsProvider.overrideWithValue(settings),
         ...overrides,
       ],
-      child: const VesperApp(),
+      child: captureKey == null
+          ? const VesperApp()
+          : RepaintBoundary(key: captureKey, child: const VesperApp()),
     ),
   );
   await tester.pump(const Duration(milliseconds: 300));

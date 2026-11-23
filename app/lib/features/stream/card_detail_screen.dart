@@ -1,15 +1,46 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../placeholders/placeholder_screen.dart';
+import '../../app/sections.dart';
+import '../../theme/vesper_icons.dart';
+import '../../theme/vesper_metrics.dart';
+import 'memory_detail.dart';
+import 'stream_chrome.dart';
 
-/// Full-screen memory on phones. Task 7 fills it with the real detail view.
+/// A memory full screen, on phones.
 class CardDetailScreen extends StatelessWidget {
   const CardDetailScreen({required this.cardId, super.key});
 
   final String cardId;
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-    body: PlaceholderScreen(title: 'A memory', line: 'The full memory opens here.'),
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(VesperMetrics.s2, VesperMetrics.s2, 0, 0),
+            child: QuietIconButton(
+              icon: VesperIcons.back,
+              label: 'Back',
+              onTap: () =>
+                  context.canPop() ? context.pop() : context.go(VesperSections.stream.path),
+            ),
+          ),
+          Expanded(
+            child: MemoryDetail(
+              cardId: cardId,
+              padding: const EdgeInsets.fromLTRB(
+                VesperMetrics.s5,
+                VesperMetrics.s2,
+                VesperMetrics.s5,
+                VesperMetrics.s5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
   );
 }

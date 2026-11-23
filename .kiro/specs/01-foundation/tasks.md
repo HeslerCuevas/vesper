@@ -77,10 +77,10 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [x] 6.5 Widget tests at 390×844, 1280×720 and 1440×900, each also at 1.3× text scale: no overflow, correct navigation type
     - _Requirements: 5.7_
 
-- [ ] 7. Index Card (static) and stream
-  - [ ] 7.1 `IndexCard` widget matching `docs/design-reference/`: 20/24 dp padding, hairline `rounded-xl`, serif title, 2-3 line excerpt, optional warm-stone bar waveform, quiet timestamp. No badges, no chip rows, no mono stamps; actions live in the drawer
+- [x] 7. Index Card (static) and stream
+  - [x] 7.1 `IndexCard` widget matching `docs/design-reference/`: 20/24 dp padding, hairline `rounded-xl`, serif title, 2-3 line excerpt, optional warm-stone bar waveform, quiet timestamp. No badges, no chip rows, no mono stamps; actions live in the drawer
     - _Requirements: 4.1, 4.3_
-  - [ ] 7.2 `CaptureStream` with hero, three tabs (`Today`, `All memories`, `Pinned`), responsive columns (1 / 2 / 2 / 2), the inline capture card (mobile) and quick-capture bar (desktop), using lazy slivers and reading from `CardRepository`
+  - [x] 7.2 `CaptureStream` with hero, three tabs (`Today`, `All memories`, `Pinned`), responsive columns (1 / 2 / 2 / 2), the inline capture card (mobile) and quick-capture bar (desktop), using lazy slivers and reading from `CardRepository`
     - _Requirements: 5.1_
 
 - [ ] 8. Effects infrastructure, mist and lantern
