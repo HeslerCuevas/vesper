@@ -65,6 +65,13 @@ Never use `google_fonts` runtime fetching. Fonts are bundled assets.
 
 ## Network note for this dev machine
 
+`flutter` is a `.bat` on Windows, so cmd eats `^` in arguments:
+`flutter pub add drift:^2.35.4` silently pins `drift: 2.35.4`. Run `flutter pub add <name>`
+without a version (pub writes `^latest`), or edit `pubspec.yaml` by hand.
+
+Before any `pub add` / `pub upgrade`, run `dart tool/normalize_lockfiles.dart --mirror`
+(lockfiles committed with pub.dev URLs otherwise conflict with the mirror).
+
 pub.dev and Google endpoints reset TLS on the developer's network. Until that's fixed,
 run pub commands with `PUB_HOSTED_URL=https://pub.flutter-io.cn` set for the command
 only. Never commit that setting, and never set it in GitHub Actions (CI uses pub.dev).
