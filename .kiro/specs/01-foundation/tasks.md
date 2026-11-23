@@ -53,7 +53,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [x] 4.6 Benchmark test: inserting into a 1,000-card vault takes under 50 ms (p95). Measured Nov 23 on a file-backed DB (Windows dev laptop): p50 11.6 ms, p95 12.9 ms
     - _Requirements: 3.3_
 
-- [ ] 5. Design system and theme (re-done Nov 23 after the user rejected the first three mockups and approved the reference screens in `docs/design-reference/`)
+- [x] 5. Design system and theme (re-done Nov 23 after the user rejected the first three mockups and approved the reference screens in `docs/design-reference/`)
   - [x] 5.1 Bundle Source Serif 4 and Inter (TTF + OFL.txt) from their official releases, add `lucide_icons_flutter` (1.5 px weight) behind `VesperIcons`, remove Newsreader and JetBrains Mono, declare the fonts in `pubspec.yaml`, and record everything in `ASSET_LICENSES.md`
     - _Requirements: 4.2, 4.3_
   - [x] 5.2 Palette in `vesper_core` (`VesperPalette`, one terracotta accent), `VesperColors` / `VesperTokens`, `VesperTypography` (serif + sans, tabular figures), `VesperMetrics` and `ThemeData`; rewrite the steering docs (`design-system.md`, `ux-guardrails.md`, `responsive.md`)
@@ -62,7 +62,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 4.6_
   - [x] 5.4 Tests: every text token / surface pair and the Capture label pass 4.5:1, the PBT floors hold on the new palette, and `design_rules_test.dart` blocks emojis, middots, all-caps labels, monospace, raw colors, shadows, stray gradients and colored card borders
     - _Requirements: 4.1, 4.2, 4.3, 4.5_
-  - [ ] 5.5 **Replace the three old mockups with one HTML file, `docs/mockups/vesper-refined.html`** (390 px and 1280 px), matching `docs/design-reference/`. **Stop for the user's visual confirmation before tasks 6 and 7.**
+  - [x] 5.5 **Replace the three old mockups with one HTML file, `docs/mockups/vesper-refined.html`** (390 px and 1280 px), matching `docs/design-reference/`. **Stop for the user's visual confirmation before tasks 6 and 7.**
     - _Requirements: 4.1, 4.4_
 
 - [x] 6. Responsive shell and navigation
