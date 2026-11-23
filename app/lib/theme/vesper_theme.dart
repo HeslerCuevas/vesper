@@ -92,7 +92,12 @@ abstract final class VesperTheme {
           (states) =>
               states.contains(WidgetState.selected) ? VesperColors.accent : VesperColors.elevated,
         ),
-        trackOutlineColor: const WidgetStatePropertyAll(Color(0x00000000)),
+        // Off-state outline at about 3.6:1 on the drawer, so the control is visible.
+        trackOutlineColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? const Color(0x00000000)
+              : VesperColors.textSecondary.withValues(alpha: 0.7),
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

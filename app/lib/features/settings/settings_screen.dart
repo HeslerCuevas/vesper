@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
-import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import 'guest_vault_row.dart';
@@ -91,11 +90,7 @@ class _SettingRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: VesperMetrics.s4),
-          Switch(
-            value: value,
-            onChanged: onChanged,
-            trackOutlineColor: const WidgetStatePropertyAll(VesperColors.hairline),
-          ),
+          Switch(value: value, onChanged: onChanged),
         ],
       ),
     );

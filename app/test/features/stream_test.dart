@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesper/app/providers.dart';
 import 'package:vesper/app/router.dart';
 import 'package:vesper/app/shell/vesper_shell.dart';
 import 'package:vesper/data/cards/card_repository.dart';
@@ -15,6 +16,7 @@ import 'package:vesper/features/stream/index_card.dart';
 import 'package:vesper/features/stream/stream_chrome.dart';
 import 'package:vesper/features/stream/stream_providers.dart';
 import 'package:vesper/features/stream/waveform_bars.dart';
+import 'package:vesper/theme/vesper_colors.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
@@ -238,6 +240,40 @@ void main() {
   });
 
   group('capture surface', () {
+    stream('the active tab has a terracotta underline as wide as its label', (tester) async {
+      await _pumpStream(tester);
+      final underline = find.descendant(
+        of: find.byType(StreamTabs),
+        matching: find.byWidgetPredicate(
+          (w) =>
+              w is AnimatedContainer &&
+              (w.decoration as BoxDecoration?)?.color == VesperColors.accent,
+        ),
+      );
+      expect(underline, findsOneWidget);
+      final label = tester.getSize(
+        find.descendant(of: find.byType(StreamTabs), matching: find.text('Today')),
+      );
+      final size = tester.getSize(underline);
+      expect(size.height, 2);
+      expect(size.width, closeTo(label.width, 1));
+    });
+
+    stream('phones have a Capture button in the top bar that focuses the capture card', (
+      tester,
+    ) async {
+      await _pumpStream(tester, screen: TestScreen.phone);
+      final button = find.byWidgetPredicate((w) => w is QuietIconButton && w.filled);
+      expect(button, findsOneWidget);
+      await tester.tap(button);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 150));
+      }
+      expect(find.byType(InlineCaptureCard), findsOneWidget);
+      final container = ProviderScope.containerOf(tester.element(find.byType(VesperShell)));
+      expect(container.read(captureFocusNodeProvider).hasFocus, isTrue);
+    });
+
     stream('phones end the stream with the inline capture card', (tester) async {
       await _pumpStream(tester, screen: TestScreen.phone);
       await tester.dragUntilVisible(
@@ -300,6 +336,31 @@ void main() {
       expect(
         find.descendant(of: drawer, matching: find.text('A softer way to begin')),
         findsOneWidget,
+      );
+    });
+
+    stream('the drawer skips a note that is about to fade away', (tester) async {
+      await _pumpStream(
+        tester,
+        cards: [
+          makeCard(
+            'fading',
+            createdAt: DateTime(2025, 11, 19, 21, 28),
+            headline: 'Parking: level 3, row F',
+            text: 'Parked on level 3.',
+            expiresAt: DateTime(2025, 11, 19, 21, 38),
+          ),
+          ..._cards(),
+        ],
+      );
+      final drawer = find.byType(DetailDrawer);
+      expect(
+        find.descendant(of: drawer, matching: find.text('The room after rain')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: drawer, matching: find.text('Parking: level 3, row F')),
+        findsNothing,
       );
     });
 

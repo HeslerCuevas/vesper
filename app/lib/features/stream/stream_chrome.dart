@@ -14,13 +14,21 @@ import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import 'stream_providers.dart';
 
-/// A 32 dp outline icon button with a 48 dp touch target.
+/// A 32 dp outline icon button with a 48 dp touch target. [filled] is the terracotta
+/// Capture variant (white on the deeper fill, 5.05:1).
 class QuietIconButton extends StatelessWidget {
-  const QuietIconButton({required this.icon, required this.label, required this.onTap, super.key});
+  const QuietIconButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+    super.key,
+  });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+  final bool filled;
 
   @override
   Widget build(BuildContext context) => Pressable(
@@ -34,23 +42,35 @@ class QuietIconButton extends StatelessWidget {
           width: VesperMetrics.iconButton,
           height: VesperMetrics.iconButton,
           decoration: BoxDecoration(
-            color: state.hovered ? VesperColors.elevated : VesperColors.canvas,
+            color: filled
+                ? VesperColors.accentFill
+                : (state.hovered ? VesperColors.elevated : VesperColors.canvas),
             borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
             border: Border.all(color: VesperColors.hairline),
           ),
-          child: Icon(icon, size: VesperMetrics.iconSmall, color: VesperColors.textPrimary),
+          child: Icon(
+            icon,
+            size: VesperMetrics.iconSmall,
+            color: filled ? VesperColors.onAccentFill : VesperColors.textPrimary,
+          ),
         ),
       ),
     ),
   );
 }
 
-/// Phone top bar: the Vesper lockup on the left, Search and Settings on the right.
+/// Phone top bar: the Vesper lockup on the left, then Capture, Search and Settings.
 class CompactTopBar extends ConsumerWidget {
-  const CompactTopBar({required this.searchOpen, required this.onToggleSearch, super.key});
+  const CompactTopBar({
+    required this.searchOpen,
+    required this.onToggleSearch,
+    required this.onCapture,
+    super.key,
+  });
 
   final bool searchOpen;
   final VoidCallback onToggleSearch;
+  final VoidCallback onCapture;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SizedBox(
@@ -59,6 +79,12 @@ class CompactTopBar extends ConsumerWidget {
       children: [
         const BrandLockup(),
         const Spacer(),
+        QuietIconButton(
+          icon: VesperIcons.capture,
+          label: 'Capture',
+          onTap: onCapture,
+          filled: true,
+        ),
         QuietIconButton(icon: VesperIcons.search, label: 'Search', onTap: onToggleSearch),
         QuietIconButton(
           icon: VesperIcons.settings,
@@ -179,21 +205,24 @@ class StreamTabs extends ConsumerWidget {
               )
             : Padding(
                 padding: const EdgeInsets.only(right: VesperMetrics.s6),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s3),
-                      child: Text(t.label, style: style),
-                    ),
-                    AnimatedContainer(
-                      duration: VesperMetrics.micro,
-                      height: VesperMetrics.tabUnderline,
-                      color: active
-                          ? VesperColors.accent
-                          : VesperColors.canvas.withValues(alpha: 0),
-                    ),
-                  ],
+                child: IntrinsicWidth(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s3),
+                        child: Text(t.label, style: style),
+                      ),
+                      AnimatedContainer(
+                        duration: VesperMetrics.micro,
+                        height: VesperMetrics.tabUnderline,
+                        color: active
+                            ? VesperColors.accent
+                            : VesperColors.canvas.withValues(alpha: 0),
+                      ),
+                    ],
+                  ),
                 ),
               ),
       );

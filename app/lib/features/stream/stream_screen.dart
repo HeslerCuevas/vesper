@@ -32,6 +32,23 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
   bool _searchOpen = false;
   bool _autoSelected = false;
 
+  /// The phone's Capture button: bring the capture card into view, then focus it. The
+  /// card is the last, lazily built sliver, so scroll to the end first.
+  Future<void> _jumpToCapture() async {
+    final controller = PrimaryScrollController.maybeOf(context);
+    if (controller != null && controller.hasClients) {
+      // The end moves while rows build, so go there twice.
+      for (var i = 0; i < 2; i++) {
+        await controller.animateTo(
+          controller.position.maxScrollExtent,
+          duration: VesperMetrics.standard,
+          curve: VesperMetrics.standardCurve,
+        );
+      }
+    }
+    if (mounted) ref.read(captureFocusNodeProvider).requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final bp = Breakpoint.of(context);
@@ -49,8 +66,11 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
     final list = cards.value ?? const <MemoryCard>[];
     if (bp.hasSidebar && !_autoSelected && selectedId == null && list.isNotEmpty) {
       _autoSelected = true;
+      // Prefer the newest permanent memory: a note that is about to fade away is the
+      // wrong first thing to read.
+      final first = list.firstWhere((c) => c.expiresAt == null, orElse: () => list.first);
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) ref.read(selectedCardIdProvider.notifier).select(list.first.id);
+        if (mounted) ref.read(selectedCardIdProvider.notifier).select(first.id);
       });
     }
 
@@ -74,6 +94,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                       if (compact) ...[
                         CompactTopBar(
                           searchOpen: _searchOpen,
+                          onCapture: _jumpToCapture,
                           onToggleSearch: () {
                             setState(() => _searchOpen = !_searchOpen);
                             if (_searchOpen) {

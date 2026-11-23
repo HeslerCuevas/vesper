@@ -12,12 +12,14 @@ MemoryCard makeCard(
   bool voice = false,
   bool pinned = false,
   DateTime? lastInteractedAt,
+  DateTime? expiresAt,
   ContextStamp? stamp,
 }) => MemoryCard(
   id: id,
   createdAt: createdAt.toUtc(),
   lastInteractedAt: (lastInteractedAt ?? createdAt).toUtc(),
   isPinned: pinned,
+  expiresAt: expiresAt?.toUtc(),
   rawInputs: [
     if (text != null) RawInput(id: '${id}_raw', kind: Modality.text, order: 0, text: text),
   ],

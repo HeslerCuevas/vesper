@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -8,11 +10,18 @@ import 'data/media/media_files.dart';
 import 'data/settings/settings_repository.dart';
 import 'fx/mist_veil.dart';
 import 'fx/shader_cache.dart';
+import 'perf/perf_harness.dart';
 import 'theme/font_licenses.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicenses();
+
+  if (vesperPerf && perfScene == 'baseline') {
+    runApp(const PerfBaselineApp());
+    unawaited(PerfRun(null).start());
+    return;
+  }
 
   final db = openVesperDatabase();
   final settings = await loadSettings(SettingsRepository(db));
@@ -35,5 +44,8 @@ Future<void> main() async {
   // is logged and leaves an empty vault; the app still works.
   await container.read(seedImporterProvider).importIfEmpty();
 
+  if (vesperPerf) await seedPerfCards(container);
+
   runApp(UncontrolledProviderScope(container: container, child: const VesperApp()));
+  if (vesperPerf) unawaited(PerfRun(container).start());
 }

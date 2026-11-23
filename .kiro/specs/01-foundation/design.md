@@ -245,3 +245,28 @@ in CI, and keeps shrunk counterexamples as regression tests.
   (prominence → layer opacities), a golden for the stream at 1280×720, a repository test
   for the deletion guard, and a seed importer rebase test.
 - MCP: an integration test that starts the server in-process and calls each tool.
+
+## Phase 1 implementation notes
+
+Where the build differs from the plan above, and what was measured.
+
+- **State management:** hand-written Riverpod 3 providers, no `riverpod_generator`
+  (keeps `build_runner` light on a tight machine).
+- **Guest Vault source:** authored as typed Dart (`packages/vesper_core/tool/seed/`), not
+  YAML, with a deterministic generator and a test that fails when the committed JSON is
+  stale (`crew/seed/README.md`). `SeedImporter` never deletes: "Reset Guest Vault" writes the
+  seed back over its own ids and leaves memories the user wrote untouched (GR-03).
+- **Embeddings v0:** `HashEmbedding`, a 256-d hashed bag of words in `vesper_core`.
+- **`VaultInvariants`** in `vesper_core` holds the rules JSON Schema cannot express; the
+  vesper-vault server's `validate_vault` and the seed tests share it.
+- **Drawer on first sight:** the desktop drawer opens on the newest permanent memory, never
+  on a note that is about to fade away.
+
+### Performance (task 8.6): measured, target not verified
+
+200 cards scrolled in the wasm release build under headless Chrome with software
+rasterization: **about 35 FPS at 1280x720** (median frame 10 ms, 90% of frames within
+16.7 ms) against **about 43 FPS for a plain 200-box list on the same host**, so the host
+caps the measurement below 55. The 55 FPS budget (NFR-03) therefore still needs a run on a
+real GPU. Full table, method, commands and the two experiments that changed nothing:
+`docs/evidence/phase1/PERF.md`.

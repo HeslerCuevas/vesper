@@ -87,7 +87,7 @@ docs/                  write-up, friction log, demo script
 
 ## Local setup
 
-_Detailed steps land with spec 01. Prerequisites:_
+Prerequisites:
 
 - Flutter 3.50+ (Dart 3.14+), Chrome for web, Android SDK for the APK
 - Node.js 22+ and an AWS account with Bedrock model access (backend only)
@@ -99,7 +99,22 @@ flutter run -d chrome --dart-define=VESPER_API_URL=<your-api-url>
 ```
 
 Without `VESPER_API_URL`, the app runs fully offline on the Guest Vault with local
-digestion.
+digestion. The first launch imports the bundled Guest Vault (28 fictional memories, with
+generated screenshots and voice clips) with no sign-up; Settings has "Reset Guest Vault".
+
+Checks, from the repository root:
+
+```bash
+cd app && flutter analyze --fatal-infos && flutter test          # app: widget and guard tests
+cd packages/vesper_core && KIRI_RUNS=300 dart test                # domain logic and PBT (PowerShell: $env:KIRI_RUNS='300')
+cd tools/vesper_vault_mcp && dart test                            # the vesper-vault MCP server
+```
+
+Rebuild the seed after editing `packages/vesper_core/tool/seed/` with
+`cd packages/vesper_core && dart run tool/build_guest_vault.dart` (see `crew/seed/README.md`).
+Web build and the real-browser screenshots in `docs/evidence/phase1/`:
+`cd app && flutter build web --release --wasm && dart ../tool/perf/web_shots.dart build/web ../docs/evidence/phase1`.
+The scroll benchmark is described in `docs/evidence/phase1/PERF.md`.
 
 ## Built with Kiro
 

@@ -126,7 +126,7 @@ class _SidebarTile extends StatelessWidget {
   final VoidCallback onTap;
   final bool selected;
 
-  /// Recent items: muted, top-aligned icon, wraps to two lines.
+  /// Recent items: muted, top-aligned icon, one line with an ellipsis.
   final bool compact;
 
   @override
@@ -174,10 +174,13 @@ class _SidebarTile extends StatelessWidget {
                     children: [
                       Padding(
                         padding: EdgeInsets.only(top: compact ? 2 : 0),
-                        child: Icon(
-                          icon,
-                          size: compact ? VesperMetrics.iconSmall : VesperMetrics.iconMedium,
-                          color: selected ? VesperColors.accentText : color,
+                        child: SizedBox(
+                          width: VesperMetrics.iconMedium,
+                          child: Icon(
+                            icon,
+                            size: compact ? VesperMetrics.iconSmall : VesperMetrics.iconMedium,
+                            color: selected ? VesperColors.accentText : color,
+                          ),
                         ),
                       ),
                       const SizedBox(width: VesperMetrics.s3),
@@ -189,7 +192,7 @@ class _SidebarTile extends StatelessWidget {
                             fontWeight: compact ? FontWeight.w400 : FontWeight.w500,
                             height: compact ? 20 / 14 : 20 / 14,
                           ),
-                          maxLines: compact ? 2 : 1,
+                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),

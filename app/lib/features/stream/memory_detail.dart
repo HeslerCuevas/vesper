@@ -144,7 +144,10 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
             ),
           ),
         ),
-        const Divider(),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: widget.padding.horizontal / 2),
+          child: const Divider(),
+        ),
         _PinRow(card: card, padding: widget.padding),
       ],
     );
@@ -177,7 +180,6 @@ class _PinRow extends ConsumerWidget {
               value: card.isPinned,
               onChanged: (value) =>
                   ref.read(cardRepositoryProvider).setPinned(card.id, pinned: value),
-              trackOutlineColor: const WidgetStatePropertyAll(VesperColors.hairline),
             ),
           ),
         ],
