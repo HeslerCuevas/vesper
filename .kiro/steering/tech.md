@@ -29,6 +29,7 @@ inclusion: always
 | Local notifications (mobile) | `flutter_local_notifications` |
 | Files and paste | `file_picker`, `desktop_drop` / `super_clipboard` (web paste & drop) |
 | Web interop | `package:web` + `dart:js_interop` (Web Audio, Notifications API) |
+| Icons | `lucide_icons_flutter` (weight 300 = 1.5 px stroke), imported only by `app/lib/theme/vesper_icons.dart` |
 | Testing | `flutter_test`, `test`, `kiri_check` (PBT), `mocktail` |
 
 Never use `google_fonts` runtime fetching. Fonts are bundled assets.

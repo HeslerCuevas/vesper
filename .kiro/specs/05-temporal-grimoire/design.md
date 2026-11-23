@@ -52,7 +52,7 @@ increases `dueDate`.
   plus to-do stream 40%) and a single column on compact (week strip → day list → to-do
   groups; Month opens in a sheet).
 - `CalendarMonth`: a custom grid (no third-party calendar package), 6 rows × 7 columns.
-  Each day cell shows up to 3 dots (amber ember for < 24 h, crimson for overdue, teal for
+  Each day cell shows up to 3 small dots (terracotta for items due within 24 h or overdue, stone for the rest, a hollow ring for micro-steps),
   micro-steps), and "+N" beyond that.
 - `DayPanel`: items for the selected day, each with a `SourceCardPeek` (thumbnail or
   modality glyph + headline). Tapping it opens the inspection view.

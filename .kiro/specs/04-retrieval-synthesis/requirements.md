@@ -107,8 +107,7 @@ moment in a recording, so that I don't scrub through audio.
 
 #### Acceptance Criteria
 
-1. THE result cards SHALL highlight the exact matching snippet in the preview (amber
-   underline glow), drawn from whichever field matched (transcript, OCR, text, link
+1. THE result cards SHALL highlight the exact matching snippet in the preview (a soft terracotta underline, no glow), drawn from whichever field matched (transcript, OCR, text, link
    snapshot).
 2. WHEN a match falls inside a transcript segment THE snippet SHALL show the timestamp
    (`▶ 01:42`), and clicking it SHALL open the card and start playback within ±1 s of the
@@ -140,10 +139,8 @@ they connect, so that I understand the results at a glance.
 
 #### Acceptance Criteria
 
-1. WHEN results arrive THE app SHALL animate a translucent brass-and-glass planchette
-   reticle that glides to the top 3 results in rank order (420 ms per hop) and locks on
-   with a teal ring.
-2. THE app SHALL draw glowing teal Bézier threads between visible result cards that share a
+1. WHEN results arrive THE app SHALL animate a quiet planchette (a thin stone ring) that glides to the top 3 results in rank order (420 ms per hop) and locks on with a small terracotta dot.
+2. THE app SHALL draw fine hairline Bézier threads between visible result cards that share a
    Memory Thread or are co-cited in the answer, behind the cards.
 3. Search hits SHALL render at full clarity (the lantern effect), regardless of decay.
 4. WHILE motion is reduced THE planchette SHALL appear on the first result without gliding,
@@ -211,8 +208,7 @@ that I can find things by where they live.
 1. THE Astral Sea view SHALL render every card as a star node positioned by topic
    clustering, with clusters drawn as softly pulsing constellations labeled with their
    top tags.
-2. THE map SHALL draw threads as faint teal lines (contradictions in crimson), and People
-   Dossiers as wax-sealed portrait nodes linked to their cards.
+2. THE map SHALL draw threads as faint stone lines (contradictions as a doubled line), and People Dossiers as terracotta wax-seal nodes linked to their cards.
 3. THE map SHALL support pan, pinch or scroll zoom, keyboard pan/zoom, and search-focus
    (typing a query highlights matches and flies the camera to the best one).
 4. WHEN the user taps a node THE card preview SHALL open, with the inspection view one more
@@ -253,7 +249,7 @@ one, so that I rediscover surprising connections.
    0.55 and 0.78, or a shared entity across different topics), plus a 1-sentence
    explanation.
 2. THE stream SHALL show the pairing as a subtle Serendipity card near the top, and the
-   Astral Sea SHALL show it as a glowing bottle drifting ashore.
+   Astral Sea SHALL show it as a small feather-marked bottle card drifting ashore.
 3. THE Serendipity card SHALL offer "Shuffle again", which picks a new pair immediately.
 4. THE system SHALL record the pairing as a `serendipity` thread and SHALL NOT repeat a
    pair within 30 days.

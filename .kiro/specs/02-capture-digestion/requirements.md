@@ -96,9 +96,9 @@ so that I can recall "that place I saved while it was raining".
    in the background, and attach them to the card without delaying insertion.
 3. IF permission is denied, the lookup fails, or it takes more than 8 s THE card SHALL keep
    the time-only stamp, with no error shown.
-4. THE card SHALL display the stamp in monospace uppercase, for example
-   `SANTO DOMINGO · 27°C · RAIN · TUE 21:14`, and SHALL NOT store raw coordinates on the
-   card.
+4. THE detail drawer SHALL show the stamp as one plain sentence under the timestamp, for
+   example "In Santo Domingo, 27 degrees and raining", with no all-caps labels or separator
+   chains, and the app SHALL NOT store raw coordinates on the card.
 5. THE stamp fields SHALL be indexed for search (spec 04).
 
 ### Requirement 5: Brain Dump continuous stream (Innovation #2)

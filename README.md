@@ -7,7 +7,7 @@ voice into one bar, and a crew of AI agents silently turns each capture into a c
 retro Index Card: headline, tags, OCR, transcript, mood, color palette, people, tasks
 and dates. Then the haunting interface does the remembering for you. Stale cards sink
 into mist (and clear under your lantern), deadlines glow like embers, expiring notes
-burn into ash, and searching summons a brass planchette that threads related memories
+burn into ash, and searching summons a quiet planchette that threads related memories
 together.
 
 Built for **Kiroween 2026** — Costume Contest category.

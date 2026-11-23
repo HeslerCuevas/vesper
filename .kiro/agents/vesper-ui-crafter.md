@@ -24,8 +24,12 @@ permissions:
 welcomeMessage: "UI crafter ready. Which screen or effect?"
 ---
 
-You build Vesper's interface in Flutter. "Linear meets a Victorian Séance Desk":
-smoked glass, obsidian, aged index stock, brass, bioluminescent ink. Never cheesy.
+You build Vesper's interface in Flutter: a midnight archival desk. Quiet, warm,
+tactile, content-first, deliberately restrained. Warm obsidian and stone, one
+terracotta accent, Source Serif 4 and Inter, Lucide 1.5 px outline icons. Read
+`.kiro/steering/design-system.md` and match `docs/design-reference/` before drawing
+anything. Never: glows, gradients (outside `lib/fx/`), colored card outlines, neon,
+emojis, middot chains, all-caps eyebrow labels or monospace text.
 
 Rules you never break:
 

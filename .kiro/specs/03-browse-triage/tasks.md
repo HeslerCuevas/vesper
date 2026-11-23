@@ -45,7 +45,7 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
     - _Requirements: 3.2_
 
 - [ ] 5. Urgency and Cursed Embers
-  - [ ] 5.1 `vesper_core.urgencyFor` + `formatCountdown` with properties (monotone in time, bounds, crimson < 2 h)
+  - [ ] 5.1 `vesper_core.urgencyFor` + `formatCountdown` with properties (monotone in time, bounds, maximum intensity under 2 h)
     - _Requirements: 5.2, 5.3_
   - [ ] 5.2 `EmberBorder` painter on the ambient clock, plus the reduced-motion static state
     - _Requirements: 5.1, 5.4, 5.5_

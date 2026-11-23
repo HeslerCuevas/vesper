@@ -1,135 +1,179 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: "app/**"
+fileMatchPattern: ["app/**", "docs/mockups/**", "docs/design-reference/**"]
 ---
 
-# Costume Contest Design System (SRS §5)
+# Design System: the midnight archival desk
 
-North star: **Linear meets a Victorian Séance Desk.** Smoked glass, obsidian stone,
-aged index stock, brass instruments, faint bioluminescent ink. No pumpkins, no
-dripping fonts, no neon orange-and-purple clutter.
+Source of truth: the two reference screens in `docs/design-reference/`
+(`desktop-stream.png`, `mobile-stream.png`) and this document. When they disagree
+with SRS §5.1-5.3 (the "Victorian Séance Desk meets Linear" look, its color tokens
+and fonts), **this document wins**. The SRS still owns what each haunting mechanic
+*does* (REQ-SPK-01..06); this document owns how it *looks*.
 
-## Color tokens — values live in `vesper_core` (`lib/src/design/tokens.dart`); `app/lib/theme/` is the only app code that turns them into `Color`s
+Quiet, warm, tactile, content-first, deliberately restrained. A memory is a
+sentence you chose to keep, and the interface gets out of its way.
 
-| Token | Value | Use |
-|---|---|---|
-| `canvas` | `#0A0B0E` + 2% procedural noise | App background |
-| `surface` | `#13151C` + backdrop blur 12 | Cards, panels, drawers |
-| `elevated` | `#1B1E28` | Hover, command palette, popovers |
-| `hairline` | `rgba(255,255,255,0.08)` | Borders and dividers |
-| `parchment` | `#EDE9E0` | Headlines, primary body text |
-| `silverAsh` | `#9A98A6` | Previews, metadata, captions |
-| `astralTeal` | `#2DD4BF` | AI connections, threads, EVP, planchette lock |
-| `candleAmber` | `#F59E0B` | Lantern, upcoming deadlines, pinned highlights |
-| `cursedCrimson` | `#EF4444` | Expiry < 2 h, overdue, contradiction glitches |
+## Never (each rule is enforced by `app/test/theme/design_rules_test.dart`)
 
-Measured contrast (WCAG 2.x):
+- No glows, drop shadows, gradients (except the lantern and mist inside `lib/fx/`),
+  neon, or colored card outlines. Cards have a hairline border and nothing else.
+- No emojis. No filled or Material icons.
+- No middot (`·`) chains. No all-caps tracked eyebrow labels. No monospace text.
+- No second accent hue. Teal, amber and crimson are retired.
+- No clutter: a card shows a serif title, an excerpt, an optional waveform and a
+  quiet timestamp. Actions live in the detail drawer or on hover and focus, never as a
+  row of pills on every card.
+
+## Color: `VesperPalette` in vesper_core (single source), wrapped by `app/lib/theme/`
+
+| Token | Hex | oklch | Use |
+|---|---|---|---|
+| `canvas` | `#0B0A09` | `0.11 0.012 55` | App background (plus 2% procedural grain) |
+| `surface` | `#141210` | `0.15 0.014 55` | Cards, panels, the drawer |
+| `elevated` | `#1C1917` | warm, one step up | Popovers, hover, selected sidebar item |
+| `hairline` | `#F4EEE4` at 7% | `0.96 0.018 80 / 7%` | Every border and input outline |
+| `textPrimary` | `#EFEAE2` | `0.93 0.018 80` | Titles, primary text (warm alabaster) |
+| `textStrong` | `#DFD8CE` | `0.87 0.018 78` | Body copy in the drawer |
+| `textSecondary` | `#9C948A` | `0.68 0.022 72` | Excerpts, timestamps, captions (muted stone) |
+| `accent` | `#C45D4D` | `0.55 0.14 32` | **The one accent**: wax-seal terracotta |
+| `accentText` | `#D46A5A` | lighter terracotta | Small terracotta *text* (>= 4.5:1) |
+| `onAccent` | `#0B0A09` | canvas | Label on an accent fill |
+| `mist` | `#8F877B` | warm stone | Mist veil, waveform bars, quiet dots |
+
+`accent` is used for: the active nav indicator (2 dp left bar on desktop, active label
+on mobile), the primary Capture button fill, the active tab underline, focus rings,
+switches, and the 28 dp circular Vesper brand mark. Nothing else is terracotta.
+
+### Measured contrast (WCAG 2.x, same math as the PBT suites)
 
 | Text | on canvas | on surface | on elevated |
 |---|---|---|---|
-| parchment | 16.24 | 15.05 | 13.72 |
-| silverAsh | 6.95 | 6.44 | 5.87 |
-| astralTeal | 10.57 | 9.80 | 8.93 |
-| candleAmber | 9.16 | 8.49 | 7.74 |
-| cursedCrimson | 5.23 | 4.85 | **4.42 ✗** |
+| `textPrimary` | 16.52 | 15.61 | 14.60 |
+| `textStrong` | 13.99 | 13.22 | 12.37 |
+| `textSecondary` | 6.61 | 6.24 | 5.84 |
+| `accentText` | 5.66 | 5.35 | 5.00 |
+| raw `accent` as text | 4.73 | **4.47 ✗** | **4.18 ✗** |
 
-Crimson **text** on `elevated` fails AA. On elevated surfaces, use crimson only for
-borders, icons and large text (≥ 3:1), or use the `crimsonText` variant `#F87171` for
-small text. Never use the hex values above directly in widgets; the
-`design-token-guard` hook flags `Color(0x…)` literals outside `lib/theme/`.
+Raw `accent` is for fills, icons and rules only, which is why `accentText` exists.
 
-## Typography (all SIL OFL, bundled)
+**Capture button label.** The terracotta fill with a *light* label measures 4.19:1 with
+white and 3.49:1 with alabaster, both below AA (GR-05). The label is therefore the dark
+`onAccent` (`#0B0A09`, 4.73:1). If a light label is preferred, the fill must deepen
+(for example `#B4503F` with white, 5.0:1); that is a design decision, not a default.
 
-| Role | Family | Mobile | Desktop |
-|---|---|---|---|
-| Card headline | Newsreader 600 | 18/24 | 20/26 |
-| Section title | Newsreader 500 | 24/30 | 30/36 |
-| Body / preview | Inter 400 | 15/22 | 15/22 |
-| UI label / chip | Inter 500 | 13/18 | 13/18 |
-| Metadata stamp | JetBrains Mono 400, uppercase, +0.04em | 11/16 | 12/16 |
+## Decay and contrast (approved GR-05 resolution, unchanged by the retheme)
 
-Example metadata stamp: `SANTO DOMINGO · 27°C · RAIN · TUE 21:14`.
+Text alpha is `max(prominence, roleFloor)` with floors `primary 0.55` (`textPrimary`,
+`textStrong`), `secondary 0.85` (`textSecondary`) and `accent 1.0` (`accentText` never
+fades). The mist veil under text is capped at 4% opacity (denser mist only in margins
+and corners, which hold no text). Worst rendered contrast on the card surface is
+**4.63:1**. A decayed card only ever renders on `surface`; anything that lifts a card to
+`elevated` (hover, focus, drawer, search hit) also restores 100% prominence.
 
-## Shape, spacing and elevation
+## Typography (bundled, SIL OFL, never fetched at runtime)
 
-- 4 pt spacing grid. Card padding 16 (mobile) / 20 (desktop).
-- Index cards: radius 10, `hairline` border, faint ruled-line texture in the header
-  band. No drop shadows. Depth comes from blur, border and glow.
-- Modality badges (`VOICE`, `IMAGE`, `LINK`, `TEXT`, `COMBO`, `TABLE`) are mono, 10 pt,
-  outlined in `hairline`, with an accent dot.
-- Minimum touch target 48×48 on mobile.
+| Role | Face | Size / leading |
+|---|---|---|
+| Hero heading (screen title, greeting) | Source Serif 4 regular | 36, tight (1.12), tracking -0.4 |
+| Wordmark | Source Serif 4 regular | 20 / 28 |
+| Card title | Source Serif 4 regular | 20 / 1.3 |
+| Detail drawer title | Source Serif 4 regular | 24 / 32 |
+| Detail body | Inter 400 | 16 / 1.7, `textStrong` |
+| Excerpt, descriptions | Inter 400 | 14 / 1.65, `textSecondary` |
+| Controls, nav, tabs, buttons | Inter 500 (600 for the active tab and Capture) | 14 / 20 |
+| Timestamps | Inter 400 with `FontFeature.tabularFigures()` | 12 / 16, `textSecondary` |
+
+Newsreader and JetBrains Mono are removed. There is no monospace text anywhere.
+
+## Iconography
+
+`lucide_icons_flutter` (MIT, wrapping ISC Lucide), **weight 300 set = 1.5 px stroke
+outline**, 16 or 20 dp, always via `app/lib/theme/vesper_icons.dart`. Approved glyphs:
+`feather` (brand and Capture), `search`, `settings`, `library` (Stream), `sun` (Today),
+`calendarDays` (Grimoire), `layers` (Astral Sea), `bookOpen` (Dossiers),
+`lockKeyhole` (private), `fileText` (note), `micVocal` (voice), `audioLines`,
+`pencil` (Edit), `pin` (Pin). **There is no archive.** Nothing is ever archived away
+(GR-03); pinning keeps a memory crisp and the mist handles the rest.
+
+## Shape and spacing
+
+4 dp grid. Cards: `rounded-xl` (12), 1 dp hairline, **20 dp padding on mobile with a
+16 dp gap, 24 dp padding on desktop with a 20 dp gap**. Controls radius 8. Search bar
+40 dp tall, text input 44 dp, icon buttons 32 dp visual (48 dp hit area on touch).
+Desktop hover: the card moves one surface step toward `elevated` (no shadow).
+
+## Layout (full spec in `responsive.md`)
+
+Mobile (390): top bar, serif hero, three tabs, one-column stream, inline capture card,
+translucent bottom nav. Desktop (1440): 232 dp sidebar, flexible center, 340 dp detail
+drawer. Tabs are `Today`, `All memories`, `Pinned`. Navigation is `Stream`, `Grimoire`,
+`Astral Sea`, `Dossiers` (plus `Settings`).
+
+## Copy
+
+Sentence case, plain and warm. No fake user names (Vesper has no accounts): the
+greeting is time of day only ("Good evening."). Metadata is natural prose in the
+quiet timestamp ("Today, 8:12 PM", "Yesterday, 6:18 PM", "Monday, 9:06 AM"). The
+location and weather stamp (REQ-CAP-04) is a plain sentence in the drawer under the
+timestamp ("In Santo Domingo, 27 degrees and raining"), not a stamped label on cards.
+Privacy line: "Saved privately on this device".
+
+## The six functional mechanics, restrained (REQ-SPK)
+
+The effects keep their jobs and lose their color. All of them live in margins,
+backgrounds and transitions, never over text (GR-05), and all use only the palette.
+
+1. **Mists of Forgetfulness** (decay, spec 01). `Decay.prominence` as before. Veil is
+   `mist` at up to 4% behind text; corner frost is two or three 1 dp `mist` strokes at
+   under 16% alpha in the top-left and bottom-right corners. **Lantern:** a faint
+   alabaster light (`textPrimary` at 6%, radius 160) follows the pointer and clears
+   the mist under it. Hover, focus and search hits restore 100% regardless. On touch,
+   the card nearest the vertical center (reading band) or a long press acts as the
+   lantern.
+2. **Séance Planchette and Astral Threads** (search). The planchette is a thin
+   `textSecondary` ring (1.5 dp) with a small terracotta dot when it locks on, gliding
+   between results. Threads are 1 dp curves in `mist` at 40%, and terracotta only for
+   threads that connect cited answers.
+3. **Cursed Embers and Ash Dissolve** (urgency). **No border and no outer glow.** A
+   quiet terracotta wash rises from the card's bottom edge *inside* the card (alpha
+   0.04 to 0.10, breathing every 6 s calm, every 2.4 s urgent), and the countdown is
+   `accentText`. Urgency is carried by rhythm and intensity, not hue. Ash particles are
+   `mist` and `textSecondary` dots rising from the card.
+4. **Phantom Double-Exposure** (contradiction). A small corner badge drawn twice with a
+   2 dp offset in `mist` (a doubled outline, no chroma). On hover or tap the earlier
+   card drifts in beside the current one as an `elevated` ghost with a hairline,
+   quoting both spans, with Dismiss and "I changed my mind".
+5. **EVP waveforms** (voice). Rounded vertical bars in `mist` (2 dp wide, 3 dp gap);
+   the played part is `textPrimary`. Brain Dump fracture lines are 1 dp terracotta
+   vertical rules (an active indicator). Tapping a segment seeks to it.
+6. **The Astral Sea** (map). A dark field of `textSecondary` stars of varied size,
+   hairline constellation lines, People Dossiers as terracotta wax-seal circles with a
+   serif initial, and the Serendipity bottle as a small card with a feather mark.
 
 ## Motion
 
 | Kind | Duration | Curve |
 |---|---|---|
-| Micro (chips, hover) | 120 ms | `easeOutCubic` |
-| Standard (drawer, route) | 220–280 ms | `easeInOutCubicEmphasized` |
+| Micro (hover, tab) | 120 ms | `easeOutCubic` |
+| Standard (drawer, route) | 240 ms | `easeInOutCubicEmphasized` |
 | Planchette glide | 420 ms per hop | spring (damping 0.8) |
-| Ash dissolve | 1 200 ms | particles with gravity reversed |
-| Ember breathing | period 4 s (calm) → 1.2 s (urgent) | sine |
+| Ash dissolve | 1 200 ms | particles rising |
+| Ember breathing | 6 s calm, 2.4 s urgent | sine, inside the card |
 
-**Reduced motion (REQ-POL-03):** honor `MediaQuery.disableAnimations` (which reflects
-`prefers-reduced-motion` on web) and the in-app toggle. Replace motion with an
-equivalent static state: a static mist tint, a static ember border color, the
-planchette appearing in place, and ash as a 200 ms fade. Functional state is never lost.
+**Reduced motion (REQ-POL-03):** honor `MediaQuery.disableAnimations` and the in-app
+toggle with a static equivalent for each effect (static mist tint, static ember wash,
+planchette in place, ash as a 200 ms fade). Functional state is never lost.
 
-## The six functional spooky mechanics (REQ-SPK)
+## Shaders and performance (approved: lightweight shaders with fallbacks)
 
-1. **Mists of Forgetfulness** — `prominence(daysSinceInteraction)` from `vesper_core`:
-   `1.0` for 0–3 days, a continuous drop to `0.65` at day 4, then a linear fall to the
-   `0.45` floor at day 14, and `0.45` after that. Pinned cards are always `1.0`.
-   Prominence drives the mist veil opacity, frost/cobweb corner filaments, border
-   alpha and thumbnail desaturation.
-   **Approved resolution — text contrast floor:** text alpha is
-   `max(prominence, roleFloor)` with `roleFloor = 0.55` for parchment, `0.85` for
-   silverAsh and `1.0` for accent text (chips, deadlines, countdowns never dim). The
-   mist veil under the text area is capped at 4% opacity (denser mist only in margins
-   and corners). Measured worst case with veil: 4.61:1 (crimson accent). Text never
-   drops below 4.5:1. PBT P2 enforces this against the real tokens in
-   `vesper_core/lib/src/design/tokens.dart`, the single source of the palette values.
-   **Decay only on `surface`:** a decayed card always renders on `surface`. Anything that
-   lifts a card to `elevated` (hover, focus, drawer, search hit) also restores 100%
-   prominence. PBT found silverAsh decaying on `elevated` drops to 4.39:1.
-   **Lantern:** a warm `candleAmber` radial glow (~12% alpha, radius 160 dp) follows the
-   pointer and burns the mist off under it. Hover, focus and search hits restore 100%.
-   On touch devices, a long press or scrolling a card into the centered "reading band"
-   acts as the lantern.
-2. **Séance Planchette & Astral Threads** — a translucent brass-and-glass reticle glides
-   across the results and locks onto the top matches (teal lock ring). Teal SVG-style
-   Bézier threads connect cards that share links or citations in the answer.
-3. **Cursed Embers & Ash Dissolve** — the ember border hue follows the time remaining:
-   amber at ≥ 24 h, interpolating to crimson at 2 h, crimson below 2 h. Breathing speeds
-   up as urgency rises. At expiry, the card dissolves into rising ash particles
-   (pool ≤ 220 per card) on an overlay before unmounting.
-4. **Phantom Double-Exposure** — a contradiction-flagged card shows a chromatic offset
-   whisper on a corner badge only. Hovering or tapping it reveals the earlier card as a
-   translucent ghost beside it, with Dismiss and Resolve actions.
-5. **EVP Spirit-Box waveforms** — phosphor teal oscilloscope waveforms for every audio
-   clip. Brain Dumps show glowing vertical rune fracture lines at topic splits. Tapping
-   any segment seeks to its exact second.
-6. **The Astral Sea** — a star-chart canvas: topic clusters as softly pulsing
-   constellations, threads as faint teal lines, People Dossiers as wax-sealed portrait
-   nodes, and the Serendipity pair drifting ashore as a glowing bottle card.
-
-## Approved resolution — lightweight shaders with fallbacks
-
-Effects use small GLSL fragment shaders (`FragmentProgram`, valid on Impeller and Flutter
-web) and `CustomPainter`. No 3D scenes, no large textures, no heavy WebGL assets. Every
-shader has a fallback (gradient or blur) used when it fails to compile or load.
-
-## Performance budget (NFR-03: ≥ 55 FPS)
-
-- One shared ambient ticker drives all ambient effects. It pauses when the tab is
-  hidden or the app is backgrounded.
-- Effects render only for visible cards (lazy slivers). Shader layers are capped at
-  DPR 2.
-- Particles come from preallocated pools. No allocation per frame in painters.
-- Wrap animated layers in `RepaintBoundary` so the text doesn't repaint.
+Small fragment shaders and `CustomPainter` only, each with a fallback. One shared
+ambient ticker pauses when hidden; animated layers sit in `RepaintBoundary`; particle
+pools are preallocated; `MistVeil` shares **one cached `FragmentShader`** across cards
+(uniforms are set per paint pass in a single painter) rather than one per card.
+Budget: >= 55 FPS (NFR-03).
 
 ## Procedural sound (REQ-POL-01)
 
-Parchment whisper (filtered noise burst), crystal chime (two detuned sines with a decay
-envelope), ember crackle (sparse impulses through a band-pass). Synthesized at
-runtime. **Muted by default.** A persistent mute toggle sits in the header, and audio
-unlocks on the first user gesture.
+Soft parchment whisper (filtered noise), a low chime (two detuned sines) and a sparse
+ember crackle, synthesized at runtime, **muted by default** with a persistent toggle.

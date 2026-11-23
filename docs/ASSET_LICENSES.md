@@ -7,20 +7,21 @@ license or provenance. Nothing third-party ships without an entry.
 
 | Family | Use | License | Source |
 |---|---|---|---|
-| Newsreader (16pt optical size): Regular, Italic, Medium, SemiBold | Card headlines, section titles | SIL OFL 1.1 (`app/assets/fonts/newsreader/OFL.txt`) | [productiontype/Newsreader](https://github.com/productiontype/Newsreader) `master`, `fonts/static/ttf/` |
-| Inter 4.1: Regular, Medium, SemiBold | Body, previews, UI controls | SIL OFL 1.1 (`app/assets/fonts/inter/OFL.txt`) | [rsms/inter v4.1 release](https://github.com/rsms/inter/releases/tag/v4.1), `extras/ttf/` |
-| JetBrains Mono 2.304: Regular, Medium | Metadata stamps, timestamps, weather | SIL OFL 1.1 (`app/assets/fonts/jetbrains_mono/OFL.txt`) | [JetBrains/JetBrainsMono v2.304 release](https://github.com/JetBrains/JetBrainsMono/releases/tag/v2.304), `fonts/ttf/` |
+| Source Serif 4 (4.005): Regular, Italic | Wordmark, hero headings, card and drawer titles | SIL OFL 1.1 (`app/assets/fonts/source_serif_4/OFL.txt`); "Source" is an Adobe reserved font name, so the fonts are bundled unmodified | [adobe-fonts/source-serif 4.005R](https://github.com/adobe-fonts/source-serif/releases/tag/4.005R), `source-serif-4.005_Desktop.zip`, `TTF/` |
+| Inter 4.1: Regular, Medium, SemiBold | Body, excerpts, controls, timestamps | SIL OFL 1.1 (`app/assets/fonts/inter/OFL.txt`) | [rsms/inter v4.1 release](https://github.com/rsms/inter/releases/tag/v4.1), `extras/ttf/` |
 
-SHA-256 prefixes at import (Nov 23, 2026): Newsreader16pt-Regular `0636887C9F72F77C`,
--Italic `292646CBB9481535`, -Medium `EE2F66EE4C6C313A`, -SemiBold `9E29BAD1D5022C1A`;
-Inter-Regular `40D692FCE188E447`, -Medium `97AD806F526E4154`, -SemiBold `78A843FADE9D4612`;
-JetBrainsMono-Regular `A0BF60EF0F83C5ED`, -Medium `31C92D01A8A08528`.
+SHA-256 prefixes at import: Source Serif 4 (Nov 23, 2026) SourceSerif4-Regular
+`E5A4EE6A3D87BB90`, SourceSerif4-It `9D2950A8F1DA66E2`; Inter-Regular `40D692FCE188E447`,
+-Medium `97AD806F526E4154`, -SemiBold `78A843FADE9D4612`.
+
+Retired on Nov 23, 2026 with the approved design reset: Newsreader and JetBrains Mono
+(removed from the repository; there is no monospace text in the UI).
 
 ## Icons
 
 | Set | License | Notes |
 |---|---|---|
-| Material Symbols (via Flutter `Icons`) | Apache 2.0 | Bundled with the Flutter SDK |
+| Lucide via `lucide_icons_flutter` 4.0.3 (weight 300 set, 1.5 px stroke outline) | Package MIT (vqhapp); Lucide icons ISC | [pub.dev](https://pub.dev/packages/lucide_icons_flutter). Only `app/lib/theme/vesper_icons.dart` imports it. License text ships in the package and appears on the app's licenses page |
 
 ## Images and seed media
 

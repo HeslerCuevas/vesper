@@ -35,9 +35,9 @@ so that I can scan voice notes, receipts and links the same way.
    - the serif headline (or the raw-text first line while divining);
    - a 2-line preview, or a structured table preview (first 3 rows), or an image
      thumbnail with a preview;
-   - modality badges (`VOICE`, `IMAGE`, `LINK`, `TEXT`, `COMBO`, `TABLE`);
-   - the monospace context stamp (relative time · place · weather);
-   - action chips when present.
+    - an optional warm-stone waveform for audio (modality is told by the icon and the preview, not by badges);
+    - the quiet timestamp ("Today, 8:12 PM"), in Inter 12 with tabular figures;
+    - nothing else: task and expiry actions live in the detail drawer and on hover or focus (a card with an open task shows one small inline line, never chip rows).
 2. Voice cards SHALL show a compact EVP waveform with a play control directly on the card.
 3. Link cards SHALL show the favicon, domain and archived title. Image cards SHALL show
    a thumbnail that opens the full-resolution original in one click or tap.
@@ -55,7 +55,7 @@ the original and the AI's understanding sit side by side.
 #### Acceptance Criteria
 
 1. WHEN the user clicks or taps a card THE inspection view SHALL open with a 220–280 ms
-   transition (instant under reduced motion) and play the parchment whisper if audio is on.
+   transition (instant under reduced motion) and play the soft paper whisper if audio is on.
 2. THE inspection view SHALL show:
    - the full raw text;
    - the full transcript with an interactive EVP player;
@@ -114,20 +114,21 @@ to clean themselves up, so that my vault stays tidy without risking real notes.
 
 ### Requirement 5: Cursed Embers — urgency glow
 
-**User Story:** As a user, I want approaching deadlines and expiries to glow at the edge of
-my vision, so that I feel urgency calmly without alarms.
-**Traces:** REQ-SPK-03, GR-05
+**User Story:** As a user, I want approaching deadlines and expiries to warm the card
+quietly, so that I feel urgency calmly without alarms.
+**Traces:** REQ-SPK-03, GR-05, `design-system.md` (restrained embers: no border, no glow)
 
 #### Acceptance Criteria
 
 1. WHILE a card has an active expiry or an open action item due within 72 hours THE card
-   border SHALL breathe with an ember glow.
-2. THE ember hue SHALL be amber (`#F59E0B`) when 24 hours or more remain, interpolate
-   toward crimson as time runs out, and be crimson (`#EF4444`) under 2 hours, including
-   when overdue.
-3. THE breathing period SHALL shorten from 4 s (calm) to 1.2 s (urgent) as urgency rises.
-4. WHILE motion is reduced THE border SHALL show the same hue statically.
-5. THE glow SHALL live on the border and outer halo only and SHALL NOT reduce text contrast.
+   SHALL show a quiet terracotta wash rising from its bottom edge *inside* the card,
+   breathing slowly. THE card SHALL NOT get a colored border or an outer glow.
+2. THE wash intensity SHALL be 0.04 alpha when 24 hours or more remain, rising to 0.10
+   under 2 hours, including when overdue. Urgency is carried by intensity and rhythm,
+   never by a second hue. The countdown text SHALL use `accentText`.
+3. THE breathing period SHALL shorten from 6 s (calm) to 2.4 s (urgent) as urgency rises.
+4. WHILE motion is reduced THE wash SHALL show its intensity statically.
+5. THE wash SHALL sit behind the text and SHALL NOT reduce text contrast.
 
 ### Requirement 6: Pin and preserve
 
@@ -139,8 +140,8 @@ material never fades.
 
 1. THE card SHALL offer one-click pin and unpin (card menu, drawer header, `P` on a
    focused card, and swipe right on mobile).
-2. WHILE pinned THE card SHALL have prominence 1.0, show a small amber pin mark, and float
-   within a "Pinned" lane on the stream (collapsible).
+2. WHILE pinned THE card SHALL have prominence 1.0, show a small terracotta pin icon, and
+   float within a "Pinned" lane on the stream (collapsible). The tab `Pinned` lists them.
 
 ### Requirement 7: EVP Spirit-Box waveform playback
 
@@ -150,8 +151,9 @@ into, so that audio stops being an opaque blob.
 
 #### Acceptance Criteria
 
-1. THE app SHALL render every audio clip as a phosphor-teal oscilloscope waveform computed
-   from a downsampled peak envelope (stored at digestion, about 400 peaks per clip).
+1. THE app SHALL render every audio clip as rounded vertical bars in warm stone (the
+   quiet waveform), the played part in alabaster, computed from a downsampled peak
+   envelope (stored at digestion, about 400 peaks per clip).
 2. WHEN the user taps or clicks a waveform position THE player SHALL seek to that second
    (±0.25 s) and play.
 3. Brain Dump master cards SHALL draw glowing vertical rune fracture lines at topic

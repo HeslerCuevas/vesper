@@ -27,13 +27,13 @@ task ends with a commit pushed to `develop`.
     - _Requirements: 1.1, 1.5_
 
 - [ ] 3. Highlighting and audio jump-to
-  - [ ] 3.1 Highlight span rendering (amber underline glow) for every source field
+  - [ ] 3.1 Highlight span rendering (soft terracotta underline, no glow) for every source field
     - _Requirements: 5.1_
   - [ ] 3.2 Transcript match → `seekSec`, the `▶ mm:ss` chip, and `EvpPlayer.openAt` (spec 03) within ±1 s
     - _Requirements: 5.2_
 
 - [ ] 4. Séance Planchette & Astral Threads
-  - [ ] 4.1 `ResultRectRegistry` and `PlanchetteOverlay` painter + spring glide + teal lock
+  - [ ] 4.1 `ResultRectRegistry` and `PlanchetteOverlay` painter (thin stone ring) + spring glide + terracotta lock dot
     - _Requirements: 7.1, 7.3_
   - [ ] 4.2 `AstralThreadsOverlay` (Béziers behind the cards, glow, slow dash)
     - _Requirements: 7.2_

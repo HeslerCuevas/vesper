@@ -97,22 +97,32 @@ never waits on the network and nothing is lost offline.
 
 ### Requirement 4: Design system and theme
 
-**User Story:** As a judge, I want a cohesive, elegant séance-desk look, so that the app
-feels commercial-grade rather than a Halloween gimmick.
-**Traces:** SRS §5.1, §5.2, §5.3, GR-05, NFR-07
+**User Story:** As a judge, I want a quiet, warm, editorial look, so that the app feels
+commercial-grade and content-first rather than a generic dark dashboard or a Halloween
+gimmick.
+**Traces:** SRS §5.1-5.3 (superseded in look by the approved reference screens in
+`docs/design-reference/`), GR-05, NFR-07
 
 #### Acceptance Criteria
 
-1. THE app SHALL define every color token from SRS §5.2 (plus `crimsonText #F87171`) in
-   `app/lib/theme/`, and widgets SHALL reference tokens only.
-2. THE app SHALL bundle Newsreader, Inter and JetBrains Mono with their OFL license files,
-   and SHALL NOT fetch fonts at runtime.
-3. THE theme SHALL implement the type ramp, spacing grid, radii and motion durations
+1. THE app SHALL define the approved palette (canvas `#0B0A09`, surface `#141210`,
+   elevated `#1C1917`, hairline `#F4EEE4` at 7%, text `#EFEAE2`, strong text `#DFD8CE`,
+   secondary text `#9C948A`, the single terracotta accent `#C45D4D`, small accent text
+   `#D46A5A`, and the dark `onAccent` label) once in `vesper_core`, wrap it in
+   `app/lib/theme/`, and widgets SHALL reference tokens only. THE app SHALL NOT use any
+   second accent hue, glow, drop shadow, gradient (outside `lib/fx/`), colored card
+   outline, emoji or middot-chained metadata (enforced by an automated test).
+2. THE app SHALL bundle Source Serif 4 and Inter with their OFL license files, SHALL
+   NOT fetch fonts at runtime, and SHALL NOT bundle or use any monospace font.
+3. THE app SHALL use `lucide_icons_flutter` at the 1.5 px weight through a single
+   `VesperIcons` class, and no other icon set.
+4. THE theme SHALL implement the type ramp, spacing grid, radii and motion durations
    defined in `design-system.md`.
-4. FOR every text role and surface pair used by the theme, THE contrast ratio SHALL be at
-   least 4.5:1 (verified by an automated test).
-5. THE canvas SHALL render a subtle procedural stone/film noise at about 2% intensity
-   without any image asset.
+5. FOR every text role and surface pair used by the theme, and for the label on the
+   terracotta fill, THE contrast ratio SHALL be at least 4.5:1 (verified by an
+   automated test).
+6. THE canvas SHALL render a subtle procedural noise at about 2% intensity without any
+   image asset.
 
 ### Requirement 5: Responsive app shell and navigation
 
@@ -124,8 +134,11 @@ so that the app never feels like a stretched phone.
 
 1. THE shell SHALL switch layouts at the breakpoints compact (< 600), medium (600–1023),
    expanded (1024–1439) and large (≥ 1440), as defined in `responsive.md`.
-2. WHILE the layout is compact THE shell SHALL show bottom navigation and reserve the
-   bottom capture dock area; WHILE medium or wider it SHALL show a navigation rail.
+2. WHILE the layout is compact THE shell SHALL show the translucent bottom navigation
+   (Stream, Grimoire, Astral Sea, Dossiers) with the inline capture card at the end of
+   the stream; WHILE medium it SHALL show an icon rail, and WHILE expanded or wider it
+   SHALL show the 232 dp sidebar with the 340 dp detail drawer, as defined in
+   `responsive.md`.
 3. THE shell SHALL provide routes for Capture Stream, Temporal Grimoire, Astral Sea and
    People Dossiers, plus Settings. Unbuilt sections SHALL show a themed placeholder.
 4. WHEN the user presses `Ctrl/Cmd + K` THE shell SHALL open a placeholder Summon palette

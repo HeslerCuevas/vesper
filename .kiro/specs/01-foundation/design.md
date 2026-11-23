@@ -74,15 +74,18 @@ double renderedContrast(text, role, surface, p) =>
 The curve is piecewise linear and continuous. Clock skew where `lastInteractedAt` is in
 the future clamps to fresh.
 
-**Floors measured during task 3.1 (Nov 23).** The first design (silverAsh floor 0.80)
-ignored the mist veil under the text. With a 10% veil, silverAsh fell to 4.09:1, so the
-veil under the text area is capped at 4% (denser mist only in margins and corners, which
-hold no text) and the silverAsh floor is 0.85. Worst case across every allowed
-pairing is now 4.61:1 (cursedCrimson accent on surface). Accent text (chips, deadlines,
-expiry countdowns) **never decays** (floor 1.0). Decayed cards render on `surface`; on
-`elevated`, crimson text uses `crimsonText` (`#F87171`). The palette values themselves
-live in `vesper_core/lib/src/design/tokens.dart` so the PBT checks the exact numbers the
-theme uses; a token change that breaks a floor fails CI.
+**Floors measured during task 3.1 (Nov 23), re-verified on the approved warm palette.**
+The first design (secondary floor 0.80) ignored the mist veil under the text. With a 10%
+veil, secondary text fell to 4.09:1, so the veil under the text area is capped at 4%
+(denser mist only in margins and corners, which hold no text) and the secondary floor is
+0.85. With the approved palette the worst case across every allowed pairing is **4.63:1**
+(`textStrong` on the decay surface at prominence 0.45). Accent text (`accentText`
+`#D46A5A`: countdowns, active labels) **never decays** (floor 1.0). The raw terracotta
+`#C45D4D` is 4.47:1 on `surface`, so it is used for fills, icons and rules only. The
+Capture label is the dark `onAccent`, because light labels on the terracotta fill
+measure 4.19:1 (white) and 3.49:1 (alabaster). Decayed cards render on `surface`. The
+palette values themselves live in `vesper_core/lib/src/design/tokens.dart` so the PBT
+checks the exact numbers the theme uses; a token change that breaks a floor fails CI.
 
 ### Storage (`app/lib/data`)
 
@@ -150,11 +153,21 @@ still works on IndexedDB.
 
 ### Theme (`app/lib/theme`)
 
-- `VesperColors` holds the constants. `VesperTokens extends ThemeExtension` exposes
-  semantic roles (`cardSurface`, `textPrimary`, `threadGlow` and so on).
-- `VesperTypography` builds `TextTheme` from the bundled fonts. `VesperMetrics` holds
-  spacing, radii and durations.
-- `NoiseBackground` is a `CustomPainter` (or tiny shader) that draws 2% stone noise.
+The look is the approved "midnight archival desk" (`design-system.md`, reference screens
+in `docs/design-reference/`). It replaces the first design's Victorian/teal/amber theme.
+
+- `VesperPalette` (in `vesper_core`) holds the ARGB values; `VesperColors` wraps them.
+  `VesperTokens extends ThemeExtension` exposes semantic roles (`surface`, `elevated`,
+  `hairline`, `textPrimary`, `textStrong`, `textSecondary`, `accent`, `accentText`,
+  `onAccent`, `mist`). There is exactly one accent hue.
+- `VesperTypography`: Source Serif 4 (hero 36, wordmark 20, card title 20, drawer title
+  24) and Inter (body 14 and 16, controls 14, timestamps 12 with tabular figures). No
+  monospace. `VesperMetrics` holds spacing, radii, pane widths and motion durations.
+- `VesperIcons` is the only importer of `lucide_icons_flutter` (weight 300, 1.5 px).
+- `NoiseBackground` is a `CustomPainter` that tiles a 128 px grain at 2% in alabaster.
+- `app/test/theme/design_rules_test.dart` scans `lib/` and fails on emojis, middots,
+  `toUpperCase`, monospace or retired fonts, raw color literals, shadows, gradients
+  outside `lib/fx/`, Material icons and colored card borders.
 
 ### App shell (`app/lib/app`)
 
@@ -170,10 +183,13 @@ still works on IndexedDB.
 - `AmbientClock`: one `Ticker` exposed as a `ValueListenable<Duration>`. It's paused by
   `AppLifecycleListener` and, on web, `document.visibilitychange`.
 - `ShaderCache.load('mist')` → `FragmentProgram?` (null → fallback painter).
-- `MistVeil(prominence, lantern)` sits in a stack behind the card text: shader veil,
-  corner filaments painter and border alpha. `LanternLayer` tracks the pointer in a
-  `MouseRegion` at stream level and passes the lantern position to visible cards
-  through an `InheritedNotifier`.
+- `MistVeil(prominence)` sits in a stack behind the card text: the veil, corner frost
+  strokes and border alpha. **One `FragmentShader` instance is cached and shared by all
+  cards**; each card's painter sets the uniforms right before its own draw, inside a
+  `RepaintBoundary` per card, so there is no per-card shader allocation (task 8.6 checks
+  the 55 FPS budget). `LanternLayer` tracks the pointer in a `MouseRegion` at stream
+  level and passes the lantern position to visible cards through an `InheritedNotifier`.
+  The lantern is a faint alabaster light (6%), the only gradient besides mist.
 - `mist.frag` uniforms: `uSize`, `uTime`, `uIntensity` (= 1 − prominence), `uLantern`
   (xy, local), `uLanternRadius`. 3-octave value-noise fBm, under 40 ALU ops.
 
@@ -200,7 +216,7 @@ still works on IndexedDB.
 | # | Property | Owner spec | Generator highlights |
 |---|---|---|---|
 | P1 | **Decay monotonicity, bounds and pin immunity**: for all `t1 ≤ t2`, `prominence(t2) ≤ prominence(t1)`; prominence ∈ [0.45, 1]; pinned ⇒ 1.0; age ≤ 3 d ⇒ 1.0 | 01 | ages from −10 d to 3 y, including exact knots 3, 4 and 14 |
-| P2 | **Contrast floor**: for every token × surface × role × prominence, `contrastRatio(textAlphaFor(..)) ≥ 4.5` for every role (crimson on `elevated` via `crimsonText`) | 01 | prominence ∈ [0, 1] continuous |
+| P2 | **Contrast floor**: for every allowed text token x surface x prominence, `contrastRatio` of the rendered text is >= 4.5 on the decay surface, every pairing at full prominence, and the label on the terracotta fill | 01 | prominence in [0, 1] continuous |
 | P3 | **Expiry safety (stateful)**: commands {advanceClock(±), setExpiry, clearExpiry, pin, edit, runSweep}; a permanent card is never deleted; an expired card is deleted exactly once along with its dependents | 01 (policy) / 03 (sweeper) | clock jumps backwards and forwards, equal timestamps |
 | P4 | **Brain Dump integrity**: `0 ≤ start < end ≤ total`, sorted, non-overlapping, word-aligned after snapping | 02 | random word timings and model boundaries (including out of range and unsorted) |
 | P5 | **Task sync convergence**: card-chip and Grimoire command streams reduce to the same state; idempotent; snooze strictly increases `dueDate` | 05 | interleavings from two "UIs" |

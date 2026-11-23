@@ -7,8 +7,9 @@ inclusion: always
 Vesper is a zero-friction, multi-modal personal memory vault for **Kiroween 2026**
 (Costume Contest). It must feel as fast as texting yourself on WhatsApp, silently
 digest every capture into a uniform retro **Index Card**, extract tasks and dates into
-the **Temporal Grimoire**, and present the archive through a "Victorian Séance Desk
-meets Linear" interface where every spooky effect does a real job.
+the **Temporal Grimoire**, and present the archive through a quiet "midnight archival
+desk" interface (warm obsidian, warm stone, one terracotta accent; see
+`design-system.md`) where every haunting effect does a real job but stays restrained.
 
 The authoritative source of truth is the SRS:
 `unified_software_requirements_specification_kiroween_2026.md` (repo root). Load it

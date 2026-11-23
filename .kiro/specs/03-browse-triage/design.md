@@ -2,6 +2,12 @@
 
 ## Overview
 
+> **Design reset (Nov 23, 2026).** The look follows `.kiro/steering/design-system.md` and
+> the reference screens in `docs/design-reference/`: a card shows a serif title, an
+> excerpt, an optional waveform and a quiet timestamp. The badges, mono stamps and chip
+> rows sketched below are replaced by that anatomy; actions live in the detail drawer
+> and on hover and focus. One terracotta accent, no glows or colored outlines.
+
 ```
 CaptureStream
  ├─ ExpiringLane (sorted by expiresAt)      ← expiringCardsProvider
@@ -41,18 +47,21 @@ ExpirySweeper (app service) → AshDissolveOverlay → CardRepository.deleteExpi
 Urgency urgencyFor({DateTime? expiresAt, DateTime? nextDue, required DateTime now});
 // remaining = min(expiresAt, nextDue) - now
 // level u ∈ [0,1]: 0 if remaining ≥ 24h, 1 if remaining ≤ 2h (incl. overdue), smoothstep between
-// hue: lerp(amber, crimson, u)   period: lerp(4.0s, 1.2s, u)   active: remaining ≤ 72h (due) or expiry set
+// wash alpha: lerp(0.04, 0.10, u)   period: lerp(6.0s, 2.4s, u)   active: remaining ≤ 72h (due) or expiry set
 ```
 
 The function is pure and covered by a property: `u` is non-decreasing as `now`
 increases, stays in [0, 1], and equals 1 under 2 hours.
 
-### EmberBorder
+### EmberWash (replaces the first design's EmberBorder)
 
-`CustomPainter` with `RRect` strokes: an inner 1.5 dp hairline tinted by the hue, plus
-an outer halo using `MaskFilter.blur(BlurStyle.outer, 8–14)` with alpha modulated by
-`0.55 + 0.45·sin(2πt/period)`. It reads `AmbientClock` and repaints inside its own
-`RepaintBoundary`. Under reduced motion it draws a static halo at alpha 0.75.
+Restrained per `design-system.md`: no border, no outer halo, no `MaskFilter`. A
+`CustomPainter` fills a vertical gradient from the card's bottom edge upward *inside* the
+card in terracotta (`accent`), alpha `lerp(0.04, 0.10, u)` modulated by
+`0.5 + 0.5·sin(2πt/period)` with `period = lerp(6 s, 2.4 s, u)`. It is the only gradient
+besides mist and the lantern, so it lives in `lib/fx/`. It reads `AmbientClock` and
+repaints inside its own `RepaintBoundary`. Under reduced motion it draws the static
+alpha at `u`. Hue never changes: urgency is intensity and rhythm.
 
 ### ExpirySweeper (app-level service)
 
@@ -101,10 +110,10 @@ an outer halo using `MaskFilter.blur(BlurStyle.outer, 8–14)` with alpha modula
 
 - `AudioPlayerService` wraps `just_audio`. Sources are a mobile file path or a web blob
   URL. It supports `ClippingAudioSource` for Brain Dump child slices.
-- `EvpPainter` draws the peaks as a mirrored oscilloscope with a phosphor glow (two
-  passes: a blurred teal under a crisp line), the progress head, and fracture lines (a
-  vertical 2 dp teal line with a 6 dp glow and a small rune glyph at the top) for each
-  boundary. Segment labels are positioned with collision avoidance.
+- `EvpPainter` draws the peaks as rounded vertical bars (2 dp wide, 3 dp gap, warm
+  `mist`; the played part in `textPrimary`), the progress head, and fracture lines (a
+  1 dp terracotta vertical rule) for each boundary. No glow, no blur. Segment labels are
+  positioned with collision avoidance.
 - `openAt(cardId, seconds)` opens the inspection view and seeks once the source is ready.
 - Peaks are computed at digestion time on the client (PCM decode on mobile; on web the
   `AudioContext.decodeAudioData` envelope) and stored on the card, so they're never
@@ -137,7 +146,7 @@ an outer halo using `MaskFilter.blur(BlurStyle.outer, 8–14)` with alpha modula
     mention references a deleted card.
 - App:
   - Widget tests for card anatomy per modality and for the failed-state retry icon.
-  - Golden tests for the card states fresh, misted, pinned, ember amber, ember crimson,
+  - Golden tests for the card states fresh, misted, pinned, ember calm, ember urgent,
     table and voice.
   - A sweeper test with a fake clock (on-screen animation path and off-screen path).
   - Chip dispatch reaching the reducer.

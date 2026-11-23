@@ -53,34 +53,34 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [x] 4.6 Benchmark test: inserting into a 1,000-card vault takes under 50 ms (p95). Measured Nov 23 on a file-backed DB (Windows dev laptop): p50 11.6 ms, p95 12.9 ms
     - _Requirements: 3.3_
 
-- [x] 5. Design system and theme
-  - [x] 5.1 Bundle Newsreader, Inter and JetBrains Mono (TTF + OFL.txt) from their official GitHub releases, declare them in `pubspec.yaml`, and record them in `ASSET_LICENSES.md`
-    - _Requirements: 4.2_
-  - [x] 5.2 `VesperColors`, the `VesperTokens` ThemeExtension, `VesperTypography`, `VesperMetrics`, and `ThemeData` for the dark theme
-    - _Requirements: 4.1, 4.3_
-  - [x] 5.3 `NoiseBackground` painter at 2% intensity
-    - _Requirements: 4.5_
-  - [x] 5.4 Theme test: every text token / surface pair used by `VesperTokens` passes 4.5:1
-    - _Requirements: 4.4_
-  - [x] 5.5 HTML mockups (frontend-design-workflow): 3 distinct Index Card + stream directions at 390 px and 1280 px using the real tokens, saved to `docs/mockups/`. **The user picks one before task 7.**
-    - _Requirements: 4.1, 4.3_
+- [ ] 5. Design system and theme (re-done Nov 23 after the user rejected the first three mockups and approved the reference screens in `docs/design-reference/`)
+  - [x] 5.1 Bundle Source Serif 4 and Inter (TTF + OFL.txt) from their official releases, add `lucide_icons_flutter` (1.5 px weight) behind `VesperIcons`, remove Newsreader and JetBrains Mono, declare the fonts in `pubspec.yaml`, and record everything in `ASSET_LICENSES.md`
+    - _Requirements: 4.2, 4.3_
+  - [x] 5.2 Palette in `vesper_core` (`VesperPalette`, one terracotta accent), `VesperColors` / `VesperTokens`, `VesperTypography` (serif + sans, tabular figures), `VesperMetrics` and `ThemeData`; rewrite the steering docs (`design-system.md`, `ux-guardrails.md`, `responsive.md`)
+    - _Requirements: 4.1, 4.4_
+  - [x] 5.3 `NoiseBackground` painter at 2% intensity, tinted warm
+    - _Requirements: 4.6_
+  - [x] 5.4 Tests: every text token / surface pair and the Capture label pass 4.5:1, the PBT floors hold on the new palette, and `design_rules_test.dart` blocks emojis, middots, all-caps labels, monospace, raw colors, shadows, stray gradients and colored card borders
+    - _Requirements: 4.1, 4.2, 4.3, 4.5_
+  - [ ] 5.5 **Replace the three old mockups with one HTML file, `docs/mockups/vesper-refined.html`** (390 px and 1280 px), matching `docs/design-reference/`. **Stop for the user's visual confirmation before tasks 6 and 7.**
+    - _Requirements: 4.1, 4.4_
 
 - [ ] 6. Responsive shell and navigation
-  - [ ] 6.1 `Breakpoint` enum and helper, and `VesperShell` with bottom nav (compact) and rail / extended rail (medium+)
+  - [ ] 6.1 `Breakpoint` enum and helper, and `VesperShell`: translucent bottom nav (compact), 72 dp icon rail (medium), 232 dp sidebar with the 2 dp terracotta indicator, `Recent` list and private-space footer plus the 340 dp detail drawer (expanded+), per `responsive.md`
     - _Requirements: 5.1, 5.2_
   - [ ] 6.2 go_router `StatefulShellRoute` with Stream, Grimoire, Astral Sea, Dossiers and Settings, plus themed placeholders
     - _Requirements: 5.3_
   - [ ] 6.3 `ShortcutsScope` (`Ctrl/Cmd+K`, `/`, `N`, `Esc`, `G`+letter) and a placeholder Summon palette with section jumps
     - _Requirements: 5.4_
-  - [ ] 6.4 Header with the audio toggle (muted default) and the reduced-motion toggle persisted in `settings`, and `motionPolicyProvider`
+  - [ ] 6.4 Top bar (28 dp brand mark and serif wordmark, 32 dp outline Search and Settings buttons) with the audio and reduced-motion toggles in Settings, persisted in `settings`, and `motionPolicyProvider`
     - _Requirements: 5.5, 5.6_
   - [ ] 6.5 Widget tests at 390×844, 1280×720 and 1440×900, each also at 1.3× text scale: no overflow, correct navigation type
     - _Requirements: 5.7_
 
 - [ ] 7. Index Card (static) and stream
-  - [ ] 7.1 `IndexCard` widget per the chosen mockup: serif headline, 2-line preview, modality badges, mono context stamp, slots for chips, table and thumbnail (filled in by spec 03)
+  - [ ] 7.1 `IndexCard` widget matching `docs/design-reference/`: 20/24 dp padding, hairline `rounded-xl`, serif title, 2-3 line excerpt, optional warm-stone bar waveform, quiet timestamp. No badges, no chip rows, no mono stamps; actions live in the drawer
     - _Requirements: 4.1, 4.3_
-  - [ ] 7.2 `CaptureStream` with responsive columns (1 / 2 / 3 / 3–4) using lazy slivers, reading from `CardRepository`
+  - [ ] 7.2 `CaptureStream` with hero, three tabs (`Today`, `All memories`, `Pinned`), responsive columns (1 / 2 / 2 / 2), the inline capture card (mobile) and quick-capture bar (desktop), using lazy slivers and reading from `CardRepository`
     - _Requirements: 5.1_
 
 - [ ] 8. Effects infrastructure, mist and lantern
@@ -88,7 +88,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 8.1_
   - [ ] 8.2 `ShaderCache` with the fallback path, and `shaders/mist.frag`
     - _Requirements: 8.2_
-  - [ ] 8.3 `MistVeil` (shader veil, frost/cobweb corner painter, border alpha) driven by `prominence`, kept behind the text, and text colors via `textAlphaFor`
+  - [ ] 8.3 `MistVeil` (veil, corner frost strokes, border alpha) driven by `prominence`, kept behind the text, text colors via `textAlphaFor`. **Share one cached `FragmentShader` across cards**: uniforms are updated per paint pass inside a single painter with a `RepaintBoundary` per card, never one shader instance per card
     - _Requirements: 7.3, 7.4_
   - [ ] 8.4 `LanternLayer` (pointer glow, hover/focus/search-hit restore within 120 ms) and the touch reading band + long press
     - _Requirements: 7.5, 7.6, 7.8_

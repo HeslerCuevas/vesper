@@ -58,8 +58,8 @@ its source, so that "Friday" shows me the actual flyer.
    item that has a `dueDate`, plus scheduled micro-steps.
 2. WHEN the user selects a date THE day panel SHALL list that day's items, each paired with
    its source card preview (thumbnail, headline), one tap from the inspection view.
-3. THE calendar SHALL mark overdue items in crimson and items due within 24 hours with an
-   amber ember dot.
+3. THE calendar SHALL mark overdue items and items due within 24 hours with a terracotta dot
+   (and terracotta `accentText` for the date), with no other hue.
 4. WHILE the layout is compact THE calendar SHALL show a week strip above the day list,
    with the month view one tap away. WHILE expanded or wider it SHALL show the month grid
    and the day panel side by side.

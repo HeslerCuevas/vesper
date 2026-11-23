@@ -82,7 +82,7 @@ top-level task ends with a commit pushed to `develop`.
     - _Requirements: 7.2, 7.3, 7.4_
 
 - [ ] 7. Context stamp
-  - [ ] 7.1 `ContextStamper` (geolocator low accuracy, 8 s timeout, silent fallback, no coordinates on the card) and the mono stamp formatter
+  - [ ] 7.1 `ContextStamper` (geolocator low accuracy, 8 s timeout, silent fallback, no coordinates on the card) and the plain-sentence stamp formatter
     - _Requirements: 4.1–4.4_
 
 - [ ] 8. Brain Dump and Voice-to-Table

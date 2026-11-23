@@ -16,9 +16,10 @@ inclusion: always
 
 ## Asset and copyright rules (NFR-07)
 
-- Fonts: Newsreader, Inter and JetBrains Mono (SIL OFL), bundled as assets with their
+- Fonts: Source Serif 4 and Inter (SIL OFL), bundled as assets with their
   license files. Never fetch fonts at runtime.
-- Icons: Material Symbols / Lucide (Apache 2.0 / ISC) or original SVGs.
+- Icons: Lucide outline icons through `lucide_icons_flutter` (MIT, wrapping ISC Lucide),
+  1.5 px stroke only, or original SVGs. No Material or filled icons, no emojis.
 - Sounds: synthesized procedurally at runtime. No audio files from third parties.
 - Demo images: generated or authored by us (SVG/PNG from code) or CC0 with attribution
   recorded in `docs/ASSET_LICENSES.md`.

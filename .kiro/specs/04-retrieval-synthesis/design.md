@@ -82,20 +82,18 @@ are broken by `createdAt` desc, then `id`, so ranking doesn't depend on insertio
 - Client validation: keep only refs in 1..12 that map to sent IDs, drop bullets with no
   valid ref, and cap at 6 bullets. Property: the output's ref set is a subset of the
   input ref set for arbitrary model outputs (P10b).
-- UI: `AnswerCard` with a parchment headline "From your vault", bullets, `[n]` badges →
+- UI: `AnswerCard` with a serif headline "From your vault", bullets, `[n]` badges →
   `scrollToCard(id)` + a pulse animation.
 
 ## Planchette & Astral Threads
 
 - `PlanchetteOverlay` sits in the stream's `Stack` and reads card rects through
   `GlobalKey`s registered by visible result cards (`ResultRectRegistry`).
-- The planchette is a `CustomPainter`: a brass ring with an engraved tick ring, a glass
-  lens with a radial gradient and a specular highlight, and a small pointer tip. It
-  glides along a spring path through the top 3 rects. The lock ring is teal and pulses
-  once.
+- The planchette is a `CustomPainter`: a thin 1.5 dp `textSecondary` ring with a small
+  pointer tip, no lens, gradient or highlight. It glides along a spring path through the
+  top 3 rects, and a small terracotta dot appears in its center when it locks on.
 - `AstralThreadsOverlay` draws cubic Béziers between the centers of linked visible
-  cards (shared threads or answer co-citations): a teal stroke at 1.5 dp plus a 6 dp
-  blurred glow, with a dash offset animated slowly. It sits under the cards, so text is
+  cards (shared threads or answer co-citations): a 1 dp `mist` stroke at 40% (terracotta only for cited-answer threads), no glow, with a dash offset animated slowly. It sits under the cards, so text is
   never covered.
 - Reduced motion: the planchette renders static on result #1, and threads are static.
 
@@ -124,7 +122,7 @@ explanations by target ID, and writes at most 5 `semantic_link` edges.
   below 0.7 is dropped. Both spans must be substrings of the respective card text
   (validated on the client), otherwise it's dropped.
 - `PhantomBadge`: a 20 dp corner glyph drawn three times with ±1.5 dp RGB channel
-  offsets (crimson/teal ghosting) at low alpha. Only the badge is distorted.
+  offsets (a doubled outline in warm stone, no chroma) at low alpha. Only the badge is offset.
 - `GhostCard`: on hover or tap, the earlier card renders at 0.55 opacity with a slight
   blur behind and offset to the side (desktop) or below (compact). The spans are
   highlighted in both cards, with Dismiss and Resolve actions writing
@@ -139,7 +137,7 @@ explanations by target ID, and writes at most 5 `semantic_link` edges.
 - Traits come from Oracle `dossierTraits` (with a source card ID each). Open action
   items are joined where the title or context mentions the person or the source card is
   in the feed.
-- UI: `DossierCard` with a wax seal (an SVG-like painter in crimson-brown with a
+- UI: `DossierCard` with a wax seal (an SVG-like painter in terracotta with a
   stamped initial) and a portrait silhouette (generated geometric avatar, no photos).
 
 ### Serendipity
@@ -175,7 +173,7 @@ explanations by target ID, and writes at most 5 `semantic_link` edges.
   `Picture` caching for static layers.
 - Search-focus reuses `QueryParser` + lexical search to highlight nodes, and animates
   the camera to the top hit.
-- Serendipity bottle: a small glowing parchment glyph bobbing at the "shore" (the map's
+- Serendipity bottle: a small feather-marked card bobbing at the "shore" (the map's
   lower edge) on the ambient ticker. Tapping it opens the pair.
 
 ## Compile
