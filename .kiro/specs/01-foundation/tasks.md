@@ -84,15 +84,15 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 5.1_
 
 - [ ] 8. Effects infrastructure, mist and lantern
-  - [ ] 8.1 `AmbientClock` (single ticker, lifecycle and visibility pause)
+  - [x] 8.1 `AmbientClock` (single ticker, lifecycle and visibility pause)
     - _Requirements: 8.1_
-  - [ ] 8.2 `ShaderCache` with the fallback path, and `shaders/mist.frag`
+  - [x] 8.2 `ShaderCache` with the fallback path, and `shaders/mist.frag`
     - _Requirements: 8.2_
-  - [ ] 8.3 `MistVeil` (veil, corner frost strokes, border alpha) driven by `prominence`, kept behind the text, text colors via `textAlphaFor`. **Share one cached `FragmentShader` across cards**: uniforms are updated per paint pass inside a single painter with a `RepaintBoundary` per card, never one shader instance per card
+  - [x] 8.3 `MistVeil` (veil, corner frost strokes, border alpha) driven by `prominence`, kept behind the text, text colors via `textAlphaFor`. **Share one cached `FragmentShader` across cards**: uniforms are updated per paint pass inside a single painter with a `RepaintBoundary` per card, never one shader instance per card
     - _Requirements: 7.3, 7.4_
-  - [ ] 8.4 `LanternLayer` (pointer glow, hover/focus/search-hit restore within 120 ms) and the touch reading band + long press
+  - [x] 8.4 `LanternLayer` (pointer glow, hover/focus/search-hit restore within 120 ms) and the touch reading band + long press
     - _Requirements: 7.5, 7.6, 7.8_
-  - [ ] 8.5 Reduced-motion static equivalents for mist and lantern
+  - [x] 8.5 Reduced-motion static equivalents for mist and lantern
     - _Requirements: 8.3_
   - [ ] 8.6 Performance check: scroll 200 seeded cards on the web build at 1280×720 at ≥ 55 FPS (DevTools), with results noted in `design.md`
     - _Requirements: 8.4_

@@ -69,6 +69,10 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  # Fragment shaders, compiled at build time. Each has a non-shader fallback painter.
+  shaders:
+    - shaders/mist.frag
+
   # Font licenses are registered with LicenseRegistry at startup.
   assets:
     - assets/fonts/source_serif_4/OFL.txt

@@ -6,6 +6,7 @@ import 'package:vesper_core/vesper_core.dart';
 
 import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
+import '../../fx/lantern.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
@@ -61,130 +62,132 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
             SliverPadding(padding: EdgeInsets.fromLTRB(side, top, side, bottom), sliver: sliver);
 
         final rowCount = (list.length / bp.columns).ceil();
-        return CustomScrollView(
-          primary: true,
-          slivers: [
-            pad(
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (compact) ...[
-                      CompactTopBar(
-                        searchOpen: _searchOpen,
-                        onToggleSearch: () {
-                          setState(() => _searchOpen = !_searchOpen);
-                          if (_searchOpen) {
-                            WidgetsBinding.instance.addPostFrameCallback(
-                              (_) => ref.read(searchFocusNodeProvider).requestFocus(),
-                            );
-                          }
-                        },
-                      ),
-                      AnimatedSize(
-                        duration: VesperMetrics.standard,
-                        curve: VesperMetrics.standardCurve,
-                        alignment: Alignment.topCenter,
-                        child: _searchOpen
-                            ? const Padding(
-                                padding: EdgeInsets.only(top: VesperMetrics.s2),
-                                child: SearchField(showShortcut: false),
-                              )
-                            : const SizedBox(width: double.infinity),
-                      ),
-                      const SizedBox(height: VesperMetrics.s5),
-                    ] else
-                      const Padding(
-                        padding: EdgeInsets.only(bottom: VesperMetrics.s10),
-                        child: WideTopBar(),
-                      ),
-                    Semantics(
-                      header: true,
-                      child: Text(
-                        compact ? 'Keep the moments that matter.' : greetingFor(now),
-                        style: type.hero,
-                      ),
-                    ),
-                    const SizedBox(height: VesperMetrics.s2),
-                    Text(
-                      compact
-                          ? 'A quiet place for the things you want to remember.'
-                          : 'A small archive of the things you chose to keep.',
-                      style: type.bodyLarge.copyWith(
-                        fontSize: compact ? 14 : 16,
-                        color: type.body.color,
-                      ),
-                    ),
-                    SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
-                    StreamTabs(pill: compact),
-                    SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
-                  ],
-                ),
-              ),
-              top: compact ? viewInsets.top + VesperMetrics.s2 : VesperMetrics.s6,
-            ),
-            if (list.isEmpty)
+        return LanternLayer(
+          child: CustomScrollView(
+            primary: true,
+            slivers: [
               pad(
                 SliverToBoxAdapter(
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: VesperMetrics.s6),
-                    child: Text(_emptyLine(tab, cards.isLoading), style: type.body),
-                  ),
-                ),
-              )
-            else
-              pad(
-                SliverList.builder(
-                  itemCount: rowCount,
-                  itemBuilder: (context, row) {
-                    final start = row * bp.columns;
-                    Widget cardAt(int i) => IndexCard(
-                      key: ValueKey(list[i].id),
-                      card: list[i],
-                      now: now,
-                      selected: bp.hasSidebar && list[i].id == selectedId,
-                      fillHeight: bp.columns > 1,
-                      onTap: () => openCard(context, ref, list[i].id),
-                    );
-                    if (bp.columns == 1) {
-                      return Padding(
-                        padding: EdgeInsets.only(bottom: gap),
-                        child: cardAt(start),
-                      );
-                    }
-                    final cells = <Widget>[
-                      for (var c = 0; c < bp.columns; c++)
-                        Expanded(
-                          child: start + c < list.length
-                              ? cardAt(start + c)
-                              : const SizedBox.shrink(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (compact) ...[
+                        CompactTopBar(
+                          searchOpen: _searchOpen,
+                          onToggleSearch: () {
+                            setState(() => _searchOpen = !_searchOpen);
+                            if (_searchOpen) {
+                              WidgetsBinding.instance.addPostFrameCallback(
+                                (_) => ref.read(searchFocusNodeProvider).requestFocus(),
+                              );
+                            }
+                          },
                         ),
-                    ];
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: gap),
-                      child: IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < cells.length; i++) ...[
-                              if (i > 0) SizedBox(width: gap),
-                              cells[i],
-                            ],
-                          ],
+                        AnimatedSize(
+                          duration: VesperMetrics.standard,
+                          curve: VesperMetrics.standardCurve,
+                          alignment: Alignment.topCenter,
+                          child: _searchOpen
+                              ? const Padding(
+                                  padding: EdgeInsets.only(top: VesperMetrics.s2),
+                                  child: SearchField(showShortcut: false),
+                                )
+                              : const SizedBox(width: double.infinity),
+                        ),
+                        const SizedBox(height: VesperMetrics.s5),
+                      ] else
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: VesperMetrics.s10),
+                          child: WideTopBar(),
+                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          compact ? 'Keep the moments that matter.' : greetingFor(now),
+                          style: type.hero,
                         ),
                       ),
-                    );
-                  },
+                      const SizedBox(height: VesperMetrics.s2),
+                      Text(
+                        compact
+                            ? 'A quiet place for the things you want to remember.'
+                            : 'A small archive of the things you chose to keep.',
+                        style: type.bodyLarge.copyWith(
+                          fontSize: compact ? 14 : 16,
+                          color: type.body.color,
+                        ),
+                      ),
+                      SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
+                      StreamTabs(pill: compact),
+                      SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
+                    ],
+                  ),
                 ),
+                top: compact ? viewInsets.top + VesperMetrics.s2 : VesperMetrics.s6,
               ),
-            pad(
-              SliverToBoxAdapter(
-                child: compact ? const InlineCaptureCard() : const QuickCaptureBar(),
+              if (list.isEmpty)
+                pad(
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: VesperMetrics.s6),
+                      child: Text(_emptyLine(tab, cards.isLoading), style: type.body),
+                    ),
+                  ),
+                )
+              else
+                pad(
+                  SliverList.builder(
+                    itemCount: rowCount,
+                    itemBuilder: (context, row) {
+                      final start = row * bp.columns;
+                      Widget cardAt(int i) => IndexCard(
+                        key: ValueKey(list[i].id),
+                        card: list[i],
+                        now: now,
+                        selected: bp.hasSidebar && list[i].id == selectedId,
+                        fillHeight: bp.columns > 1,
+                        onTap: () => openCard(context, ref, list[i].id),
+                      );
+                      if (bp.columns == 1) {
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: gap),
+                          child: cardAt(start),
+                        );
+                      }
+                      final cells = <Widget>[
+                        for (var c = 0; c < bp.columns; c++)
+                          Expanded(
+                            child: start + c < list.length
+                                ? cardAt(start + c)
+                                : const SizedBox.shrink(),
+                          ),
+                      ];
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: gap),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < cells.length; i++) ...[
+                                if (i > 0) SizedBox(width: gap),
+                                cells[i],
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              pad(
+                SliverToBoxAdapter(
+                  child: compact ? const InlineCaptureCard() : const QuickCaptureBar(),
+                ),
+                // Phones leave room for the translucent bottom bar.
+                bottom: compact ? viewInsets.bottom + 96 : VesperMetrics.s10,
               ),
-              // Phones leave room for the translucent bottom bar.
-              bottom: compact ? viewInsets.bottom + 96 : VesperMetrics.s10,
-            ),
-          ],
+            ],
+          ),
         );
       },
     );

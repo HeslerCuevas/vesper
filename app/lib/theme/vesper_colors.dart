@@ -20,6 +20,11 @@ abstract final class VesperColors {
   static const onAccentFill = Color(VesperPalette.onAccentFill);
   static const mist = Color(VesperPalette.mist);
 
+  /// The hairline at [strength] of its normal alpha (1 = unchanged). Misted cards fade
+  /// their border with this; it is still the hairline, never a second color.
+  static Color hairlineAt(double strength) =>
+      hairline.withValues(alpha: hairline.a * strength.clamp(0.0, 1.0));
+
   /// Dimmer behind modal surfaces such as the Summon palette (black at 60%).
   static const scrim = Color(0x99000000);
 }
