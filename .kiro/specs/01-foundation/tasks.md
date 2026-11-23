@@ -10,7 +10,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 1.1, 9.1_
   - [x] 1.3 Add a shared strict `analysis_options.yaml` (flutter_lints/lints + strict-casts/inference/raw-types) to every package. `dart analyze --fatal-infos` passes everywhere.
     - _Requirements: 1.2_
-  - [ ] 1.4 Add `.env.example`, extend `.gitignore` (`node_modules/`, `cdk.out/`, `coverage/`, `*.keystore`, `key.properties`) without touching `.kiro`, and add `docs/ASSET_LICENSES.md`
+  - [x] 1.4 Add `.env.example`, extend `.gitignore` (`node_modules/`, `cdk.out/`, `coverage/`, `*.keystore`, `key.properties`) without touching `.kiro`, and add `docs/ASSET_LICENSES.md`
     - _Requirements: 1.3, 1.4, 6.6_
   - [ ] 1.5 Add `.github/workflows/ci.yml`: analyze, `vesper_core` tests (KIRI_RUNS=300), app widget tests, and `flutter build web --wasm` on push to `develop` and on PRs
     - _Requirements: 1.5_

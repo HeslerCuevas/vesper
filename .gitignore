@@ -3,12 +3,25 @@
 .env.*
 !.env.example
 
+# NOTE: never ignore .kiro/ or any of its subdirectories (Kiroween HACK-04).
+
 # Flutter / Dart build artifacts
 .dart_tool/
 .packages
 build/
+coverage/
 *.iml
 .idea/
+
+# Android signing (keystores live outside the repo; CI decodes them from secrets)
+*.keystore
+*.jks
+key.properties
+
+# Node / AWS CDK
+node_modules/
+cdk.out/
+*.tsbuildinfo
 
 # OS files
 .DS_Store
