@@ -2,25 +2,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// NFR-07: every bundled font ships with its OFL license and loads from assets
-/// (never fetched at runtime).
+/// (never fetched at runtime). Source Serif 4 and Inter are the only families; no
+/// monospace font is bundled.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const families = {
-    'Newsreader': [
-      'assets/fonts/newsreader/Newsreader16pt-Regular.ttf',
-      'assets/fonts/newsreader/Newsreader16pt-Italic.ttf',
-      'assets/fonts/newsreader/Newsreader16pt-Medium.ttf',
-      'assets/fonts/newsreader/Newsreader16pt-SemiBold.ttf',
+    'Source Serif 4': [
+      'assets/fonts/source_serif_4/SourceSerif4-Regular.ttf',
+      'assets/fonts/source_serif_4/SourceSerif4-It.ttf',
     ],
     'Inter': [
       'assets/fonts/inter/Inter-Regular.ttf',
       'assets/fonts/inter/Inter-Medium.ttf',
       'assets/fonts/inter/Inter-SemiBold.ttf',
-    ],
-    'JetBrains Mono': [
-      'assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf',
-      'assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf',
     ],
   };
 
@@ -36,10 +31,22 @@ void main() {
     });
   }
 
-  for (final dir in ['newsreader', 'inter', 'jetbrains_mono']) {
+  for (final dir in ['source_serif_4', 'inter']) {
     test('$dir ships its SIL OFL license', () async {
       final text = await rootBundle.loadString('assets/fonts/$dir/OFL.txt');
-      expect(text, contains('SIL OPEN FONT LICENSE'));
+      expect(text, anyOf(contains('SIL OPEN FONT LICENSE'), contains('SIL Open Font License')));
     });
   }
+
+  test('the removed families are really gone from the bundle', () async {
+    for (final gone in ['assets/fonts/newsreader/OFL.txt', 'assets/fonts/jetbrains_mono/OFL.txt']) {
+      Object? error;
+      try {
+        await rootBundle.load(gone);
+      } on Object catch (e) {
+        error = e;
+      }
+      expect(error, isNotNull, reason: '$gone should not be bundled any more');
+    }
+  });
 }

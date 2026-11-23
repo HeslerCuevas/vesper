@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper_core/vesper_core.dart';
 
-/// The Costume Contest palette as Flutter colors (SRS §5.2).
+/// The midnight archival desk palette as Flutter colors.
 ///
-/// Values come from `VesperPalette` in vesper_core, the single source the
-/// contrast properties test. This folder is the only app code allowed to create
-/// colors; widgets use [VesperTokens] from the theme.
+/// Values come from `VesperPalette` in vesper_core, the single source the contrast
+/// properties test. This folder is the only app code allowed to create colors;
+/// widgets use [VesperTokens] from the theme. There is exactly one accent hue.
 abstract final class VesperColors {
   static const canvas = Color(VesperPalette.canvas);
   static const surface = Color(VesperPalette.surface);
   static const elevated = Color(VesperPalette.elevated);
   static const hairline = Color(VesperPalette.hairline);
-  static const parchment = Color(VesperPalette.parchment);
-  static const silverAsh = Color(VesperPalette.silverAsh);
-  static const astralTeal = Color(VesperPalette.astralTeal);
-  static const candleAmber = Color(VesperPalette.candleAmber);
-  static const cursedCrimson = Color(VesperPalette.cursedCrimson);
-  static const crimsonText = Color(VesperPalette.crimsonText);
+  static const textPrimary = Color(VesperPalette.textPrimary);
+  static const textStrong = Color(VesperPalette.textStrong);
+  static const textSecondary = Color(VesperPalette.textSecondary);
+  static const accent = Color(VesperPalette.accent);
+  static const accentText = Color(VesperPalette.accentText);
+  static const onAccent = Color(VesperPalette.onAccent);
   static const mist = Color(VesperPalette.mist);
 }
 
@@ -29,11 +29,11 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     required this.elevated,
     required this.hairline,
     required this.textPrimary,
+    required this.textStrong,
     required this.textSecondary,
-    required this.connection,
-    required this.lantern,
-    required this.urgent,
-    required this.urgentText,
+    required this.accent,
+    required this.accentText,
+    required this.onAccent,
     required this.mist,
   });
 
@@ -42,44 +42,48 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     surface: VesperColors.surface,
     elevated: VesperColors.elevated,
     hairline: VesperColors.hairline,
-    textPrimary: VesperColors.parchment,
-    textSecondary: VesperColors.silverAsh,
-    connection: VesperColors.astralTeal,
-    lantern: VesperColors.candleAmber,
-    urgent: VesperColors.cursedCrimson,
-    urgentText: VesperColors.crimsonText,
+    textPrimary: VesperColors.textPrimary,
+    textStrong: VesperColors.textStrong,
+    textSecondary: VesperColors.textSecondary,
+    accent: VesperColors.accent,
+    accentText: VesperColors.accentText,
+    onAccent: VesperColors.onAccent,
     mist: VesperColors.mist,
   );
 
-  /// App background (plus procedural noise).
+  /// App background.
   final Color canvas;
 
-  /// Index cards, panels, drawers (smoked glass). Decayed cards only render here.
+  /// Cards and panels. Decayed cards only ever render here.
   final Color surface;
 
-  /// Hover, command palette, popovers. Lifting a card here restores full prominence.
+  /// Hover, popovers, the selected sidebar item. Lifting a card here restores full
+  /// prominence.
   final Color elevated;
+
+  /// Borders and inputs. Cards never use colored outlines.
   final Color hairline;
 
-  /// Headlines and primary copy (aged parchment).
+  /// Titles and primary copy (warm alabaster).
   final Color textPrimary;
 
-  /// Previews, metadata, captions (silver ash).
+  /// Body copy in cards and the detail drawer.
+  final Color textStrong;
+
+  /// Excerpts, timestamps, captions (muted stone).
   final Color textSecondary;
 
-  /// AI connections, astral threads, EVP waveforms, planchette lock (astral teal).
-  final Color connection;
+  /// The one accent (wax-seal terracotta): active nav indicator, Capture fill, tab
+  /// underline, focus ring, switches, brand mark. Fills, icons and rules only.
+  final Color accent;
 
-  /// Lantern light, focus ring, upcoming deadlines, pinned marks (candlelit amber).
-  final Color lantern;
+  /// Terracotta for small text (>= 4.5:1 on every surface).
+  final Color accentText;
 
-  /// Imminent expiry, overdue, contradiction glitches: borders, icons, large text.
-  final Color urgent;
+  /// Label color on an [accent] fill (dark: light labels fail AA on terracotta).
+  final Color onAccent;
 
-  /// Small crimson text on `elevated`, where [urgent] is below 4.5:1.
-  final Color urgentText;
-
-  /// Ectoplasmic mist tint (behind text at most 4% opacity).
+  /// Warm stone tint of mist and waveform bars.
   final Color mist;
 
   static VesperTokens of(BuildContext context) =>
@@ -92,11 +96,11 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     Color? elevated,
     Color? hairline,
     Color? textPrimary,
+    Color? textStrong,
     Color? textSecondary,
-    Color? connection,
-    Color? lantern,
-    Color? urgent,
-    Color? urgentText,
+    Color? accent,
+    Color? accentText,
+    Color? onAccent,
     Color? mist,
   }) => VesperTokens(
     canvas: canvas ?? this.canvas,
@@ -104,11 +108,11 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     elevated: elevated ?? this.elevated,
     hairline: hairline ?? this.hairline,
     textPrimary: textPrimary ?? this.textPrimary,
+    textStrong: textStrong ?? this.textStrong,
     textSecondary: textSecondary ?? this.textSecondary,
-    connection: connection ?? this.connection,
-    lantern: lantern ?? this.lantern,
-    urgent: urgent ?? this.urgent,
-    urgentText: urgentText ?? this.urgentText,
+    accent: accent ?? this.accent,
+    accentText: accentText ?? this.accentText,
+    onAccent: onAccent ?? this.onAccent,
     mist: mist ?? this.mist,
   );
 
@@ -122,11 +126,11 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
       elevated: l(elevated, other.elevated),
       hairline: l(hairline, other.hairline),
       textPrimary: l(textPrimary, other.textPrimary),
+      textStrong: l(textStrong, other.textStrong),
       textSecondary: l(textSecondary, other.textSecondary),
-      connection: l(connection, other.connection),
-      lantern: l(lantern, other.lantern),
-      urgent: l(urgent, other.urgent),
-      urgentText: l(urgentText, other.urgentText),
+      accent: l(accent, other.accent),
+      accentText: l(accentText, other.accentText),
+      onAccent: l(onAccent, other.onAccent),
       mist: l(mist, other.mist),
     );
   }

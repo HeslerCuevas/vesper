@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'theme/font_licenses.dart';
+import 'theme/vesper_icons.dart';
 import 'theme/vesper_theme.dart';
 import 'theme/vesper_typography.dart';
 
@@ -18,15 +19,7 @@ class VesperApp extends StatelessWidget {
     return MaterialApp(
       title: 'Vesper',
       debugShowCheckedModeBanner: false,
-      theme: VesperTheme.dark(desktop: false),
-      builder: (context, child) {
-        // Desktop sizes of the type ramp from the expanded breakpoint (1024 dp).
-        final desktop = MediaQuery.sizeOf(context).width >= 1024;
-        return Theme(
-          data: VesperTheme.dark(desktop: desktop),
-          child: child!,
-        );
-      },
+      theme: VesperTheme.dark(),
       home: const _Wordmark(),
     );
   }
@@ -39,7 +32,16 @@ class _Wordmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = VesperTypography.of(context);
     return Scaffold(
-      body: Center(child: Text('Vesper', style: type.sectionTitle)),
+      body: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(VesperIcons.brand, size: 20),
+            const SizedBox(width: 10),
+            Text('Vesper', style: type.wordmark),
+          ],
+        ),
+      ),
     );
   }
 }

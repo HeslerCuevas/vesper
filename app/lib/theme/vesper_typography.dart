@@ -2,107 +2,155 @@ import 'package:material_ui/material_ui.dart';
 
 import 'vesper_colors.dart';
 
-/// Typography hierarchy (SRS §5.3, design-system.md): Newsreader for editorial
-/// headlines, Inter for reading and controls, JetBrains Mono for catalog stamps.
+/// Typography (design-system.md): Source Serif 4 for the wordmark, hero headings,
+/// card titles and the detail title; Inter for everything else. No fixed-width fonts,
+/// no all-caps tracked eyebrow labels.
 @immutable
 class VesperTypography extends ThemeExtension<VesperTypography> {
   const VesperTypography({
-    required this.cardHeadline,
-    required this.sectionTitle,
+    required this.hero,
+    required this.wordmark,
+    required this.cardTitle,
+    required this.drawerTitle,
+    required this.bodyLarge,
     required this.body,
     required this.label,
-    required this.stamp,
+    required this.caption,
   });
 
-  static const serif = 'Newsreader';
+  static const serif = 'Source Serif 4';
   static const sans = 'Inter';
-  static const mono = 'JetBrains Mono';
 
-  /// [desktop] selects the larger desktop sizes of the ramp (expanded and wider).
-  factory VesperTypography.ramp({required bool desktop}) => VesperTypography(
-    cardHeadline: TextStyle(
+  /// Same ramp on every breakpoint: the layout changes, the type does not.
+  factory VesperTypography.ramp() => const VesperTypography(
+    // text-4xl, tight leading.
+    hero: TextStyle(
       fontFamily: serif,
-      fontWeight: FontWeight.w600,
-      fontSize: desktop ? 20 : 18,
-      height: desktop ? 26 / 20 : 24 / 18,
-      color: VesperColors.parchment,
+      fontWeight: FontWeight.w400,
+      fontSize: 36,
+      height: 1.12,
+      letterSpacing: -0.4,
+      color: VesperColors.textPrimary,
     ),
-    sectionTitle: TextStyle(
+    // text-xl.
+    wordmark: TextStyle(
       fontFamily: serif,
-      fontWeight: FontWeight.w500,
-      fontSize: desktop ? 30 : 24,
-      height: desktop ? 36 / 30 : 30 / 24,
-      color: VesperColors.parchment,
+      fontWeight: FontWeight.w400,
+      fontSize: 20,
+      height: 28 / 20,
+      color: VesperColors.textPrimary,
     ),
-    body: const TextStyle(
+    // text-xl.
+    cardTitle: TextStyle(
+      fontFamily: serif,
+      fontWeight: FontWeight.w400,
+      fontSize: 20,
+      height: 1.3,
+      color: VesperColors.textPrimary,
+    ),
+    // text-2xl.
+    drawerTitle: TextStyle(
+      fontFamily: serif,
+      fontWeight: FontWeight.w400,
+      fontSize: 24,
+      height: 32 / 24,
+      color: VesperColors.textPrimary,
+    ),
+    // text-base: detail drawer body.
+    bodyLarge: TextStyle(
       fontFamily: sans,
       fontWeight: FontWeight.w400,
-      fontSize: 15,
-      height: 22 / 15,
-      color: VesperColors.parchment,
+      fontSize: 16,
+      height: 1.7,
+      color: VesperColors.textStrong,
     ),
-    label: const TextStyle(
+    // text-sm: excerpts, descriptions.
+    body: TextStyle(
+      fontFamily: sans,
+      fontWeight: FontWeight.w400,
+      fontSize: 14,
+      height: 1.65,
+      color: VesperColors.textSecondary,
+    ),
+    // Controls, nav items, tabs, buttons.
+    label: TextStyle(
       fontFamily: sans,
       fontWeight: FontWeight.w500,
-      fontSize: 13,
-      height: 18 / 13,
-      color: VesperColors.parchment,
+      fontSize: 14,
+      height: 20 / 14,
+      color: VesperColors.textPrimary,
     ),
-    stamp: TextStyle(
-      fontFamily: mono,
+    // text-xs: quiet timestamps, aligned digits.
+    caption: TextStyle(
+      fontFamily: sans,
       fontWeight: FontWeight.w400,
-      fontSize: desktop ? 12 : 11,
-      height: 16 / (desktop ? 12 : 11),
-      // +0.04em tracking; stamps are rendered uppercase by the widget.
-      letterSpacing: (desktop ? 12 : 11) * 0.04,
-      color: VesperColors.silverAsh,
+      fontSize: 12,
+      height: 16 / 12,
+      color: VesperColors.textSecondary,
+      fontFeatures: [FontFeature.tabularFigures()],
     ),
   );
 
-  /// Serif card headline: Newsreader 600, 18/24 mobile, 20/26 desktop.
-  final TextStyle cardHeadline;
+  /// Hero heading: Source Serif 4, 36 px, tight leading.
+  final TextStyle hero;
 
-  /// Serif section title: Newsreader 500, 24/30 mobile, 30/36 desktop.
-  final TextStyle sectionTitle;
+  /// Brand wordmark: Source Serif 4, 20 px.
+  final TextStyle wordmark;
 
-  /// Body and previews: Inter 400, 15/22.
+  /// Card title: Source Serif 4, 20 px.
+  final TextStyle cardTitle;
+
+  /// Detail drawer title: Source Serif 4, 24 px.
+  final TextStyle drawerTitle;
+
+  /// Detail body: Inter, 16 px.
+  final TextStyle bodyLarge;
+
+  /// Excerpts and descriptions: Inter, 14 px.
   final TextStyle body;
 
-  /// UI labels and chips: Inter 500, 13/18.
+  /// Controls and navigation: Inter 500, 14 px.
   final TextStyle label;
 
-  /// Metadata stamp: JetBrains Mono 400, 11/16 mobile, 12/16 desktop, uppercase.
-  final TextStyle stamp;
+  /// Timestamps: Inter, 12 px, tabular figures.
+  final TextStyle caption;
 
   static VesperTypography of(BuildContext context) =>
-      Theme.of(context).extension<VesperTypography>() ?? VesperTypography.ramp(desktop: false);
+      Theme.of(context).extension<VesperTypography>() ?? VesperTypography.ramp();
 
   /// Material text theme mapped onto the ramp, for stock widgets.
   TextTheme toTextTheme() => TextTheme(
-    headlineSmall: sectionTitle,
-    titleLarge: sectionTitle,
-    titleMedium: cardHeadline,
-    bodyLarge: body,
+    displaySmall: hero,
+    headlineSmall: drawerTitle,
+    titleLarge: cardTitle,
+    titleMedium: label,
+    bodyLarge: bodyLarge,
     bodyMedium: body,
-    bodySmall: body.copyWith(fontSize: 13, height: 18 / 13, color: VesperColors.silverAsh),
+    bodySmall: caption,
     labelLarge: label,
     labelMedium: label,
-    labelSmall: stamp,
+    labelSmall: caption,
   );
 
   @override
   VesperTypography copyWith({
-    TextStyle? cardHeadline,
-    TextStyle? sectionTitle,
+    TextStyle? hero,
+    TextStyle? wordmark,
+    TextStyle? cardTitle,
+    TextStyle? drawerTitle,
+    TextStyle? bodyLarge,
     TextStyle? body,
     TextStyle? label,
-    TextStyle? stamp,
+    TextStyle? caption,
   }) => VesperTypography(
-    cardHeadline: cardHeadline ?? this.cardHeadline,
-    sectionTitle: sectionTitle ?? this.sectionTitle,
+    hero: hero ?? this.hero,
+    wordmark: wordmark ?? this.wordmark,
+    cardTitle: cardTitle ?? this.cardTitle,
+    drawerTitle: drawerTitle ?? this.drawerTitle,
+    bodyLarge: bodyLarge ?? this.bodyLarge,
     body: body ?? this.body,
     label: label ?? this.label,
-    stamp: stamp ?? this.stamp,
+    caption: caption ?? this.caption,
   );
 
   @override
@@ -110,11 +158,14 @@ class VesperTypography extends ThemeExtension<VesperTypography> {
     if (other == null) return this;
     TextStyle l(TextStyle a, TextStyle b) => TextStyle.lerp(a, b, t)!;
     return VesperTypography(
-      cardHeadline: l(cardHeadline, other.cardHeadline),
-      sectionTitle: l(sectionTitle, other.sectionTitle),
+      hero: l(hero, other.hero),
+      wordmark: l(wordmark, other.wordmark),
+      cardTitle: l(cardTitle, other.cardTitle),
+      drawerTitle: l(drawerTitle, other.drawerTitle),
+      bodyLarge: l(bodyLarge, other.bodyLarge),
       body: l(body, other.body),
       label: l(label, other.label),
-      stamp: l(stamp, other.stamp),
+      caption: l(caption, other.caption),
     );
   }
 }

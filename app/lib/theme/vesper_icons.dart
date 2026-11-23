@@ -1,0 +1,26 @@
+import 'package:lucide_icons_flutter/lucide_icons_300.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The only icons the app uses: Lucide outline at 1.5 px stroke (the package's
+/// weight 300 set). No emojis, no filled or Material icons. Import this class, never
+/// the package, so the stroke weight stays consistent.
+abstract final class VesperIcons {
+  static const IconData brand = LucideIcons300.feather;
+  static const IconData capture = LucideIcons300.feather;
+  static const IconData search = LucideIcons300.search;
+  static const IconData settings = LucideIcons300.settings;
+  static const IconData today = LucideIcons300.sun;
+  static const IconData stream = LucideIcons300.library;
+  static const IconData grimoire = LucideIcons300.calendarDays;
+  static const IconData astralSea = LucideIcons300.layers;
+  static const IconData dossiers = LucideIcons300.bookOpen;
+  static const IconData privateSpace = LucideIcons300.lockKeyhole;
+  static const IconData note = LucideIcons300.fileText;
+  static const IconData voice = LucideIcons300.micVocal;
+  static const IconData waveform = LucideIcons300.audioLines;
+  static const IconData edit = LucideIcons300.pencil;
+
+  /// Pinning keeps a memory crisp. It replaces "archive": nothing in Vesper is
+  /// archived away (GR-03).
+  static const IconData pin = LucideIcons300.pin;
+}

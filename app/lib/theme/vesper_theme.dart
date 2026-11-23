@@ -4,31 +4,37 @@ import 'vesper_colors.dart';
 import 'vesper_metrics.dart';
 import 'vesper_typography.dart';
 
-/// The single dark "Victorian Séance Desk meets Linear" theme.
+/// The single dark "midnight archival desk" theme: warm obsidian and stone, hairline
+/// borders, one terracotta accent. No shadows, gradients or glows in stock widgets.
 abstract final class VesperTheme {
-  static ThemeData dark({required bool desktop}) {
-    final type = VesperTypography.ramp(desktop: desktop);
+  static ThemeData dark() {
+    final type = VesperTypography.ramp();
     final scheme = const ColorScheme.dark().copyWith(
       surface: VesperColors.surface,
-      onSurface: VesperColors.parchment,
-      onSurfaceVariant: VesperColors.silverAsh,
+      onSurface: VesperColors.textPrimary,
+      onSurfaceVariant: VesperColors.textSecondary,
       surfaceContainerLowest: VesperColors.canvas,
+      surfaceContainerLow: VesperColors.canvas,
       surfaceContainer: VesperColors.surface,
       surfaceContainerHigh: VesperColors.elevated,
       surfaceContainerHighest: VesperColors.elevated,
-      primary: VesperColors.candleAmber,
-      onPrimary: VesperColors.canvas,
-      secondary: VesperColors.astralTeal,
-      onSecondary: VesperColors.canvas,
-      error: VesperColors.cursedCrimson,
-      onError: VesperColors.canvas,
+      primary: VesperColors.accent,
+      onPrimary: VesperColors.onAccent,
+      secondary: VesperColors.accent,
+      onSecondary: VesperColors.onAccent,
+      error: VesperColors.accentText,
+      onError: VesperColors.onAccent,
       outline: VesperColors.hairline,
       outlineVariant: VesperColors.hairline,
     );
-    final hairline = const BorderSide(color: VesperColors.hairline);
+    const hairline = BorderSide(color: VesperColors.hairline);
     final cardShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
       side: hairline,
+    );
+    final fieldBorder = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
+      borderSide: hairline,
     );
     return ThemeData(
       useMaterial3: true,
@@ -45,53 +51,71 @@ abstract final class VesperTheme {
         shape: cardShape,
         margin: EdgeInsets.zero,
       ),
-      // Depth comes from blur, border and glow, never drop shadows.
-      shadowColor: VesperColors.canvas.withValues(alpha: 0),
+      // Depth comes from the hairline and the surface step, never from drop shadows.
+      shadowColor: const Color(0x00000000),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: VesperColors.surface,
-        indicatorColor: VesperColors.elevated,
+        backgroundColor: VesperColors.canvas.withValues(alpha: 0.88),
+        indicatorColor: const Color(0x00000000),
         elevation: 0,
-        labelTextStyle: WidgetStatePropertyAll(type.label),
         height: 64,
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => type.caption.copyWith(
+            color: states.contains(WidgetState.selected)
+                ? VesperColors.accentText
+                : VesperColors.textSecondary,
+          ),
+        ),
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: VesperMetrics.iconMedium,
+            color: states.contains(WidgetState.selected)
+                ? VesperColors.accentText
+                : VesperColors.textSecondary,
+          ),
+        ),
       ),
-      navigationRailTheme: NavigationRailThemeData(
-        backgroundColor: VesperColors.canvas,
-        indicatorColor: VesperColors.elevated,
-        selectedLabelTextStyle: type.label,
-        unselectedLabelTextStyle: type.label.copyWith(color: VesperColors.silverAsh),
-        selectedIconTheme: const IconThemeData(color: VesperColors.candleAmber),
-        unselectedIconTheme: const IconThemeData(color: VesperColors.silverAsh),
-      ),
-      iconTheme: const IconThemeData(color: VesperColors.silverAsh, size: 20),
+      iconTheme: const IconThemeData(color: VesperColors.textSecondary, size: 18),
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: VesperColors.elevated,
-          borderRadius: BorderRadius.circular(VesperMetrics.radiusChip),
+          borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
           border: Border.fromBorderSide(hairline),
         ),
-        textStyle: type.label,
+        textStyle: type.caption.copyWith(color: VesperColors.textPrimary),
       ),
-      focusColor: VesperColors.candleAmber.withValues(alpha: 0.16),
+      focusColor: VesperColors.accent.withValues(alpha: 0.2),
       hoverColor: VesperColors.elevated,
-      splashFactory: InkSparkle.splashFactory,
+      splashFactory: NoSplash.splashFactory,
+      switchTheme: SwitchThemeData(
+        thumbColor: const WidgetStatePropertyAll(VesperColors.textPrimary),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? VesperColors.accent : VesperColors.elevated,
+        ),
+        trackOutlineColor: const WidgetStatePropertyAll(Color(0x00000000)),
+      ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: VesperColors.surface,
-        hintStyle: type.body.copyWith(color: VesperColors.silverAsh),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
-          borderSide: hairline,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
-          borderSide: hairline,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
+        fillColor: VesperColors.canvas,
+        hintStyle: type.body.copyWith(color: VesperColors.textSecondary),
+        border: fieldBorder,
+        enabledBorder: fieldBorder,
+        focusedBorder: fieldBorder.copyWith(
           borderSide: const BorderSide(
-            color: VesperColors.candleAmber,
+            color: VesperColors.accent,
             width: VesperMetrics.focusRingWidth,
           ),
+        ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: VesperColors.accent,
+          foregroundColor: VesperColors.onAccent,
+          textStyle: type.label.copyWith(fontWeight: FontWeight.w600),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
+          ),
+          elevation: 0,
         ),
       ),
       extensions: [VesperTokens.dark, type],

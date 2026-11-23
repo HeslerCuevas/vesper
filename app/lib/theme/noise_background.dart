@@ -36,7 +36,7 @@ Future<ui.Image> _decodeTile(int size) {
 }
 
 /// The obsidian canvas with a subtle procedural stone/film grain (SRS §5.2:
-/// `#0A0B0E` + 2% noise). One 128 px tile is generated once per app run and
+/// the canvas plus 2% noise). One 128 px tile is generated once per app run and
 /// repeated with an image shader; no image asset ships.
 class NoiseBackground extends StatefulWidget {
   const NoiseBackground({super.key, this.intensity = 0.02, this.child});
@@ -98,7 +98,7 @@ class NoisePainter extends CustomPainter {
           TileMode.repeated,
           Matrix4.identity().storage,
         )
-        ..color = Color.fromRGBO(255, 255, 255, intensity.clamp(0.0, 1.0))
+        ..color = VesperColors.textPrimary.withValues(alpha: intensity.clamp(0.0, 1.0))
         ..filterQuality = FilterQuality.none,
     );
   }

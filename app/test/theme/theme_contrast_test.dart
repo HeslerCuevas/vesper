@@ -16,13 +16,27 @@ void main() {
     expect(_argb(tokens.canvas), VesperPalette.canvas);
     expect(_argb(tokens.surface), VesperPalette.surface);
     expect(_argb(tokens.elevated), VesperPalette.elevated);
-    expect(_argb(tokens.textPrimary), VesperPalette.parchment);
-    expect(_argb(tokens.textSecondary), VesperPalette.silverAsh);
-    expect(_argb(tokens.connection), VesperPalette.astralTeal);
-    expect(_argb(tokens.lantern), VesperPalette.candleAmber);
-    expect(_argb(tokens.urgent), VesperPalette.cursedCrimson);
-    expect(_argb(tokens.urgentText), VesperPalette.crimsonText);
+    expect(_argb(tokens.hairline), VesperPalette.hairline);
+    expect(_argb(tokens.textPrimary), VesperPalette.textPrimary);
+    expect(_argb(tokens.textStrong), VesperPalette.textStrong);
+    expect(_argb(tokens.textSecondary), VesperPalette.textSecondary);
+    expect(_argb(tokens.accent), VesperPalette.accent);
+    expect(_argb(tokens.accentText), VesperPalette.accentText);
+    expect(_argb(tokens.onAccent), VesperPalette.onAccent);
     expect(_argb(tokens.mist), VesperPalette.mist);
+  });
+
+  test('the palette matches the approved hex values', () {
+    expect(VesperPalette.canvas, 0xFF0B0A09);
+    expect(VesperPalette.surface, 0xFF141210);
+    expect(VesperPalette.elevated, 0xFF1C1917);
+    expect(VesperPalette.textPrimary, 0xFFEFEAE2);
+    expect(VesperPalette.textSecondary, 0xFF9C948A);
+    expect(VesperPalette.textStrong, 0xFFDFD8CE);
+    expect(VesperPalette.accent, 0xFFC45D4D);
+    expect(VesperPalette.accentText, 0xFFD46A5A);
+    // rgba(244, 238, 228, 0.07): alpha 0.07 * 255 = 17.85, rounded to 0x12.
+    expect(VesperPalette.hairline, 0x12F4EEE4);
   });
 
   final surfaces = {
@@ -30,36 +44,36 @@ void main() {
     'surface': tokens.surface,
     'elevated': tokens.elevated,
   };
-  final textTokens = <String, (Color, Set<String>)>{
-    'textPrimary': (tokens.textPrimary, surfaces.keys.toSet()),
-    'textSecondary': (tokens.textSecondary, surfaces.keys.toSet()),
-    'connection': (tokens.connection, surfaces.keys.toSet()),
-    'lantern': (tokens.lantern, surfaces.keys.toSet()),
-    // Small crimson text uses urgentText on elevated (urgent is 4.42:1 there).
-    'urgent': (tokens.urgent, {'canvas', 'surface'}),
-    'urgentText': (tokens.urgentText, surfaces.keys.toSet()),
+  final textTokens = <String, Color>{
+    'textPrimary': tokens.textPrimary,
+    'textStrong': tokens.textStrong,
+    'textSecondary': tokens.textSecondary,
+    'accentText': tokens.accentText,
   };
 
-  for (final MapEntry(key: name, value: (color, allowed)) in textTokens.entries) {
-    for (final surface in allowed) {
+  for (final MapEntry(key: name, value: color) in textTokens.entries) {
+    for (final MapEntry(key: surface, value: background) in surfaces.entries) {
       test('$name on $surface is >= 4.5:1', () {
-        final ratio = contrastRatio(_argb(color), _argb(surfaces[surface]!));
-        expect(ratio, greaterThanOrEqualTo(4.5));
+        expect(contrastRatio(_argb(color), _argb(background)), greaterThanOrEqualTo(4.5));
       });
     }
   }
 
-  test('urgent (crimson) on elevated is the documented exception', () {
-    expect(contrastRatio(_argb(tokens.urgent), _argb(tokens.elevated)), lessThan(4.5));
+  test('the Capture label (onAccent) on the terracotta fill is >= 4.5:1', () {
+    expect(contrastRatio(_argb(tokens.onAccent), _argb(tokens.accent)), greaterThanOrEqualTo(4.5));
   });
 
-  testWidgets('the type ramp renders in token colors that pass on the card surface', (
+  test('the raw accent is for fills, icons and rules: it is below AA as small text on surface', () {
+    expect(contrastRatio(_argb(tokens.accent), _argb(tokens.surface)), lessThan(4.5));
+  });
+
+  testWidgets('every style of the type ramp passes on the card surface and uses the two families', (
     tester,
   ) async {
     late VesperTypography type;
     await tester.pumpWidget(
       MaterialApp(
-        theme: VesperTheme.dark(desktop: true),
+        theme: VesperTheme.dark(),
         home: Builder(
           builder: (context) {
             type = VesperTypography.of(context);
@@ -68,11 +82,39 @@ void main() {
         ),
       ),
     );
-    for (final style in [type.cardHeadline, type.sectionTitle, type.body, type.label, type.stamp]) {
-      final ratio = contrastRatio(_argb(style.color!), VesperPalette.surface);
-      expect(ratio, greaterThanOrEqualTo(4.5), reason: '${style.fontFamily} ${style.fontSize}');
+    final styles = {
+      'hero': type.hero,
+      'wordmark': type.wordmark,
+      'cardTitle': type.cardTitle,
+      'drawerTitle': type.drawerTitle,
+      'bodyLarge': type.bodyLarge,
+      'body': type.body,
+      'label': type.label,
+      'caption': type.caption,
+    };
+    for (final MapEntry(key: name, value: style) in styles.entries) {
+      expect(
+        contrastRatio(_argb(style.color!), VesperPalette.surface),
+        greaterThanOrEqualTo(4.5),
+        reason: name,
+      );
+      expect(
+        style.fontFamily,
+        anyOf(VesperTypography.serif, VesperTypography.sans),
+        reason: '$name must use Source Serif 4 or Inter',
+      );
     }
-    expect(type.cardHeadline.fontSize, 20);
-    expect(type.stamp.fontFamily, VesperTypography.mono);
+    expect(type.hero.fontSize, 36);
+    expect(type.cardTitle.fontSize, 20);
+    expect(type.drawerTitle.fontSize, 24);
+    expect(type.wordmark.fontSize, 20);
+    expect(type.hero.fontFamily, VesperTypography.serif);
+    expect(type.body.fontFamily, VesperTypography.sans);
+    expect(type.caption.fontFeatures, isNotNull);
+    expect(
+      type.caption.fontFeatures!.map((f) => f.feature),
+      contains('tnum'),
+      reason: 'timestamps use tabular figures',
+    );
   });
 }
