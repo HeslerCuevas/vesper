@@ -117,6 +117,6 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [ ] 10.3 Enable `vesper-vault` in `.kiro/settings/mcp.json` and update `docs/KIRO_ECOSYSTEM.md`
     - _Requirements: 9.4_
 
-- [ ] 11. Phase 1 checkpoint
+- [x] 11. Phase 1 checkpoint
   - [x] 11.1 Full suite green (analyze, `vesper_core` PBT at 300 runs, widget tests), web build runs locally, screenshots at the 3 reference sizes in `docs/evidence/phase1/`
-  - [ ] 11.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR for the Phase 1 milestone
+  - [x] 11.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR for the Phase 1 milestone
