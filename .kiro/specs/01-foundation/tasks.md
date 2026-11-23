@@ -58,7 +58,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 4.2_
   - [x] 5.2 `VesperColors`, the `VesperTokens` ThemeExtension, `VesperTypography`, `VesperMetrics`, and `ThemeData` for the dark theme
     - _Requirements: 4.1, 4.3_
-  - [ ] 5.3 `NoiseBackground` painter at 2% intensity
+  - [x] 5.3 `NoiseBackground` painter at 2% intensity
     - _Requirements: 4.5_
   - [ ] 5.4 Theme test: every text token / surface pair used by `VesperTokens` passes 4.5:1
     - _Requirements: 4.4_
