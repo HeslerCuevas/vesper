@@ -6,7 +6,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
 - [ ] 1. Scaffold the monorepo and quality gates
   - [x] 1.1 Create the Flutter app in `app/` (`flutter create --platforms=web,android,ios --org dev.vesper app`), strip the counter demo, and set the app name to "Vesper"
     - _Requirements: 1.1_
-  - [ ] 1.2 Create `packages/vesper_core` (pure Dart) and `tools/vesper_vault_mcp` (Dart CLI) with path dependencies on `vesper_core`
+  - [x] 1.2 Create `packages/vesper_core` (pure Dart) and `tools/vesper_vault_mcp` (Dart CLI) with path dependencies on `vesper_core`
     - _Requirements: 1.1, 9.1_
   - [ ] 1.3 Add a shared strict `analysis_options.yaml` (flutter_lints/lints + strict-casts/inference/raw-types) to every package. `dart analyze --fatal-infos` passes everywhere.
     - _Requirements: 1.2_
