@@ -99,8 +99,21 @@ Drift tables, with JSON columns for nested value objects that are never queried:
 | `micro_steps` | `id`, `action_item_id`, `title`, `minutes`, `slot_start`, `completed` |
 | `dossiers`, `dossier_mentions` | per SRS §6.1 |
 | `notifications` | per SRS §6.1 |
-| `cards_fts` | FTS5 external-content table over the searchable text columns, kept in sync by triggers |
+| `cards_fts` | Self-contained FTS5 table (`card_id UNINDEXED`, headline, body, transcript, ocr, snapshot, tags, entities, stamp; `unicode61 remove_diacritics 2`) written by the repository in the card's transaction |
 | `settings` | key/value (audio, reduced motion, seed version, last serendipity date) |
+
+**As built (task 4.1).** `cards` keeps queried fields as columns (`expires_at`,
+`last_interacted_at`, `is_pinned`, status, headline, modalities, Brain Dump parent) and
+stores the remaining derived value objects in one JSON `derived` column. Instants are
+UTC microseconds (`UtcMicrosConverter`), so ordering is exact. Every dependent table
+references its card with `ON DELETE CASCADE` and `PRAGMA foreign_keys = ON` runs before
+open, so deleting a card removes its raw inputs, threads, embedding, action items,
+micro-steps, notifications and dossier mentions in one statement. `cards_fts` is a
+regular FTS5 table instead of external content: a card's text spans `cards`,
+`raw_inputs` and JSON, which triggers cannot assemble cleanly, and keeping content is
+what lets `snippet()`/`highlight()` show match spans (spec 04). `threads` also records
+`source_card_id` (the side the thread was discovered from) with
+`CHECK (source_card_id IN (a_id, b_id))`.
 
 Threads are stored once per unordered pair (`a_id < b_id`). The "bidirectional" view is a
 query, which makes duplicates and asymmetry impossible by construction.

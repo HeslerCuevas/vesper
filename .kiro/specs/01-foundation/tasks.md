@@ -40,7 +40,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 3.5_
 
 - [ ] 4. Local storage
-  - [ ] 4.1 Drift schema for every table in `design.md` §Storage, with the FTS5 external-content table and sync triggers
+  - [x] 4.1 Drift schema for every table in `design.md` §Storage, with the FTS5 index (self-contained, see design) and cascading foreign keys
     - _Requirements: 3.1, 3.2_
   - [ ] 4.2 Platform connection: native on mobile, WASM + worker on web with the IndexedDB fallback and the in-memory banner fallback. Ship `sqlite3.wasm` and `drift_worker.js` in `app/web/`.
     - _Requirements: 3.1_

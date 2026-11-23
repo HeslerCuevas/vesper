@@ -89,7 +89,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - name: Format
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: git ls-files 'lib/*.dart' 'test/*.dart' 'spikes/*.dart' | grep -vE '\.(g|freezed)\.dart$' | xargs dart format --output=none --set-exit-if-changed
       - name: Analyze
         run: flutter analyze --fatal-infos
       - name: Widget tests
