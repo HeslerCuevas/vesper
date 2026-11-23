@@ -24,7 +24,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 2.3_
   - [x] 2.3 Implement the freezed + json_serializable models in `vesper_core/lib/src/model/`, plus `VaultSnapshot`
     - _Requirements: 2.2, 2.4, 2.5_
-  - [ ] 2.4 Contract tests: validate every fixture with a JSON Schema validator, and parse valid fixtures into models
+  - [x] 2.4 Contract tests: validate every fixture with a JSON Schema validator, and parse valid fixtures into models
     - _Requirements: 2.3_
   - [ ] 2.5 PBT **P9**: arbitraries for every entity, and `property: json round-trip is lossless`
     - _Requirements: 2.2_
