@@ -1,40 +1,62 @@
-/// Costume Contest design tokens (SRS §5.2) as opaque ARGB ints.
+/// Midnight archival desk palette as opaque ARGB ints.
+///
+/// Warm obsidian and stone with a single wax-seal terracotta accent. There is no
+/// teal, amber, crimson or any second accent: urgency and connection are shown
+/// with weight, position and motion, never with another hue.
 ///
 /// This is the single source of the palette values: the Flutter theme in
 /// `app/lib/theme/` wraps them in `Color`s, and the contrast properties test these
 /// exact numbers. Widgets never use raw hex values.
 abstract final class VesperPalette {
-  static const int canvas = 0xFF0A0B0E;
-  static const int surface = 0xFF13151C;
-  static const int elevated = 0xFF1B1E28;
+  /// App background. `oklch(0.11 0.012 55)`.
+  static const int canvas = 0xFF0B0A09;
 
-  /// `rgba(255, 255, 255, 0.08)`.
-  static const int hairline = 0x14FFFFFF;
+  /// Cards and panels. `oklch(0.15 0.014 55)`.
+  static const int surface = 0xFF141210;
 
-  static const int parchment = 0xFFEDE9E0;
-  static const int silverAsh = 0xFF9A98A6;
-  static const int astralTeal = 0xFF2DD4BF;
-  static const int candleAmber = 0xFFF59E0B;
-  static const int cursedCrimson = 0xFFEF4444;
+  /// Popovers, hover, the selected sidebar item. Warm, one step above surface.
+  static const int elevated = 0xFF1C1917;
 
-  /// Small crimson text on `elevated`, where [cursedCrimson] is only 4.42:1.
-  static const int crimsonText = 0xFFF87171;
+  /// `rgba(244, 238, 228, 0.07)`: hairline borders and inputs. Cards never use
+  /// colored outlines.
+  static const int hairline = 0x12F4EEE4;
 
-  /// Ectoplasmic mist tint painted behind the text of decayed cards.
-  static const int mist = 0xFF8E9AB0;
+  /// Primary text, warm alabaster. `oklch(0.93 0.018 80)`.
+  static const int textPrimary = 0xFFEFEAE2;
+
+  /// Strong body text on cards and the detail drawer. `oklch(0.87 0.018 78)`.
+  static const int textStrong = 0xFFDFD8CE;
+
+  /// Secondary text, muted stone. `oklch(0.68 0.022 72)`.
+  static const int textSecondary = 0xFF9C948A;
+
+  /// Wax-seal terracotta, the one accent: active nav indicator, primary Capture
+  /// button fill, tab underline, focus ring, switches and the brand mark. Too dim
+  /// for small text on surface (4.46:1), so text uses [accentText].
+  static const int accent = 0xFFC45D4D;
+
+  /// Terracotta for small text on canvas, surface and elevated (>= 4.5:1).
+  static const int accentText = 0xFFD46A5A;
+
+  /// Label color on an [accent] fill. Dark, because light text on the terracotta
+  /// fill measures only 4.19:1 (white) and 3.47:1 (alabaster).
+  static const int onAccent = 0xFF0B0A09;
+
+  /// Warm stone tint of the Mists of Forgetfulness and the quiet waveform bars.
+  static const int mist = 0xFF8F877B;
 
   static const List<int> surfaces = [canvas, surface, elevated];
 }
 
 /// What a piece of text is, which decides how far it may fade with decay.
 enum TextRole {
-  /// Headlines and primary body copy (parchment).
+  /// Titles and body copy (alabaster and strong stone).
   primary,
 
-  /// Previews, metadata and captions (silver ash).
+  /// Excerpts, timestamps and captions (muted stone).
   secondary,
 
-  /// Chips, deadlines, countdowns and links (teal, amber, crimson). Never fades.
+  /// Terracotta text: countdowns, active labels, links. Never fades.
   accent,
 }
 
@@ -45,39 +67,35 @@ typedef TextPairing = ({String name, int color, TextRole role, List<int> surface
 /// property (PBT P2) checks each one at every decay level.
 const List<TextPairing> textPairings = [
   (
-    name: 'parchment',
-    color: VesperPalette.parchment,
+    name: 'textPrimary',
+    color: VesperPalette.textPrimary,
     role: TextRole.primary,
     surfaces: VesperPalette.surfaces,
   ),
   (
-    name: 'silverAsh',
-    color: VesperPalette.silverAsh,
+    name: 'textStrong',
+    color: VesperPalette.textStrong,
+    role: TextRole.primary,
+    surfaces: VesperPalette.surfaces,
+  ),
+  (
+    name: 'textSecondary',
+    color: VesperPalette.textSecondary,
     role: TextRole.secondary,
     surfaces: VesperPalette.surfaces,
   ),
   (
-    name: 'astralTeal',
-    color: VesperPalette.astralTeal,
+    name: 'accentText',
+    color: VesperPalette.accentText,
     role: TextRole.accent,
     surfaces: VesperPalette.surfaces,
   ),
-  (
-    name: 'candleAmber',
-    color: VesperPalette.candleAmber,
-    role: TextRole.accent,
-    surfaces: VesperPalette.surfaces,
-  ),
-  (
-    name: 'cursedCrimson',
-    color: VesperPalette.cursedCrimson,
-    role: TextRole.accent,
-    surfaces: [VesperPalette.canvas, VesperPalette.surface],
-  ),
-  (
-    name: 'crimsonText',
-    color: VesperPalette.crimsonText,
-    role: TextRole.accent,
-    surfaces: VesperPalette.surfaces,
-  ),
+];
+
+/// A filled control's label color and the fill it sits on.
+typedef FilledPairing = ({String name, int label, int fill});
+
+/// Label-on-fill combinations (never decayed: controls are always at full strength).
+const List<FilledPairing> filledPairings = [
+  (name: 'onAccent on accent', label: VesperPalette.onAccent, fill: VesperPalette.accent),
 ];

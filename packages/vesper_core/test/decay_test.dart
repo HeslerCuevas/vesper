@@ -56,12 +56,21 @@ void main() {
   });
 
   group('contrast math', () {
-    test('matches the measured token table (SRS §5.2)', () {
-      expect(contrastRatio(VesperPalette.parchment, VesperPalette.surface), closeTo(15.05, 0.01));
+    test('matches the measured token table (design-system.md)', () {
+      expect(contrastRatio(VesperPalette.textPrimary, VesperPalette.surface), closeTo(15.61, 0.01));
       expect(
-        contrastRatio(VesperPalette.cursedCrimson, VesperPalette.elevated),
-        closeTo(4.42, 0.01),
+        contrastRatio(VesperPalette.textSecondary, VesperPalette.surface),
+        closeTo(6.24, 0.01),
       );
+    });
+    test('the raw terracotta is below AA as small text, which is why accentText exists', () {
+      expect(contrastRatio(VesperPalette.accent, VesperPalette.surface), closeTo(4.47, 0.01));
+      expect(contrastRatio(VesperPalette.accentText, VesperPalette.surface), greaterThan(4.5));
+    });
+    test('light labels on the terracotta fill fail AA, the dark onAccent label passes', () {
+      expect(contrastRatio(0xFFFFFFFF, VesperPalette.accent), lessThan(4.5));
+      expect(contrastRatio(VesperPalette.textPrimary, VesperPalette.accent), lessThan(4.5));
+      expect(contrastRatio(VesperPalette.onAccent, VesperPalette.accent), greaterThan(4.5));
     });
     test('white on black is 21:1', () {
       expect(contrastRatio(0xFFFFFFFF, 0xFF000000), closeTo(21, 1e-9));

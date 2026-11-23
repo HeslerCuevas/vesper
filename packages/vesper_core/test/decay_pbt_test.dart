@@ -107,14 +107,33 @@ void main() {
     }
   });
 
-  test('regression: silverAsh may not decay on elevated (4.39:1 at prominence 0.356)', () {
+  test('filled controls: every label on its fill is >= 4.5:1', () {
+    for (final pairing in filledPairings) {
+      expect(
+        contrastRatio(pairing.label, pairing.fill),
+        greaterThanOrEqualTo(4.5),
+        reason: pairing.name,
+      );
+    }
+  });
+
+  test('regression: secondary text may not decay on elevated', () {
+    // Found by P2 in the first palette (4.39:1 at prominence 0.356). Decay only ever
+    // happens on `surface`; hovering lifts a card to `elevated` AND restores full
+    // prominence. This pins the reason: on `elevated` the faded text really is < 4.5:1.
     expect(Decay.decaySurface, VesperPalette.surface);
-    final onElevated = Decay.renderedContrast(
-      textColor: VesperPalette.silverAsh,
-      role: TextRole.secondary,
-      surface: VesperPalette.elevated,
-      prominence: 0.35622243589483515,
-    );
-    expect(onElevated, lessThan(4.5));
+    var worst = double.infinity;
+    for (var i = 0; i <= 1000; i++) {
+      worst = [
+        worst,
+        Decay.renderedContrast(
+          textColor: VesperPalette.textSecondary,
+          role: TextRole.secondary,
+          surface: VesperPalette.elevated,
+          prominence: i / 1000,
+        ),
+      ].reduce((a, b) => a < b ? a : b);
+    }
+    expect(worst, lessThan(4.5));
   });
 }
