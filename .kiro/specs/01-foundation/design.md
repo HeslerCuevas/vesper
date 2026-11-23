@@ -117,7 +117,25 @@ test greps the source to enforce that.
 
 Web: `drift_flutter`'s `driftDatabase(web: DriftWebOptions(sqlite3Wasm: ..., driftWorker: ...))`
 with `sqlite3.wasm` and `drift_worker.js` shipped in `web/`. FTS5 is included in the
-sqlite3 WASM build. Task 1.6 verifies it on Chrome, Edge and Firefox.
+sqlite3 WASM build.
+
+**Spike result (task 1.6, Nov 23, 2026).** `app/spikes/fts5_spike.dart` built with
+`flutter build web --wasm` (drift 2.35.4, `sqlite3.wasm` + `drift_worker.js` from the
+matching drift release, SQLite 3.54.1) and driven headless by `app/spikes/run_spike.dart`.
+An FTS5 table, a prefix `MATCH`, `bm25()` and `snippet()` all worked everywhere:
+
+| Browser | No isolation headers | With COOP/COEP |
+|---|---|---|
+| Chrome 158 | ✅ FTS5, `sharedIndexedDb` | ✅ FTS5, `opfsLocks` |
+| Edge 157 | ✅ FTS5, `sharedIndexedDb` | ✅ FTS5, `opfsLocks` |
+| Firefox | ✅ FTS5, `opfsShared` | ✅ FTS5, `opfsShared` |
+
+Decision: FTS5 is safe to depend on. Hosting (spec 06) sends
+`Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: credentialless`
+so Chromium gets OPFS (faster, durable). `credentialless` rather than `require-corp`,
+so that archived link favicons and preview images from other origins still load; the
+Archivist also caches preview images in our media bucket. Without the headers the app
+still works on IndexedDB.
 
 ### Theme (`app/lib/theme`)
 

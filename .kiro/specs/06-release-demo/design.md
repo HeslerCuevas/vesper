@@ -15,7 +15,9 @@
 - **Hosting**: a private S3 bucket + CloudFront with OAC, the default root `index.html`,
   a 403/404 → `/index.html` (200) custom error response for SPA routes, a response
   headers policy with a CSP that allows `wasm-unsafe-eval` for Flutter WASM and
-  `connect-src` to the API domain, and the `application/wasm` content type on upload.
+  `connect-src` to the API domain, `Cross-Origin-Opener-Policy: same-origin` +
+  `Cross-Origin-Embedder-Policy: credentialless` (OPFS storage for Drift on Chromium,
+  per the spec 01 task 1.6 spike), and the `application/wasm` content type on upload.
 - **Cost**: CloudFront and S3 static hosting cost cents per month. The backend is
   pay-per-use, behind quotas and a Budgets alarm. The local-first Guest Vault means the
   site stays fully functional even if the API is paused.

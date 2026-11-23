@@ -3,7 +3,7 @@
 Target window: **Nov 23 – Nov 25, 2026**. Each top-level task ends with a commit pushed
 to `develop`. Sub-tasks are sized for 30–90 minutes.
 
-- [ ] 1. Scaffold the monorepo and quality gates
+- [x] 1. Scaffold the monorepo and quality gates
   - [x] 1.1 Create the Flutter app in `app/` (`flutter create --platforms=web,android,ios --org dev.vesper app`), strip the counter demo, and set the app name to "Vesper"
     - _Requirements: 1.1_
   - [x] 1.2 Create `packages/vesper_core` (pure Dart) and `tools/vesper_vault_mcp` (Dart CLI) with path dependencies on `vesper_core`
@@ -14,7 +14,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 1.3, 1.4, 6.6_
   - [x] 1.5 Add `.github/workflows/ci.yml`: analyze, `vesper_core` tests (KIRI_RUNS=300), app widget tests, and `flutter build web --wasm` on push to `develop` and on PRs
     - _Requirements: 1.5_
-  - [ ] 1.6 Spike: confirm Drift + sqlite3 WASM with FTS5 runs on Chrome, Edge and Firefox (`flutter run -d chrome`), and record the result in `design.md`
+  - [x] 1.6 Spike: confirm Drift + sqlite3 WASM with FTS5 runs on Chrome, Edge and Firefox (`flutter run -d chrome`), and record the result in `design.md`
     - _Requirements: 3.1, 3.2_
 
 - [ ] 2. Contracts and domain models
