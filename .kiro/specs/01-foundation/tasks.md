@@ -54,7 +54,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 3.3_
 
 - [ ] 5. Design system and theme
-  - [ ] 5.1 Bundle Newsreader, Inter and JetBrains Mono (TTF + OFL.txt) from their official GitHub releases, declare them in `pubspec.yaml`, and record them in `ASSET_LICENSES.md`
+  - [x] 5.1 Bundle Newsreader, Inter and JetBrains Mono (TTF + OFL.txt) from their official GitHub releases, declare them in `pubspec.yaml`, and record them in `ASSET_LICENSES.md`
     - _Requirements: 4.2_
   - [ ] 5.2 `VesperColors`, the `VesperTokens` ThemeExtension, `VesperTypography`, `VesperMetrics`, and `ThemeData` for the dark theme
     - _Requirements: 4.1, 4.3_
