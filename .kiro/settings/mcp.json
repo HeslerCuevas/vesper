@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "dart": {
+      "command": "dart",
+      "args": ["mcp-server"],
+      "disabled": false,
+      "autoApprove": ["analyze_files", "dart_format", "list_devices", "read_package_uris", "pub_dev_search", "get_runtime_errors"]
+    },
+    "aws-docs": {
+      "command": "uvx",
+      "args": ["awslabs.aws-documentation-mcp-server@latest"],
+      "env": {
+        "FASTMCP_LOG_LEVEL": "ERROR",
+        "AWS_DOCUMENTATION_PARTITION": "aws"
+      },
+      "disabled": false,
+      "autoApprove": ["search_documentation", "read_documentation", "recommend"]
+    },
+    "vesper-vault": {
+      "command": "dart",
+      "args": ["run", "tools/vesper_vault_mcp/bin/vesper_vault_mcp.dart", "--vault", "app/assets/seed/guest_vault.json"],
+      "disabled": true,
+      "autoApprove": ["vault_stats", "list_cards", "get_card", "validate_vault", "preview_decay", "preview_expiry"]
+    }
+  }
+}
