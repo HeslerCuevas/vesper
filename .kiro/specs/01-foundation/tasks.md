@@ -60,7 +60,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 4.1, 4.3_
   - [x] 5.3 `NoiseBackground` painter at 2% intensity
     - _Requirements: 4.5_
-  - [ ] 5.4 Theme test: every text token / surface pair used by `VesperTokens` passes 4.5:1
+  - [x] 5.4 Theme test: every text token / surface pair used by `VesperTokens` passes 4.5:1
     - _Requirements: 4.4_
   - [ ] 5.5 HTML mockups (frontend-design-workflow): 3 distinct Index Card + stream directions at 390 px and 1280 px using the real tokens, saved to `docs/mockups/`. **The user picks one before task 7.**
     - _Requirements: 4.1, 4.3_
