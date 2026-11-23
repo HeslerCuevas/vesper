@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/digest_request.schema.json",
+  "title": "DigestRequest",
+  "description": "POST /v1/digest body: one capture to be digested by the Seance Crew (spec 02).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cardId", "contentHash", "capturedAt", "utcOffsetMinutes", "modalities", "urls", "mediaKeys", "neighbors", "steps"],
+  "properties": {
+    "cardId": { "$ref": "common.schema.json#/definitions/id" },
+    "contentHash": { "$ref": "common.schema.json#/definitions/sha256" },
+    "capturedAt": { "$ref": "common.schema.json#/definitions/dateTime" },
+    "timezone": { "type": "string", "maxLength": 64 },
+    "utcOffsetMinutes": { "type": "integer", "minimum": -840, "maximum": 840 },
+    "modalities": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/definitions/modality" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "text": { "type": "string", "maxLength": 50000 },
+    "urls": {
+      "type": "array",
+      "items": { "type": "string", "format": "uri", "pattern": "^https?://" },
+      "maxItems": 12,
+      "uniqueItems": true
+    },
+    "mediaKeys": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "kind", "mime"],
+        "properties": {
+          "key": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "kind": { "type": "string", "enum": ["image", "file", "audio"] },
+          "mime": { "type": "string", "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$" }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "durationSec", "brainDump"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "durationSec": { "type": "number", "exclusiveMinimum": 0, "maximum": 600 },
+        "brainDump": { "type": "boolean" }
+      }
+    },
+    "neighbors": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/definitions/neighborSummary" },
+      "maxItems": 5
+    },
+    "steps": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/definitions/digestStep" },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

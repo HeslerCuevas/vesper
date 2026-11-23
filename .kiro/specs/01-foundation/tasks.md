@@ -18,7 +18,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 3.1, 3.2_
 
 - [ ] 2. Contracts and domain models
-  - [ ] 2.1 Write JSON Schemas in `contracts/` for MemoryCard (with RawInput, Digestion, ContextStamp, MoodProfile, VisualMetadata, TranscriptSegment, StructuredTable), MemoryThread, ActionItem (with MicroStep), PersonDossier, NotificationEvent, DigestRequest and DigestResult
+  - [x] 2.1 Write JSON Schemas in `contracts/` for MemoryCard (with RawInput, Digestion, ContextStamp, MoodProfile, VisualMetadata, TranscriptSegment, StructuredTable), MemoryThread, ActionItem (with MicroStep), PersonDossier, NotificationEvent, DigestRequest and DigestResult
     - _Requirements: 2.1, 2.4, 2.5_
   - [ ] 2.2 Add `contracts/fixtures/valid/*.json` and `invalid/*.json`, with one edge case per rule
     - _Requirements: 2.3_

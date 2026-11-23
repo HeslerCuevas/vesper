@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/memory_card.schema.json",
+  "title": "MemoryCard",
+  "description": "One memory rendered as an archival Index Card (SRS 6.1). Raw inputs are kept separate from derived fields so digestion can never overwrite the original (GR-04).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "createdAt", "lastInteractedAt", "isPinned", "rawInputs", "modalities", "digestion", "contextStamp", "topicTags", "entities", "expiresAt"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/definitions/id" },
+    "createdAt": { "$ref": "common.schema.json#/definitions/dateTime" },
+    "lastInteractedAt": { "$ref": "common.schema.json#/definitions/dateTime" },
+    "isPinned": { "type": "boolean" },
+    "rawInputs": { "type": "array", "items": { "$ref": "#/definitions/rawInput" }, "minItems": 1, "maxItems": 12 },
+    "modalities": {
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/definitions/modality" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "digestion": { "$ref": "#/definitions/digestion" },
+    "headline": { "type": "string", "maxLength": 120 },
+    "summary": { "type": "string", "maxLength": 1000 },
+    "transcriptSegments": { "type": "array", "items": { "$ref": "common.schema.json#/definitions/transcriptSegment" } },
+    "ocrText": { "type": "string", "maxLength": 20000 },
+    "visualDescription": { "type": "string", "maxLength": 500 },
+    "structuredTable": { "$ref": "common.schema.json#/definitions/structuredTable" },
+    "visualMetadata": { "$ref": "common.schema.json#/definitions/visualMetadata" },
+    "linkArchives": { "type": "array", "items": { "$ref": "#/definitions/linkArchive" }, "maxItems": 12 },
+    "contextStamp": { "$ref": "common.schema.json#/definitions/contextStamp" },
+    "moodProfile": { "$ref": "common.schema.json#/definitions/moodProfile" },
+    "topicTags": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 },
+      "maxItems": 8,
+      "uniqueItems": true
+    },
+    "entities": { "type": "array", "items": { "$ref": "common.schema.json#/definitions/entity" }, "maxItems": 40 },
+    "embedding": { "$ref": "#/definitions/embedding" },
+    "expiresAt": {
+      "description": "Smart Expiry. null means permanent: the card can never be deleted (GR-03).",
+      "$ref": "common.schema.json#/definitions/nullableDateTime"
+    },
+    "brainDumpParentId": {
+      "oneOf": [{ "$ref": "common.schema.json#/definitions/id" }, { "type": "null" }]
+    },
+    "audioSlice": { "$ref": "common.schema.json#/definitions/audioSlice" },
+    "userEdited": { "$ref": "#/definitions/userEdited" }
+  },
+  "definitions": {
+    "rawInput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "order"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/id" },
+        "kind": { "$ref": "common.schema.json#/definitions/modality" },
+        "order": { "type": "integer", "minimum": 0 },
+        "text": { "type": "string", "maxLength": 50000 },
+        "mediaId": { "$ref": "common.schema.json#/definitions/id" },
+        "mime": { "type": "string", "pattern": "^[a-z]+/[A-Za-z0-9.+-]+$" },
+        "durationSec": { "type": "number", "exclusiveMinimum": 0, "maximum": 600 },
+        "sourceUrl": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "fileName": { "type": "string", "maxLength": 255 }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "text" } } }, "then": { "required": ["text"] } },
+        { "if": { "properties": { "kind": { "const": "audio" } } }, "then": { "required": ["mediaId", "mime", "durationSec"] } },
+        { "if": { "properties": { "kind": { "const": "image" } } }, "then": { "required": ["mediaId", "mime"] } },
+        { "if": { "properties": { "kind": { "const": "file" } } }, "then": { "required": ["mediaId", "mime"] } },
+        { "if": { "properties": { "kind": { "const": "url" } } }, "then": { "required": ["sourceUrl"] } }
+      ]
+    },
+    "digestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "mode", "failedSteps"],
+      "properties": {
+        "status": { "type": "string", "enum": ["divining", "indexed", "failed"] },
+        "mode": { "type": "string", "enum": ["remote", "local"] },
+        "failedSteps": {
+          "type": "array",
+          "items": { "$ref": "common.schema.json#/definitions/digestStep" },
+          "uniqueItems": true
+        },
+        "updatedAt": { "$ref": "common.schema.json#/definitions/dateTime" }
+      }
+    },
+    "linkArchive": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "bullets"],
+      "properties": {
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "title": { "type": "string", "maxLength": 300 },
+        "faviconUrl": { "type": "string", "format": "uri" },
+        "previewImageUrl": { "type": "string", "format": "uri" },
+        "snapshotText": { "type": "string", "maxLength": 12000 },
+        "bullets": { "type": "array", "items": { "type": "string", "maxLength": 300 }, "maxItems": 3 }
+      }
+    },
+    "embedding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model", "dims", "vector"],
+      "properties": {
+        "model": { "type": "string", "minLength": 1 },
+        "dims": { "type": "integer", "enum": [256, 512, 1024] },
+        "vector": { "type": "array", "items": { "type": "number" }, "minItems": 256, "maxItems": 1024 }
+      }
+    },
+    "userEdited": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "headline": { "type": "boolean" },
+        "tags": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/digest_result.schema.json",
+  "title": "DigestResult",
+  "description": "GET /v1/digest/{jobId} response. Partial results are allowed: each step reports its own status (spec 02, REQ-DIG-05).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["jobId", "cardId", "status", "steps"],
+  "properties": {
+    "jobId": { "$ref": "common.schema.json#/definitions/id" },
+    "cardId": { "$ref": "common.schema.json#/definitions/id" },
+    "status": { "type": "string", "enum": ["queued", "running", "done", "failed"] },
+    "steps": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/definitions/digestStep" },
+      "additionalProperties": { "type": "string", "enum": ["pending", "ok", "failed", "skipped"] }
+    },
+    "headline": { "type": "string", "maxLength": 120 },
+    "summary": { "type": "string", "maxLength": 1000 },
+    "topicTags": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "maxItems": 8 },
+    "entities": { "type": "array", "items": { "$ref": "common.schema.json#/definitions/entity" }, "maxItems": 40 },
+    "moodProfile": { "$ref": "common.schema.json#/definitions/moodProfile" },
+    "ocrText": { "type": "string", "maxLength": 20000 },
+    "visualDescription": { "type": "string", "maxLength": 500 },
+    "visualMetadata": { "$ref": "common.schema.json#/definitions/visualMetadata" },
+    "transcriptSegments": { "type": "array", "items": { "$ref": "common.schema.json#/definitions/transcriptSegment" } },
+    "brainDump": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topics"],
+      "properties": {
+        "topics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "boundarySec"],
+            "properties": {
+              "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "boundarySec": { "$ref": "common.schema.json#/definitions/nonNegativeSeconds" }
+            }
+          }
+        }
+      }
+    },
+    "structuredTable": { "$ref": "common.schema.json#/definitions/structuredTable" },
+    "links": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "$ref": "memory_card.schema.json#/definitions/linkArchive" }
+    },
+    "actionItems": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "contextSnippet", "dueDate"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "contextSnippet": { "type": "string", "maxLength": 400 },
+          "dueDate": { "$ref": "common.schema.json#/definitions/nullableDateTime" },
+          "dueGranularity": { "type": "string", "enum": ["day", "time"] },
+          "isGoal": { "type": "boolean" },
+          "microSteps": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": { "type": "string", "minLength": 1, "maxLength": 140 }
+          }
+        }
+      }
+    },
+    "expiry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expiresAt", "sourceSpan"],
+      "properties": {
+        "expiresAt": { "$ref": "common.schema.json#/definitions/dateTime" },
+        "sourceSpan": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    },
+    "oracle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contradictions", "threads", "dossierTraits"],
+      "properties": {
+        "contradictions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["targetCardId", "confidence", "newSpan", "oldSpan", "explanation"],
+            "properties": {
+              "targetCardId": { "$ref": "common.schema.json#/definitions/id" },
+              "confidence": { "$ref": "common.schema.json#/definitions/unitInterval" },
+              "newSpan": { "type": "string", "minLength": 1, "maxLength": 400 },
+              "oldSpan": { "type": "string", "minLength": 1, "maxLength": 400 },
+              "explanation": { "type": "string", "maxLength": 400 }
+            }
+          }
+        },
+        "threads": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["targetCardId", "explanation"],
+            "properties": {
+              "targetCardId": { "$ref": "common.schema.json#/definitions/id" },
+              "explanation": { "type": "string", "maxLength": 400 }
+            }
+          }
+        },
+        "dossierTraits": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["personName", "text"],
+            "properties": {
+              "personName": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "text": { "type": "string", "minLength": 1, "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "embedding": { "$ref": "memory_card.schema.json#/definitions/embedding" },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "enum": ["invalid_request", "quota_exhausted", "upstream_unavailable", "internal"] },
+        "message": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}
