@@ -48,7 +48,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 3.4_
   - [x] 4.4 `CardRepository` with reactive stream queries, `touch(id)` (updates `lastInteractedAt`) and the single guarded `deleteExpiredCard(id, now)`, plus a test that greps the source for any other card deletion
     - _Requirements: 3.3, 3.5, 7.7_
-  - [ ] 4.5 Migration scaffolding (schema v1) and a test that opens a v1 database
+  - [x] 4.5 Migration scaffolding (schema v1 snapshot in `app/drift_schemas/`, generated `SchemaVerifier` helpers) and a test that opens a v1 database
     - _Requirements: 3.6_
   - [ ] 4.6 Benchmark test: inserting into a 1,000-card vault takes under 50 ms (p95)
     - _Requirements: 3.3_

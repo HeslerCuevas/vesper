@@ -9,5 +9,10 @@ targets:
               version: "3.45"
               modules:
                 - fts5
-          # Store DateTime as text is irrelevant: every instant uses UtcMicrosConverter.
           store_date_time_values_as_text: false
+          # `dart run drift_dev make-migrations` snapshots each schema version here and
+          # generates migration tests (spec 01 task 4.5).
+          databases:
+            vesper: lib/data/db/vesper_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

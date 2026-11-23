@@ -18,6 +18,7 @@ analyzer:
     - web/**
     - "**/*.g.dart"
     - "**/*.freezed.dart"
+    - test/drift/**/generated/**
 
 linter:
   rules:
