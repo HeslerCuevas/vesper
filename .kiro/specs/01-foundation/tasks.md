@@ -65,16 +65,16 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [ ] 5.5 **Replace the three old mockups with one HTML file, `docs/mockups/vesper-refined.html`** (390 px and 1280 px), matching `docs/design-reference/`. **Stop for the user's visual confirmation before tasks 6 and 7.**
     - _Requirements: 4.1, 4.4_
 
-- [ ] 6. Responsive shell and navigation
-  - [ ] 6.1 `Breakpoint` enum and helper, and `VesperShell`: translucent bottom nav (compact), 72 dp icon rail (medium), 232 dp sidebar with the 2 dp terracotta indicator, `Recent` list and private-space footer plus the 340 dp detail drawer (expanded+), per `responsive.md`
+- [x] 6. Responsive shell and navigation
+  - [x] 6.1 `Breakpoint` enum and helper, and `VesperShell`: translucent bottom nav (compact), 72 dp icon rail (medium), 232 dp sidebar with the 2 dp terracotta indicator, `Recent` list and private-space footer plus the 340 dp detail drawer (expanded+), per `responsive.md`
     - _Requirements: 5.1, 5.2_
-  - [ ] 6.2 go_router `StatefulShellRoute` with Stream, Grimoire, Astral Sea, Dossiers and Settings, plus themed placeholders
+  - [x] 6.2 go_router `StatefulShellRoute` with Stream, Grimoire, Astral Sea, Dossiers and Settings, plus themed placeholders
     - _Requirements: 5.3_
-  - [ ] 6.3 `ShortcutsScope` (`Ctrl/Cmd+K`, `/`, `N`, `Esc`, `G`+letter) and a placeholder Summon palette with section jumps
+  - [x] 6.3 `ShortcutsScope` (`Ctrl/Cmd+K`, `/`, `N`, `Esc`, `G`+letter) and a placeholder Summon palette with section jumps
     - _Requirements: 5.4_
-  - [ ] 6.4 Top bar (28 dp brand mark and serif wordmark, 32 dp outline Search and Settings buttons) with the audio and reduced-motion toggles in Settings, persisted in `settings`, and `motionPolicyProvider`
+  - [x] 6.4 Top bar (28 dp brand mark and serif wordmark, 32 dp outline Search and Settings buttons) with the audio and reduced-motion toggles in Settings, persisted in `settings`, and `motionPolicyProvider`
     - _Requirements: 5.5, 5.6_
-  - [ ] 6.5 Widget tests at 390×844, 1280×720 and 1440×900, each also at 1.3× text scale: no overflow, correct navigation type
+  - [x] 6.5 Widget tests at 390×844, 1280×720 and 1440×900, each also at 1.3× text scale: no overflow, correct navigation type
     - _Requirements: 5.7_
 
 - [ ] 7. Index Card (static) and stream

@@ -40,6 +40,9 @@ abstract final class VesperMetrics {
   static const double drawerPadding = 28;
   static const double contentMaxWidth = 760;
 
+  /// Card blur for the smoked-glass surface (bottom navigation).
+  static const double surfaceBlurSigma = 12;
+
   /// Hairline border width.
   static const double hairlineWidth = 1;
 

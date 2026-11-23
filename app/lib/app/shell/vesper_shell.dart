@@ -1,0 +1,75 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/stream/detail_drawer.dart';
+import '../breakpoints.dart';
+import '../providers.dart';
+import '../sections.dart';
+import 'bottom_nav.dart';
+import 'icon_rail.dart';
+import 'sidebar.dart';
+import 'storage_banner.dart';
+
+/// The responsive frame around every section: a translucent bottom bar on phones, an
+/// icon rail on tablets, and the 232 dp sidebar plus 340 dp detail drawer on desktop.
+class VesperShell extends ConsumerWidget {
+  const VesperShell({required this.navigationShell, super.key});
+
+  final StatefulNavigationShell navigationShell;
+
+  void _go(int index) =>
+      navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final bp = Breakpoint.of(context);
+    final index = navigationShell.currentIndex;
+    final content = Column(
+      children: [
+        const StorageBanner(),
+        Expanded(child: navigationShell),
+      ],
+    );
+    final streamIndex = VesperSections.all.indexOf(VesperSections.stream);
+
+    switch (bp) {
+      case Breakpoint.compact:
+        return Scaffold(
+          extendBody: true,
+          body: content,
+          bottomNavigationBar: VesperBottomNav(
+            currentIndex: index < VesperSections.bottomBar.length ? index : -1,
+            onSelect: _go,
+          ),
+        );
+      case Breakpoint.medium:
+        return Scaffold(
+          body: Row(
+            children: [
+              VesperIconRail(currentIndex: index, onSelect: _go),
+              Expanded(child: content),
+            ],
+          ),
+        );
+      case Breakpoint.expanded:
+      case Breakpoint.large:
+        return Scaffold(
+          body: Row(
+            children: [
+              VesperSidebar(
+                currentIndex: index,
+                onSelect: _go,
+                onOpenCard: (id) {
+                  ref.read(selectedCardIdProvider.notifier).select(id);
+                  _go(streamIndex);
+                },
+              ),
+              Expanded(child: content),
+              if (index == streamIndex) const DetailDrawer(),
+            ],
+          ),
+        );
+    }
+  }
+}

@@ -90,7 +90,7 @@ void main() {
 
   test('cards use hairline borders only: no colored border or side colors', () {
     final colored = RegExp(
-      r'Border(Side)?(\.all)?\(\s*(color:\s*(?!(tokens|VesperTokens|t)\.hairline|VesperColors\.hairline))',
+      r'Border(Side)?(\.all)?\(\s*(color:(?!\s*((tokens|VesperTokens|t)\.hairline|VesperColors\.hairline)))',
     );
     expect(offenders(colored, allow: RegExp(r'^lib/theme/')), isEmpty);
   });

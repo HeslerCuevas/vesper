@@ -1,47 +1,29 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app/providers.dart';
+import 'app/vesper_app.dart';
+import 'data/db/connection.dart';
+import 'data/media/media_files.dart';
+import 'data/settings/settings_repository.dart';
 import 'theme/font_licenses.dart';
-import 'theme/vesper_icons.dart';
-import 'theme/vesper_theme.dart';
-import 'theme/vesper_typography.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   registerFontLicenses();
-  runApp(const VesperApp());
-}
 
-/// Root widget. The router and responsive shell arrive in spec 01 task 6.
-class VesperApp extends StatelessWidget {
-  const VesperApp({super.key});
+  final db = openVesperDatabase();
+  final settings = await loadSettings(SettingsRepository(db));
+  final files = await defaultMediaFileBackend();
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Vesper',
-      debugShowCheckedModeBanner: false,
-      theme: VesperTheme.dark(),
-      home: const _Wordmark(),
-    );
-  }
-}
-
-class _Wordmark extends StatelessWidget {
-  const _Wordmark();
-
-  @override
-  Widget build(BuildContext context) {
-    final type = VesperTypography.of(context);
-    return Scaffold(
-      body: Center(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(VesperIcons.brand, size: 20),
-            const SizedBox(width: 10),
-            Text('Vesper', style: type.wordmark),
-          ],
-        ),
-      ),
-    );
-  }
+  runApp(
+    ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        initialSettingsProvider.overrideWithValue(settings),
+        mediaFilesProvider.overrideWithValue(files),
+      ],
+      child: const VesperApp(),
+    ),
+  );
 }

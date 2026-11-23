@@ -19,6 +19,9 @@ abstract final class VesperColors {
   static const accentFill = Color(VesperPalette.accentFill);
   static const onAccentFill = Color(VesperPalette.onAccentFill);
   static const mist = Color(VesperPalette.mist);
+
+  /// Dimmer behind modal surfaces such as the Summon palette (black at 60%).
+  static const scrim = Color(0x99000000);
 }
 
 /// Semantic color roles, read with `VesperTokens.of(context)`.
