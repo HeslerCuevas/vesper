@@ -36,14 +36,16 @@ sentence you chose to keep, and the interface gets out of its way.
 | `textPrimary` | `#EFEAE2` | `0.93 0.018 80` | Titles, primary text (warm alabaster) |
 | `textStrong` | `#DFD8CE` | `0.87 0.018 78` | Body copy in the drawer |
 | `textSecondary` | `#9C948A` | `0.68 0.022 72` | Excerpts, timestamps, captions (muted stone) |
-| `accent` | `#C45D4D` | `0.55 0.14 32` | **The one accent**: wax-seal terracotta |
+| `accent` | `#C45D4D` | `0.55 0.14 32` | **The one accent hue**: wax-seal terracotta (icons and rules) |
 | `accentText` | `#D46A5A` | lighter terracotta | Small terracotta *text* (>= 4.5:1) |
-| `onAccent` | `#0B0A09` | canvas | Label on an accent fill |
+| `accentFill` | `#B4503F` | deeper terracotta | Fill of the primary Capture button |
+| `onAccentFill` | `#FFFFFF` | white | Label and icon on an `accentFill` (5.05:1) |
 | `mist` | `#8F877B` | warm stone | Mist veil, waveform bars, quiet dots |
 
 `accent` is used for: the active nav indicator (2 dp left bar on desktop, active label
-on mobile), the primary Capture button fill, the active tab underline, focus rings,
-switches, and the 28 dp circular Vesper brand mark. Nothing else is terracotta.
+on mobile), the active tab underline, focus rings, switches, and the 28 dp circular
+Vesper brand mark. The primary Capture button uses the deeper `accentFill` with a white
+label. Nothing else is terracotta.
 
 ### Measured contrast (WCAG 2.x, same math as the PBT suites)
 
@@ -55,12 +57,11 @@ switches, and the 28 dp circular Vesper brand mark. Nothing else is terracotta.
 | `accentText` | 5.66 | 5.35 | 5.00 |
 | raw `accent` as text | 4.73 | **4.47 ✗** | **4.18 ✗** |
 
-Raw `accent` is for fills, icons and rules only, which is why `accentText` exists.
+Raw `accent` is for rules and icons only, which is why `accentText` exists.
 
-**Capture button label.** The terracotta fill with a *light* label measures 4.19:1 with
-white and 3.49:1 with alabaster, both below AA (GR-05). The label is therefore the dark
-`onAccent` (`#0B0A09`, 4.73:1). If a light label is preferred, the fill must deepen
-(for example `#B4503F` with white, 5.0:1); that is a design decision, not a default.
+**Capture button (decided Nov 23).** White on the raw `#C45D4D` measures 4.19:1, below
+AA (GR-05). The fill is therefore the slightly deeper `accentFill` `#B4503F`, with a crisp
+white label at **5.05:1**. This keeps the reference's light-label look while passing AA.
 
 ## Decay and contrast (approved GR-05 resolution, unchanged by the retheme)
 
@@ -75,10 +76,10 @@ and corners, which hold no text). Worst rendered contrast on the card surface is
 
 | Role | Face | Size / leading |
 |---|---|---|
-| Hero heading (screen title, greeting) | Source Serif 4 regular | 36, tight (1.12), tracking -0.4 |
+| Hero heading (screen title, greeting) | Source Serif 4 medium (500) | 36, tight (1.12), tracking -0.4 |
 | Wordmark | Source Serif 4 regular | 20 / 28 |
-| Card title | Source Serif 4 regular | 20 / 1.3 |
-| Detail drawer title | Source Serif 4 regular | 24 / 32 |
+| Card title | Source Serif 4 medium (500) | 20 / 1.3 |
+| Detail drawer title | Source Serif 4 medium (500) | 24 / 32 |
 | Detail body | Inter 400 | 16 / 1.7, `textStrong` |
 | Excerpt, descriptions | Inter 400 | 14 / 1.65, `textSecondary` |
 | Controls, nav, tabs, buttons | Inter 500 (600 for the active tab and Capture) | 14 / 20 |

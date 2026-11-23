@@ -82,8 +82,7 @@ veil, secondary text fell to 4.09:1, so the veil under the text area is capped a
 (`textStrong` on the decay surface at prominence 0.45). Accent text (`accentText`
 `#D46A5A`: countdowns, active labels) **never decays** (floor 1.0). The raw terracotta
 `#C45D4D` is 4.47:1 on `surface`, so it is used for fills, icons and rules only. The
-Capture label is the dark `onAccent`, because light labels on the terracotta fill
-measure 4.19:1 (white) and 3.49:1 (alabaster). Decayed cards render on `surface`. The
+Capture button uses the deeper `accentFill` `#B4503F` with a white `onAccentFill` label (5.05:1), because white on the raw terracotta measures only 4.19:1. Decayed cards render on `surface`. The
 palette values themselves live in `vesper_core/lib/src/design/tokens.dart` so the PBT
 checks the exact numbers the theme uses; a token change that breaks a floor fails CI.
 
@@ -159,9 +158,9 @@ in `docs/design-reference/`). It replaces the first design's Victorian/teal/ambe
 - `VesperPalette` (in `vesper_core`) holds the ARGB values; `VesperColors` wraps them.
   `VesperTokens extends ThemeExtension` exposes semantic roles (`surface`, `elevated`,
   `hairline`, `textPrimary`, `textStrong`, `textSecondary`, `accent`, `accentText`,
-  `onAccent`, `mist`). There is exactly one accent hue.
+  `accentFill`, `onAccentFill`, `mist`). There is exactly one accent hue.
 - `VesperTypography`: Source Serif 4 (hero 36, wordmark 20, card title 20, drawer title
-  24) and Inter (body 14 and 16, controls 14, timestamps 12 with tabular figures). No
+  24; Medium for hero, card and drawer titles) and Inter (body 14 and 16, controls 14, timestamps 12 with tabular figures). No
   monospace. `VesperMetrics` holds spacing, radii, pane widths and motion durations.
 - `VesperIcons` is the only importer of `lucide_icons_flutter` (weight 300, 1.5 px).
 - `NoiseBackground` is a `CustomPainter` that tiles a 128 px grain at 2% in alabaster.

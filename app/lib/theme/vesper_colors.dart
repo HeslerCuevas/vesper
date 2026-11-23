@@ -16,7 +16,8 @@ abstract final class VesperColors {
   static const textSecondary = Color(VesperPalette.textSecondary);
   static const accent = Color(VesperPalette.accent);
   static const accentText = Color(VesperPalette.accentText);
-  static const onAccent = Color(VesperPalette.onAccent);
+  static const accentFill = Color(VesperPalette.accentFill);
+  static const onAccentFill = Color(VesperPalette.onAccentFill);
   static const mist = Color(VesperPalette.mist);
 }
 
@@ -33,7 +34,8 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     required this.textSecondary,
     required this.accent,
     required this.accentText,
-    required this.onAccent,
+    required this.accentFill,
+    required this.onAccentFill,
     required this.mist,
   });
 
@@ -47,7 +49,8 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     textSecondary: VesperColors.textSecondary,
     accent: VesperColors.accent,
     accentText: VesperColors.accentText,
-    onAccent: VesperColors.onAccent,
+    accentFill: VesperColors.accentFill,
+    onAccentFill: VesperColors.onAccentFill,
     mist: VesperColors.mist,
   );
 
@@ -73,15 +76,19 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
   /// Excerpts, timestamps, captions (muted stone).
   final Color textSecondary;
 
-  /// The one accent (wax-seal terracotta): active nav indicator, Capture fill, tab
-  /// underline, focus ring, switches, brand mark. Fills, icons and rules only.
+  /// The one accent hue (wax-seal terracotta): indicators, underline, focus ring,
+  /// switches and the brand mark. Icons and rules only; buttons use [accentFill].
   final Color accent;
 
   /// Terracotta for small text (>= 4.5:1 on every surface).
   final Color accentText;
 
-  /// Label color on an [accent] fill (dark: light labels fail AA on terracotta).
-  final Color onAccent;
+  /// Fill of the primary Capture button: the accent slightly deeper so a white
+  /// label passes AA.
+  final Color accentFill;
+
+  /// White label and icon on an [accentFill] (5.05:1).
+  final Color onAccentFill;
 
   /// Warm stone tint of mist and waveform bars.
   final Color mist;
@@ -100,7 +107,8 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     Color? textSecondary,
     Color? accent,
     Color? accentText,
-    Color? onAccent,
+    Color? accentFill,
+    Color? onAccentFill,
     Color? mist,
   }) => VesperTokens(
     canvas: canvas ?? this.canvas,
@@ -112,7 +120,8 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
     textSecondary: textSecondary ?? this.textSecondary,
     accent: accent ?? this.accent,
     accentText: accentText ?? this.accentText,
-    onAccent: onAccent ?? this.onAccent,
+    accentFill: accentFill ?? this.accentFill,
+    onAccentFill: onAccentFill ?? this.onAccentFill,
     mist: mist ?? this.mist,
   );
 
@@ -130,7 +139,8 @@ class VesperTokens extends ThemeExtension<VesperTokens> {
       textSecondary: l(textSecondary, other.textSecondary),
       accent: l(accent, other.accent),
       accentText: l(accentText, other.accentText),
-      onAccent: l(onAccent, other.onAccent),
+      accentFill: l(accentFill, other.accentFill),
+      onAccentFill: l(onAccentFill, other.onAccentFill),
       mist: l(mist, other.mist),
     );
   }

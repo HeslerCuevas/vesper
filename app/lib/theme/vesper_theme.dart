@@ -19,11 +19,11 @@ abstract final class VesperTheme {
       surfaceContainerHigh: VesperColors.elevated,
       surfaceContainerHighest: VesperColors.elevated,
       primary: VesperColors.accent,
-      onPrimary: VesperColors.onAccent,
+      onPrimary: VesperColors.onAccentFill,
       secondary: VesperColors.accent,
-      onSecondary: VesperColors.onAccent,
+      onSecondary: VesperColors.onAccentFill,
       error: VesperColors.accentText,
-      onError: VesperColors.onAccent,
+      onError: VesperColors.onAccentFill,
       outline: VesperColors.hairline,
       outlineVariant: VesperColors.hairline,
     );
@@ -109,8 +109,8 @@ abstract final class VesperTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: VesperColors.accent,
-          foregroundColor: VesperColors.onAccent,
+          backgroundColor: VesperColors.accentFill,
+          foregroundColor: VesperColors.onAccentFill,
           textStyle: type.label.copyWith(fontWeight: FontWeight.w600),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),

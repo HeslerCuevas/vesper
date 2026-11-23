@@ -108,7 +108,7 @@ gimmick.
 1. THE app SHALL define the approved palette (canvas `#0B0A09`, surface `#141210`,
    elevated `#1C1917`, hairline `#F4EEE4` at 7%, text `#EFEAE2`, strong text `#DFD8CE`,
    secondary text `#9C948A`, the single terracotta accent `#C45D4D`, small accent text
-   `#D46A5A`, and the dark `onAccent` label) once in `vesper_core`, wrap it in
+   `#D46A5A`, the deeper Capture fill `#B4503F` and its white label) once in `vesper_core`, wrap it in
    `app/lib/theme/`, and widgets SHALL reference tokens only. THE app SHALL NOT use any
    second accent hue, glow, drop shadow, gradient (outside `lib/fx/`), colored card
    outline, emoji or middot-chained metadata (enforced by an automated test).

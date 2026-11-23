@@ -7,8 +7,10 @@ license or provenance. Nothing third-party ships without an entry.
 
 | Family | Use | License | Source |
 |---|---|---|---|
-| Source Serif 4 (4.005): Regular, Italic | Wordmark, hero headings, card and drawer titles | SIL OFL 1.1 (`app/assets/fonts/source_serif_4/OFL.txt`); "Source" is an Adobe reserved font name, so the fonts are bundled unmodified | [adobe-fonts/source-serif 4.005R](https://github.com/adobe-fonts/source-serif/releases/tag/4.005R), `source-serif-4.005_Desktop.zip`, `TTF/` |
+| Source Serif 4 (4.005): Regular, Italic, and a derived Medium (500) | Wordmark; hero, card and drawer titles (Medium) | SIL OFL 1.1 (`app/assets/fonts/source_serif_4/OFL.txt`); "Source" is an Adobe reserved font name, so the fonts are bundled unmodified | [adobe-fonts/source-serif 4.005R](https://github.com/adobe-fonts/source-serif/releases/tag/4.005R), `source-serif-4.005_Desktop.zip`, `TTF/` |
 | Inter 4.1: Regular, Medium, SemiBold | Body, excerpts, controls, timestamps | SIL OFL 1.1 (`app/assets/fonts/inter/OFL.txt`) | [rsms/inter v4.1 release](https://github.com/rsms/inter/releases/tag/v4.1), `extras/ttf/` |
+
+The Medium face is a static instance cut with fontTools `varLib.instancer` from `VAR/SourceSerif4Variable-Roman.ttf` of the same release (wght 500, opsz 24; the 4.005R release ships no static Medium). Because "Source" is an Adobe Reserved Font Name and this file is a modified version, its internal names are `Vesper Serif Medium`; the OFL text ships beside it. SHA-256 prefix `7104573C4A18A65E`.
 
 SHA-256 prefixes at import: Source Serif 4 (Nov 23, 2026) SourceSerif4-Regular
 `E5A4EE6A3D87BB90`, SourceSerif4-It `9D2950A8F1DA66E2`; Inter-Regular `40D692FCE188E447`,

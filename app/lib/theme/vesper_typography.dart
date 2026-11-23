@@ -26,7 +26,7 @@ class VesperTypography extends ThemeExtension<VesperTypography> {
     // text-4xl, tight leading.
     hero: TextStyle(
       fontFamily: serif,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
       fontSize: 36,
       height: 1.12,
       letterSpacing: -0.4,
@@ -40,18 +40,18 @@ class VesperTypography extends ThemeExtension<VesperTypography> {
       height: 28 / 20,
       color: VesperColors.textPrimary,
     ),
-    // text-xl.
+    // text-xl, medium weight like the reference.
     cardTitle: TextStyle(
       fontFamily: serif,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
       fontSize: 20,
       height: 1.3,
       color: VesperColors.textPrimary,
     ),
-    // text-2xl.
+    // text-2xl, medium weight.
     drawerTitle: TextStyle(
       fontFamily: serif,
-      fontWeight: FontWeight.w400,
+      fontWeight: FontWeight.w500,
       fontSize: 24,
       height: 32 / 24,
       color: VesperColors.textPrimary,

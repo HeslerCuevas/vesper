@@ -67,10 +67,13 @@ void main() {
       expect(contrastRatio(VesperPalette.accent, VesperPalette.surface), closeTo(4.47, 0.01));
       expect(contrastRatio(VesperPalette.accentText, VesperPalette.surface), greaterThan(4.5));
     });
-    test('light labels on the terracotta fill fail AA, the dark onAccent label passes', () {
-      expect(contrastRatio(0xFFFFFFFF, VesperPalette.accent), lessThan(4.5));
+    test('a white label on the deeper Capture fill passes AA, on the raw accent it does not', () {
+      expect(
+        contrastRatio(VesperPalette.onAccentFill, VesperPalette.accentFill),
+        closeTo(5.05, 0.02),
+      );
+      expect(contrastRatio(VesperPalette.onAccentFill, VesperPalette.accent), lessThan(4.5));
       expect(contrastRatio(VesperPalette.textPrimary, VesperPalette.accent), lessThan(4.5));
-      expect(contrastRatio(VesperPalette.onAccent, VesperPalette.accent), greaterThan(4.5));
     });
     test('white on black is 21:1', () {
       expect(contrastRatio(0xFFFFFFFF, 0xFF000000), closeTo(21, 1e-9));

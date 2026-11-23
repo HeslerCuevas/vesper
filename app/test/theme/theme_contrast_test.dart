@@ -22,7 +22,8 @@ void main() {
     expect(_argb(tokens.textSecondary), VesperPalette.textSecondary);
     expect(_argb(tokens.accent), VesperPalette.accent);
     expect(_argb(tokens.accentText), VesperPalette.accentText);
-    expect(_argb(tokens.onAccent), VesperPalette.onAccent);
+    expect(_argb(tokens.accentFill), VesperPalette.accentFill);
+    expect(_argb(tokens.onAccentFill), VesperPalette.onAccentFill);
     expect(_argb(tokens.mist), VesperPalette.mist);
   });
 
@@ -35,6 +36,8 @@ void main() {
     expect(VesperPalette.textStrong, 0xFFDFD8CE);
     expect(VesperPalette.accent, 0xFFC45D4D);
     expect(VesperPalette.accentText, 0xFFD46A5A);
+    expect(VesperPalette.accentFill, 0xFFB4503F);
+    expect(VesperPalette.onAccentFill, 0xFFFFFFFF);
     // rgba(244, 238, 228, 0.07): alpha 0.07 * 255 = 17.85, rounded to 0x12.
     expect(VesperPalette.hairline, 0x12F4EEE4);
   });
@@ -59,8 +62,11 @@ void main() {
     }
   }
 
-  test('the Capture label (onAccent) on the terracotta fill is >= 4.5:1', () {
-    expect(contrastRatio(_argb(tokens.onAccent), _argb(tokens.accent)), greaterThanOrEqualTo(4.5));
+  test('the Capture label (white) on the deeper terracotta fill is >= 4.5:1', () {
+    expect(
+      contrastRatio(_argb(tokens.onAccentFill), _argb(tokens.accentFill)),
+      greaterThanOrEqualTo(4.5),
+    );
   });
 
   test('the raw accent is for fills, icons and rules: it is below AA as small text on surface', () {

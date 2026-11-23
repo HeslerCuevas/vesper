@@ -10,6 +10,7 @@ void main() {
   const families = {
     'Source Serif 4': [
       'assets/fonts/source_serif_4/SourceSerif4-Regular.ttf',
+      'assets/fonts/source_serif_4/SourceSerif4-Medium.ttf',
       'assets/fonts/source_serif_4/SourceSerif4-It.ttf',
     ],
     'Inter': [

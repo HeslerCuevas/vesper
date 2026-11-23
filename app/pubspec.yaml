@@ -80,6 +80,8 @@ flutter:
       fonts:
         - asset: assets/fonts/source_serif_4/SourceSerif4-Regular.ttf
           weight: 400
+        - asset: assets/fonts/source_serif_4/SourceSerif4-Medium.ttf
+          weight: 500
         - asset: assets/fonts/source_serif_4/SourceSerif4-It.ttf
           weight: 400
           style: italic

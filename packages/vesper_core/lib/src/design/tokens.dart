@@ -30,17 +30,20 @@ abstract final class VesperPalette {
   /// Secondary text, muted stone. `oklch(0.68 0.022 72)`.
   static const int textSecondary = 0xFF9C948A;
 
-  /// Wax-seal terracotta, the one accent: active nav indicator, primary Capture
-  /// button fill, tab underline, focus ring, switches and the brand mark. Too dim
-  /// for small text on surface (4.46:1), so text uses [accentText].
+  /// Wax-seal terracotta, the one accent hue: active nav indicator, tab underline,
+  /// focus ring, switches and the brand mark. Too dim for small text on surface
+  /// (4.47:1), so text uses [accentText]. A filled control uses [accentFill].
   static const int accent = 0xFFC45D4D;
 
   /// Terracotta for small text on canvas, surface and elevated (>= 4.5:1).
   static const int accentText = 0xFFD46A5A;
 
-  /// Label color on an [accent] fill. Dark, because light text on the terracotta
-  /// fill measures only 4.19:1 (white) and 3.47:1 (alabaster).
-  static const int onAccent = 0xFF0B0A09;
+  /// Fill of the primary Capture button: the accent shifted slightly deeper so a
+  /// crisp light label passes AA. [onAccentFill] on it is 5.05:1.
+  static const int accentFill = 0xFFB4503F;
+
+  /// Label and icon on an [accentFill] (white).
+  static const int onAccentFill = 0xFFFFFFFF;
 
   /// Warm stone tint of the Mists of Forgetfulness and the quiet waveform bars.
   static const int mist = 0xFF8F877B;
@@ -97,5 +100,9 @@ typedef FilledPairing = ({String name, int label, int fill});
 
 /// Label-on-fill combinations (never decayed: controls are always at full strength).
 const List<FilledPairing> filledPairings = [
-  (name: 'onAccent on accent', label: VesperPalette.onAccent, fill: VesperPalette.accent),
+  (
+    name: 'onAccentFill on accentFill',
+    label: VesperPalette.onAccentFill,
+    fill: VesperPalette.accentFill,
+  ),
 ];
