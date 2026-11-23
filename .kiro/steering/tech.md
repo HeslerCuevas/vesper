@@ -18,7 +18,7 @@ inclusion: always
 
 | Concern | Package |
 |---|---|
-| State management | `flutter_riverpod` 3 + `riverpod_annotation` / `riverpod_generator` |
+| State management | `flutter_riverpod` 3, providers written by hand (no `riverpod_generator` codegen, to keep `build_runner` light) |
 | Routing | `go_router` (`StatefulShellRoute` for the main sections) |
 | Models | `freezed` + `json_serializable` |
 | Local storage | `drift` + `drift_flutter` (SQLite on mobile, WASM + OPFS/IndexedDB on web), FTS5 |

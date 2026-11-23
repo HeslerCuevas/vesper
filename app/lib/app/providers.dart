@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vesper_core/vesper_core.dart';
@@ -9,6 +10,7 @@ import '../data/cards/card_repository.dart';
 import '../data/db/vesper_database.dart';
 import '../data/media/media_files.dart';
 import '../data/media/media_store.dart';
+import '../data/seed/seed_importer.dart';
 import '../data/settings/settings_repository.dart';
 
 // ---------------------------------------------------------------- data layer
@@ -39,6 +41,18 @@ final allCardsProvider = StreamProvider<List<MemoryCard>>(
 );
 
 // ---------------------------------------------------------------- settings
+
+/// The bundled Guest Vault importer (first run and "Reset Guest Vault").
+final seedImporterProvider = Provider<SeedImporter>(
+  (ref) => SeedImporter(
+    db: ref.watch(databaseProvider),
+    cards: ref.watch(cardRepositoryProvider),
+    media: ref.watch(mediaStoreProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    loadJson: () => rootBundle.loadString('assets/seed/guest_vault.json'),
+    loadMedia: (path) async => (await rootBundle.load('assets/seed/$path')).buffer.asUint8List(),
+  ),
+);
 
 /// User toggles that survive restarts. Both default to off: sound is muted until the
 /// user unmutes it (REQ-POL-01), and motion follows the platform until overridden.

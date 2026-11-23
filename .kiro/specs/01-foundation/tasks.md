@@ -97,16 +97,16 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [ ] 8.6 Performance check: scroll 200 seeded cards on the web build at 1280×720 at ≥ 55 FPS (DevTools), with results noted in `design.md`
     - _Requirements: 8.4_
 
-- [ ] 9. Guest Vault v0
-  - [ ] 9.1 Author `crew/seed/guest_vault.source.yaml` with ≥ 24 captures covering every category in Requirement 6.2, written in English, using fictional people and no trademarks
+- [x] 9. Guest Vault v0
+  - [x] 9.1 Author `crew/seed/guest_vault.source.yaml` with ≥ 24 captures covering every category in Requirement 6.2, written in English, using fictional people and no trademarks
     - _Requirements: 6.2, 6.6_
-  - [ ] 9.2 Produce the hand-digested `app/assets/seed/guest_vault.json` v0 (spec 02 replaces it with crew output), plus original seed media (generated screenshots and voice clips)
+  - [x] 9.2 Produce the hand-digested `app/assets/seed/guest_vault.json` v0 (spec 02 replaces it with crew output), plus original seed media (generated screenshots and voice clips)
     - _Requirements: 6.4, 6.6_
-  - [ ] 9.3 `SeedImporter`: first-run import, timestamp rebasing, expiring note at now + 8 min, idempotent by seed version
+  - [x] 9.3 `SeedImporter`: first-run import, timestamp rebasing, expiring note at now + 8 min, idempotent by seed version
     - _Requirements: 6.1, 6.3_
-  - [ ] 9.4 Settings → "Reset Guest Vault" with confirmation
+  - [x] 9.4 Settings → "Reset Guest Vault" with confirmation
     - _Requirements: 6.5_
-  - [ ] 9.5 Tests: rebase keeps relative ages, a second import is a no-op, and the importer survives corrupted JSON
+  - [x] 9.5 Tests: rebase keeps relative ages, a second import is a no-op, and the importer survives corrupted JSON
     - _Requirements: 6.1, 6.3_
 
 - [ ] 10. vesper-vault MCP server

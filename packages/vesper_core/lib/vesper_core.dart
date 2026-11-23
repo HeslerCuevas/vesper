@@ -16,5 +16,7 @@ export 'src/model/memory_thread.dart';
 export 'src/model/notification_event.dart';
 export 'src/model/person_dossier.dart';
 export 'src/model/utc_date_time_converter.dart';
+export 'src/search/hash_embedding.dart';
+export 'src/vault/vault_rebase.dart';
 export 'src/vault/vault_snapshot.dart';
 export 'src/version.dart';

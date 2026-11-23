@@ -29,7 +29,9 @@ Retired on Nov 23, 2026 with the approved design reset: Newsreader and JetBrains
 
 | Asset | Provenance |
 |---|---|
-| _added in spec 01 task 9.2_ | |
+| `app/assets/seed/media/boarding-pass.png`, `framing-receipt.png`, `trail-map.png` | Original. Drawn by `packages/vesper_core/tool/seed/media_writer.dart` from filled rectangles and rounded cards (wireframe "screenshots" with no text and no logos). Colors and shares in the card palette are measured from the pixels. No third-party image data. |
+| `app/assets/seed/media/walk-home.wav`, `standup.wav`, `apartments.wav`, `brain-dump.wav`, `quiet-app-idea.wav` | Original. Synthesized by `synthVoiceWav` (sine tones with a syllable envelope, 8 kHz, 8-bit mono). They contain no speech and no recording of any person; the transcripts are hand-written text. They exist so the waveform, seek and Brain Dump slicing have real audio with real timing. |
+| `app/assets/seed/guest_vault.json` | Original text. Written by us for this project, English only. All people (Marisol Vega, Teo Alvarez), places, shops, books and URLs are fictional; URLs use the reserved `.example` domain; no trademarks. Regenerate with `cd packages/vesper_core; dart run tool/build_guest_vault.dart`. A test fails when the committed files are stale. |
 
 ## Sounds
 

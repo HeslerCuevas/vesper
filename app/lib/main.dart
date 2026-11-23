@@ -22,15 +22,18 @@ Future<void> main() async {
   final shaders = ShaderCache();
   await shaders.preload(VesperShaders.mist);
 
-  runApp(
-    ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-        initialSettingsProvider.overrideWithValue(settings),
-        mediaFilesProvider.overrideWithValue(files),
-        shaderCacheProvider.overrideWithValue(shaders),
-      ],
-      child: const VesperApp(),
-    ),
+  final container = ProviderContainer(
+    overrides: [
+      databaseProvider.overrideWithValue(db),
+      initialSettingsProvider.overrideWithValue(settings),
+      mediaFilesProvider.overrideWithValue(files),
+      shaderCacheProvider.overrideWithValue(shaders),
+    ],
   );
+
+  // First run: an empty vault gets the bundled Guest Vault, with no sign-up. A failure
+  // is logged and leaves an empty vault; the app still works.
+  await container.read(seedImporterProvider).importIfEmpty();
+
+  runApp(UncontrolledProviderScope(container: container, child: const VesperApp()));
 }
