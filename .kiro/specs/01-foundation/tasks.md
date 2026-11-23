@@ -39,7 +39,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [x] 3.4 Implement `ExpiryPolicy` (`isPermanent`, `dueForDissolve(card, now)`) and PBT **P3a**: under arbitrary clock sequences, permanent cards are never due, and due ⇔ `expiresAt <= now`
     - _Requirements: 3.5_
 
-- [ ] 4. Local storage
+- [x] 4. Local storage
   - [x] 4.1 Drift schema for every table in `design.md` §Storage, with the FTS5 index (self-contained, see design) and cascading foreign keys
     - _Requirements: 3.1, 3.2_
   - [x] 4.2 Platform connection: native on mobile, WASM + worker on web with the IndexedDB fallback and the in-memory fallback reported through `storageBackend` (the shell shows the banner, task 6.4). `sqlite3.wasm` and `drift_worker.js` ship in `app/web/`.
@@ -50,7 +50,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 3.3, 3.5, 7.7_
   - [x] 4.5 Migration scaffolding (schema v1 snapshot in `app/drift_schemas/`, generated `SchemaVerifier` helpers) and a test that opens a v1 database
     - _Requirements: 3.6_
-  - [ ] 4.6 Benchmark test: inserting into a 1,000-card vault takes under 50 ms (p95)
+  - [x] 4.6 Benchmark test: inserting into a 1,000-card vault takes under 50 ms (p95). Measured Nov 23 on a file-backed DB (Windows dev laptop): p50 11.6 ms, p95 12.9 ms
     - _Requirements: 3.3_
 
 - [ ] 5. Design system and theme
