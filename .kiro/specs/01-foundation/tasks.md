@@ -20,7 +20,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
 - [ ] 2. Contracts and domain models
   - [x] 2.1 Write JSON Schemas in `contracts/` for MemoryCard (with RawInput, Digestion, ContextStamp, MoodProfile, VisualMetadata, TranscriptSegment, StructuredTable), MemoryThread, ActionItem (with MicroStep), PersonDossier, NotificationEvent, DigestRequest and DigestResult
     - _Requirements: 2.1, 2.4, 2.5_
-  - [ ] 2.2 Add `contracts/fixtures/valid/*.json` and `invalid/*.json`, with one edge case per rule
+  - [x] 2.2 Add `contracts/fixtures/valid/*.json` and `invalid/*.json`, with one edge case per rule
     - _Requirements: 2.3_
   - [ ] 2.3 Implement the freezed + json_serializable models in `vesper_core/lib/src/model/`, plus `VaultSnapshot`
     - _Requirements: 2.2, 2.4, 2.5_

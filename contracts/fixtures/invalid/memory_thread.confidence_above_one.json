@@ -1,0 +1,9 @@
+{
+  "id": "thread_link_01",
+  "sourceCardId": "card_voice_landing",
+  "targetCardId": "card_combo_01",
+  "relationshipType": "semantic_link",
+  "explanation": "Both are about the landing page layout.",
+  "confidenceScore": 1.2,
+  "createdAt": "2026-11-21T08:00:00Z"
+}

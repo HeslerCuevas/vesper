@@ -29,3 +29,5 @@ by property-based tests.
 
 `fixtures/valid/<schema>.<case>.json` must validate and `fixtures/invalid/<schema>.<case>.json`
 must fail, where `<schema>` is the schema file name without `.schema.json`.
+
+Regenerate the invalid set with `dart contracts/tool/generate_invalid_fixtures.dart` (each case breaks exactly one rule, named by its suffix).

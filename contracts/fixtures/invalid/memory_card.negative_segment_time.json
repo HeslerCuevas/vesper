@@ -1,0 +1,88 @@
+{
+  "id": "card_bd_child_02",
+  "createdAt": "2026-11-02T18:30:00Z",
+  "lastInteractedAt": "2026-11-02T18:30:00Z",
+  "isPinned": false,
+  "rawInputs": [
+    {
+      "id": "raw_bd_audio",
+      "kind": "audio",
+      "order": 0,
+      "mediaId": "media_bd_master",
+      "mime": "audio/mp4",
+      "durationSec": 312.4
+    }
+  ],
+  "modalities": [
+    "audio"
+  ],
+  "digestion": {
+    "status": "indexed",
+    "mode": "remote",
+    "failedSteps": [
+      "oracle"
+    ]
+  },
+  "headline": "Comparing three apartments",
+  "transcriptSegments": [
+    {
+      "text": "Okay, apartments. The one on Duarte is cheapest.",
+      "startSec": -1,
+      "endSec": 101.8
+    },
+    {
+      "text": "The Piantini one has the balcony but costs more.",
+      "startSec": 101.8,
+      "endSec": 109.0
+    }
+  ],
+  "structuredTable": {
+    "headers": [
+      "Apartment",
+      "Rent",
+      "Balcony"
+    ],
+    "rows": [
+      [
+        "Duarte",
+        "$600",
+        "No"
+      ],
+      [
+        "Piantini",
+        "$950",
+        "Yes"
+      ],
+      [
+        "Naco",
+        "—",
+        "Yes"
+      ]
+    ]
+  },
+  "contextStamp": {
+    "dayOfWeek": "mon",
+    "timeOfDay": "14:30",
+    "utcOffsetMinutes": -240
+  },
+  "moodProfile": {
+    "primaryVibe": "reflective",
+    "tags": []
+  },
+  "topicTags": [
+    "apartments",
+    "housing"
+  ],
+  "entities": [
+    {
+      "type": "place",
+      "name": "Piantini"
+    }
+  ],
+  "expiresAt": null,
+  "brainDumpParentId": "card_bd_master",
+  "audioSlice": {
+    "startSec": 94.2,
+    "endSec": 151.0
+  }
+}

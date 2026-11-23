@@ -1,0 +1,52 @@
+{
+  "jobId": "job_01",
+  "cardId": "card_combo_01",
+  "status": "done",
+  "steps": {
+    "archivist": "ok",
+    "seer": "maybe",
+    "medium": "skipped",
+    "chronomancer": "ok",
+    "oracle": "failed",
+    "embed": "ok"
+  },
+  "headline": "Dark pricing page layout idea",
+  "summary": "A dark-mode SaaS pricing table to reuse for the landing page.",
+  "topicTags": [
+    "landing page",
+    "pricing"
+  ],
+  "entities": [],
+  "moodProfile": {
+    "primaryVibe": "inspired",
+    "tags": []
+  },
+  "ocrText": "Starter $9 Pro $29 Team $79",
+  "visualDescription": "Dark-mode pricing table with three columns.",
+  "visualMetadata": {
+    "dominantColors": [
+      "dark purple"
+    ],
+    "hexPalette": [
+      "#2E1065"
+    ],
+    "layoutTags": [
+      "pricing table"
+    ]
+  },
+  "links": [
+    {
+      "url": "https://example.com/pricing",
+      "bullets": [
+        "Three tiers"
+      ]
+    }
+  ],
+  "actionItems": [
+    {
+      "title": "Draft the landing page hero",
+      "contextSnippet": "Use this layout for my landing page",
+      "dueDate": null
+    }
+  ]
+}

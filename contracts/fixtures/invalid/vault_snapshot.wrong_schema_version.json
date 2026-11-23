@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-23T16:00:00Z",
+  "seedVersion": 1,
+  "cards": [
+    {
+      "id": "card_a",
+      "createdAt": "2026-11-23T16:00:00Z",
+      "lastInteractedAt": "2026-11-23T16:00:00Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "raw_a",
+          "kind": "text",
+          "order": 0,
+          "text": "Hello vault"
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": []
+      },
+      "contextStamp": {
+        "dayOfWeek": "mon",
+        "timeOfDay": "12:00",
+        "utcOffsetMinutes": -240
+      },
+      "topicTags": [],
+      "entities": [],
+      "expiresAt": null
+    }
+  ],
+  "threads": [],
+  "actionItems": [],
+  "dossiers": [],
+  "notifications": [],
+  "media": [
+    {
+      "id": "media_x",
+      "mime": "image/png",
+      "path": "media/x.png",
+      "width": 640,
+      "height": 400
+    }
+  ]
+}
