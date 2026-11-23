@@ -22,7 +22,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 2.1, 2.4, 2.5_
   - [x] 2.2 Add `contracts/fixtures/valid/*.json` and `invalid/*.json`, with one edge case per rule
     - _Requirements: 2.3_
-  - [ ] 2.3 Implement the freezed + json_serializable models in `vesper_core/lib/src/model/`, plus `VaultSnapshot`
+  - [x] 2.3 Implement the freezed + json_serializable models in `vesper_core/lib/src/model/`, plus `VaultSnapshot`
     - _Requirements: 2.2, 2.4, 2.5_
   - [ ] 2.4 Contract tests: validate every fixture with a JSON Schema validator, and parse valid fixtures into models
     - _Requirements: 2.3_

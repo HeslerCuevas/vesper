@@ -53,8 +53,14 @@ jobs:
         working-directory: packages/vesper_core
         run: |
           dart pub get
-          dart format --output=none --set-exit-if-changed .
+          git ls-files '*.dart' | grep -vE '\.(g|freezed)\.dart$' | xargs dart format --output=none --set-exit-if-changed
           dart analyze --fatal-infos
+      - name: vesper_core — generated code is up to date
+        working-directory: packages/vesper_core
+        run: |
+          dart run build_runner build
+          git ls-files '*.dart' | grep -E '\.(g|freezed)\.dart$' | xargs dart format > /dev/null
+          git diff --exit-code -- lib
       - name: vesper_core — tests incl. property-based suites
         working-directory: packages/vesper_core
         env:

@@ -4,4 +4,13 @@
 /// property-tested with `dart test` and reused by the vesper-vault MCP server.
 library;
 
+export 'src/model/action_item.dart';
+export 'src/model/common.dart';
+export 'src/model/digest.dart';
+export 'src/model/memory_card.dart';
+export 'src/model/memory_thread.dart';
+export 'src/model/notification_event.dart';
+export 'src/model/person_dossier.dart';
+export 'src/model/utc_date_time_converter.dart';
+export 'src/vault/vault_snapshot.dart';
 export 'src/version.dart';
