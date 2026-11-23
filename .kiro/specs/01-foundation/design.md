@@ -119,11 +119,12 @@ Threads are stored once per unordered pair (`a_id < b_id`). The "bidirectional" 
 query, which makes duplicates and asymmetry impossible by construction.
 
 `CardRepository.deleteExpiredCard(id, now)` runs in one transaction. It loads the card,
-asserts `expiresAt != null && expiresAt <= now` (otherwise it throws
-`PermanentCardDeletionError`), then deletes the card's raw inputs, media without other
-references, embedding, threads, action items, micro-steps and dossier mentions, and
-finally the card. Nothing else in the codebase may issue `DELETE FROM cards`. A unit
-test greps the source to enforce that.
+asserts `expiresAt != null && expiresAt <= now` via `ExpiryPolicy` (otherwise it throws
+`PermanentCardDeletionError` or `CardNotExpiredError`), deletes the card's search row and
+the card (raw inputs, threads, embedding, action items, micro-steps, notifications and
+dossier mentions follow by cascade), then removes media no raw input references. A
+second call returns false. Nothing else in `lib/` may delete from `cards`:
+`test/data/deletion_guard_test.dart` scans the source to enforce that.
 
 Web: `drift_flutter`'s `driftDatabase(web: DriftWebOptions(sqlite3Wasm: ..., driftWorker: ...))`
 with `sqlite3.wasm` and `drift_worker.js` shipped in `web/`. FTS5 is included in the
