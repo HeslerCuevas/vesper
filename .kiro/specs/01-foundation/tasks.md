@@ -53,7 +53,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [x] 4.6 Benchmark test: inserting into a 1,000-card vault takes under 50 ms (p95). Measured Nov 23 on a file-backed DB (Windows dev laptop): p50 11.6 ms, p95 12.9 ms
     - _Requirements: 3.3_
 
-- [ ] 5. Design system and theme
+- [x] 5. Design system and theme
   - [x] 5.1 Bundle Newsreader, Inter and JetBrains Mono (TTF + OFL.txt) from their official GitHub releases, declare them in `pubspec.yaml`, and record them in `ASSET_LICENSES.md`
     - _Requirements: 4.2_
   - [x] 5.2 `VesperColors`, the `VesperTokens` ThemeExtension, `VesperTypography`, `VesperMetrics`, and `ThemeData` for the dark theme
@@ -62,7 +62,7 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 4.5_
   - [x] 5.4 Theme test: every text token / surface pair used by `VesperTokens` passes 4.5:1
     - _Requirements: 4.4_
-  - [ ] 5.5 HTML mockups (frontend-design-workflow): 3 distinct Index Card + stream directions at 390 px and 1280 px using the real tokens, saved to `docs/mockups/`. **The user picks one before task 7.**
+  - [x] 5.5 HTML mockups (frontend-design-workflow): 3 distinct Index Card + stream directions at 390 px and 1280 px using the real tokens, saved to `docs/mockups/`. **The user picks one before task 7.**
     - _Requirements: 4.1, 4.3_
 
 - [ ] 6. Responsive shell and navigation

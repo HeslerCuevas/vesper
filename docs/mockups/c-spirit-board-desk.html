@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vesper mockup C: Spirit Board Desk</title>
+<link rel="stylesheet" href="shared/vesper.css">
+<style>
+  /* ---------- Direction C: Spirit Board Desk ----------
+     Editorial and theatrical. An "ember lane" of urgent cards burns across the
+     top, a serendipity bottle washes ashore, and the rest of the vault is laid
+     out like papers on a séance desk with varied card sizes. Capture is a
+     floating planchette whose lens is the microphone. Spacious density. */
+  .app { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .head { padding: 18px 18px 6px; position: relative; z-index: 2; display: flex; align-items: flex-end; gap: 12px; }
+  .head .date { color: rgb(var(--ash)); }
+  .head h2 { margin: 2px 0 0; }
+  .head .spacer { flex: 1; }
+  .tool { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hairline); display: grid; place-items: center; color: rgb(var(--ash)); font-size: 14px; }
+  .tools { display: flex; gap: 8px; }
+  .scroll { flex: 1; overflow: auto; padding: 6px 0 200px; position: relative; z-index: 1; }
+  .lane-label { padding: 8px 18px; color: var(--amber); display: flex; align-items: center; gap: 8px; }
+  .lane-label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+  .lane { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding: 4px 18px 14px; scroll-snap-type: x mandatory; }
+  .lane .card { flex: 0 0 300px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; }
+  .lane .card .headline, .lane .card .preview { margin: 0; }
+  .bottle { margin: 4px 18px 16px; padding: 14px 16px; border-radius: 14px; position: relative; overflow: hidden;
+    background: radial-gradient(120% 140% at 0% 100%, rgba(45,212,191,.14), transparent 60%), var(--surface);
+    border: 1px solid rgba(45,212,191,.28); }
+  .bottle .t-stamp { color: var(--teal); }
+  .bottle p { margin: 6px 0 0; font-family: var(--serif); font-style: italic; font-size: 17px; line-height: 24px; }
+  .bottle .pair { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .desk { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 0 18px; }
+  .desk .card { display: flex; flex-direction: column; gap: 10px; }
+  .desk .card .headline { margin: 0; }
+  .desk .card .preview { margin: 0; }
+
+  .planchette { position: absolute; left: 50%; bottom: 82px; z-index: 6; transform: translateX(-50%);
+    width: 360px; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 18px;
+    background: linear-gradient(180deg, rgba(27,30,40,.92), rgba(19,21,28,.96)); backdrop-filter: blur(12px);
+    border: 1px solid rgba(245,158,11,.28); border-radius: 999px 999px 999px 999px;
+    box-shadow: 0 0 0 6px rgba(245,158,11,.04), 0 12px 40px rgba(0,0,0,.5); }
+  .planchette .field { flex: 1; color: rgb(var(--ash)); font-size: 15px; }
+  .planchette .lens { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 20px;
+    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.35), rgba(245,158,11,.9) 40%, #8a5200 100%);
+    border: 2px solid #b57a1a; box-shadow: 0 0 18px rgba(245,158,11,.45); color: var(--canvas); }
+  .planchette .clip { color: rgb(var(--ash)); font-size: 16px; }
+  .nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; justify-content: space-around; padding: 10px 0 20px;
+    background: linear-gradient(to top, var(--canvas) 70%, transparent); }
+  .nav a { text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: rgb(var(--ash)); min-width: 64px; }
+  .nav a.on { color: var(--amber); }
+  .nav .ic { font-size: 18px; }
+
+  @container (min-width: 1024px) {
+    .app { flex-direction: row; }
+    .side { width: 92px; border-right: 1px solid var(--hairline); display: flex; flex-direction: column; align-items: center; padding: 18px 0; gap: 18px; position: relative; z-index: 2; }
+    .side .mark { font-family: var(--serif); font-weight: 600; font-size: 26px; color: var(--amber); }
+    .side a { text-decoration: none; color: rgb(var(--ash)); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; }
+    .side a.on { color: rgb(var(--parchment)); }
+    .side a.on .ic { color: var(--amber); }
+    .side .ic { font-size: 18px; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; }
+    .side a.on .ic { background: var(--elevated); }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .head { padding: 22px 32px 6px; }
+    .lane-label { padding: 10px 32px; }
+    .lane { padding: 4px 32px 16px; }
+    .lane .card { flex-basis: 330px; }
+    .upper { display: grid; grid-template-columns: 1fr 340px; gap: 16px; padding-right: 32px; }
+    .bottle { margin: 4px 0 16px; align-self: start; }
+    .desk { grid-template-columns: repeat(4, 1fr); padding: 0 32px; grid-auto-flow: dense; }
+    .desk .wide { grid-column: span 2; }
+    .desk .tall { grid-row: span 2; }
+    .planchette { bottom: 26px; width: 520px; left: calc(50% + 46px); }
+    .nav { display: none; }
+    .search { display: flex; align-items: center; gap: 10px; width: 380px; padding: 8px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--hairline); color: rgb(var(--ash)); font-size: 14px; }
+  }
+  @container (max-width: 1023px) { .side { display: none; } .main { display: contents; } .search { display: none; } .upper { display: contents; } }
+</style>
+</head>
+<body>
+<div class="page-head">
+  <a class="back" href="index.html">← All directions</a>
+  <h1>C · Spirit Board Desk</h1>
+  <p>Editorial and theatrical. An ember lane of expiring and due-soon cards burns across the top, the
+  daily Serendipity bottle washes ashore beside it, and the rest of the vault is laid out like papers on
+  a séance desk with varied card sizes (voice and link cards get more room). Capture is a floating brass
+  planchette whose glass lens is the hold-to-record microphone. Most spacious and most "costume".</p>
+</div>
+<div class="frames">
+  <div class="frame-wrap"><div class="frame-label">390 × 844 · compact</div><div class="frame mobile noise" id="m"></div></div>
+  <div class="frame-wrap"><div class="frame-label">1280 × 720 · expanded</div><div class="frame desktop noise" id="d"></div></div>
+</div>
+<p class="motion-note">Motion: ember breathing in the lane, mist drift, shimmer, phantom whisper. <button class="chip" data-toggle-motion>Toggle reduced motion</button></p>
+
+<script src="shared/vesper.js"></script>
+<script>
+  const { cards, h } = V;
+  const byId = Object.fromEntries(cards.map((c) => [c.id, c]));
+
+  function card(c, extraClass = "") {
+    const parts = [];
+    const compact = extraClass.includes("compact");
+    if (c.kind === "voice") parts.push(h.evp(c, 5), h.table(c));
+    else if (c.kind === "braindump") parts.push(h.evp(c, 9), `<p class="preview t-body">${c.preview}</p>`);
+    else if ((c.kind === "link" || c.kind === "task") && !compact) parts.push(h.thumb(), `<p class="preview t-body">${c.preview}</p>`);
+    else if (c.kind === "divining") parts.push(`<div class="thumb" style="background:linear-gradient(160deg,#3b1d0b,#1a0d05)"></div>`);
+    else parts.push(`<p class="preview t-body">${c.preview}</p>`);
+    const chips = c.kind === "task" ? h.taskChips(c) : c.kind === "expiring" ? h.expiryChips() : "";
+    const status = c.kind === "divining" ? `<span class="divining">Divining…</span>` : c.pinned ? h.pinMark() : "";
+    return `<article class="${h.cardClass(c)} ${extraClass}" tabindex="0">
+      ${c.kind === "expiring" || c.ember ? '<span class="ember-halo"></span>' : ""}
+      ${c.kind === "contradiction" ? h.phantom(c) : ""}
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">${h.badges(c)}${status}</div>
+      <h3 class="headline t-headline">${c.headline}</h3>
+      ${parts.join("")}${chips}${h.stamp(c)}
+    </article>`;
+  }
+
+  function app() {
+    return `<div class="app">
+      <nav class="side"><div class="mark">V</div>
+        <a class="on"><span class="ic">▤</span>Desk</a><a><span class="ic">☾</span>Grimoire</a>
+        <a><span class="ic">✦</span>Astral Sea</a><a><span class="ic">◉</span>Dossiers</a></nav>
+      <div class="main">
+        <header class="head">
+          <div><div class="date t-stamp">Monday · Nov 23 · 21:14 · Rain</div><h2 class="t-section">Tonight’s vault</h2></div>
+          <div class="spacer"></div>
+          <div class="search">⌕ Ask the board… <span class="kbd" style="margin-left:auto">Ctrl K</span></div>
+          <div class="tools"><span class="tool">🔔</span><span class="tool">🔇</span><span class="tool">◌</span></div>
+        </header>
+        <div class="scroll">
+          <div class="upper">
+            <div style="min-width:0">
+              <div class="lane-label t-stamp">Ember lane · burning soon</div>
+              <div class="lane">${card(byId.wifi, "compact")}${card(byId.trial, "compact")}</div>
+            </div>
+            <div class="bottle"><div class="t-stamp">✦ Serendipity · washed ashore today</div>
+              <p>Your pricing ideas from six months ago match the dark pricing page you saved this week.</p>
+              <div class="pair"><span class="chip">Ideas about pricing models</span><span class="chip teal">Dark pricing page layout</span></div>
+              <div class="chips" style="margin-top:10px"><span class="chip">Shuffle again</span></div></div>
+          </div>
+          <div class="desk">
+            ${card(byId.divining)}
+            ${card(byId.apartments, "wide tall")}
+            ${card(byId.flutter)}
+            ${card(byId.pricing, "wide")}
+            ${card(byId.locker)}
+            ${card(byId.braindump, "wide")}
+            ${card(byId.restaurant)}
+            ${card(byId.ideas)}
+          </div>
+        </div>
+      </div>
+      <div class="planchette"><span class="clip">📎</span><span class="field">Drop anything onto the board…</span><span class="lens">🎙</span></div>
+      <nav class="nav"><a class="on"><span class="ic">▤</span>Desk</a><a><span class="ic">☾</span>Grimoire</a><a><span class="ic">✦</span>Astral Sea</a><a><span class="ic">◉</span>Dossiers</a></nav>
+    </div>`;
+  }
+
+  V.boot(() => { document.getElementById("m").innerHTML = app(); document.getElementById("d").innerHTML = app(); });
+</script>
+</body>
+</html>
