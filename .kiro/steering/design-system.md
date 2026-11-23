@@ -82,8 +82,9 @@ planchette appearing in place, and ash as a 200 ms fade. Functional state is nev
    Prominence drives the mist veil opacity, frost/cobweb corner filaments, border
    alpha and thumbnail desaturation.
    **Approved resolution — text contrast floor:** text alpha is
-   `max(prominence, roleFloor)` with `roleFloor = 0.55` for parchment (5.29:1 on surface)
-   and `0.80` for silverAsh (4.56:1). Text never drops below 4.5:1. PBT enforces this.
+   `max(prominence, roleFloor)` with `roleFloor = 0.55` for parchment (5.29:1 on surface),
+   `0.80` for silverAsh (4.56:1) and `1.0` for accent text (chips, deadlines, countdowns
+   never dim). Text never drops below 4.5:1. PBT enforces this.
    **Lantern:** a warm `candleAmber` radial glow (~12% alpha, radius 160 dp) follows the
    pointer and burns the mist off under it. Hover, focus and search hits restore 100%.
    On touch devices, a long press or scrolling a card into the centered "reading band"
