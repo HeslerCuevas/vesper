@@ -1,0 +1,38 @@
+Hello Kiro,
+
+We are building **Vesper**, the application specified in `unified_srs.md` (located in the project root), for the **Kiroween 2026** hackathon (Main Category: **Costume Contest**; Bonus Prizes: **Best Student Project**, **Best Kiro Crew App**, **Best Demo**, **Bonus Blog**, and **Social Blitz**).
+
+### Platform & Mobile-First Flutter Architecture Mandate
+- **Framework:** Build the application in **Flutter (Dart)** using a strict **mobile-first** design and UX philosophy.
+- **Dual Delivery Targets:**
+  1. **Mobile Downloadable App:** Must compile cleanly into a downloadable mobile build (e.g., Android APK via GitHub Releases / iOS-ready architecture) with native mobile ergonomics—thumb-friendly bottom capture dock, push-and-hold voice recording, haptic feedback, GPS/weather stamping, and smooth 60 FPS animations.
+  2. **Responsive Desktop Web App:** Must simultaneously build and deploy as a live **Flutter Web** application that adapts gracefully to wide desktop viewports (using responsive breakpoints, multi-column Index Card grids, keyboard shortcuts like `Cmd/Ctrl + K`, hover lantern effects, and expansive Astral Memory Map views) without feeling like a stretched phone screen.
+- **Cross-Platform Engine Parity:** Ensure the Costume Contest functional spooky mechanics (Mists of Forgetfulness shaders/particles, Séance Planchette & Astral Threads, Cursed Embers, EVP Spirit-Box waveforms, and subtle Web/Mobile procedural audio cues) work reliably across both mobile devices and desktop browsers.
+
+### Kiro Powers, Skills, Plugins & MCP Ecosystem
+Before architecting or writing code, actively inspect, install, and consult any available **Kiro Powers**, **Agent Skills**, **MCP servers**, and **IDE plugins** that elevate our development speed, design craft, and code quality:
+- **UI/UX & Design Tooling:** Load and consult UI/UX design skills, accessibility/typography best practices, and **Figma MCP / Figma plugins** (if available in our environment) to design, prototype, or validate our mobile-first and desktop-responsive screens, dark-mode obsidian/parchment color tokens, and spooky micro-interactions before implementation.
+- **Flutter & Backend Powers:** Install and leverage relevant Flutter/Dart powers, state-management/testing conventions, and any cloud/backend/AI powers that streamline our multi-agent digestion pipeline and deployment.
+- Document every Kiro Power, Skill, Plugin, and MCP server we use inside `/.kiro/` and our `README.md` so we can showcase deep Kiro ecosystem mastery in our hackathon write-up.
+
+### Repository & Continuous Git Workflow
+- **Remote Repository:** `https://github.com/HeslerCuevas/vesper.git` (currently private—I will switch it to public before final submission).
+- **Existing Files:** The repository already contains an **MIT `LICENSE`** file at the root and currently has **no `README.md`**. Preserve the existing `LICENSE` file and generate a clear, thorough `README.md` with project overview, architecture, live Web URL, downloadable mobile build instructions, and local setup steps.
+- **Strict `.gitignore` Rule:** Never add `/.kiro` or any of its subdirectories to `.gitignore`. Every spec, steering doc, hook, power/MCP config, and custom agent definition must be tracked in Git so judges can inspect them.
+- **Continuous Commit & Push Cadence:** You must commit and push constantly throughout our workflow. After completing every discrete milestone—such as installing/configuring Powers & Skills, initializing `/.kiro/`, finishing a spec document, implementing a task from `tasks.md`, adding a hook, or passing a test suite—immediately stage all changes, create a clean, descriptive atomic commit (`git commit`), and push to the remote repository (`git push`). Never leave large batches of work uncommitted.
+
+### Authoritative Source of Truth
+Treat `unified_srs.md` as our single source of truth for all product requirements, UX guardrails, the 6-phase user workflow, the 11 selected advanced features, explicit scope exclusions, functional spooky mechanics, visual design tokens, and Kiroween 2026 compliance rules.
+
+### Step 1: Discovery, Spec-Driven Planning & Initialization (Do This First)
+Follow a strict Spec-Driven Development workflow rather than vibe coding:
+1. **Audit & Install Ecosystem Tools:** Check available Kiro Powers, Skills, Plugins, and MCP servers (including UI/UX design skills, Figma integrations, and Flutter tooling) and report which ones you are activating for Vesper.
+2. **Propose Technical Architecture:** Read `unified_srs.md` completely and propose the cleanest, fastest, production-ready Flutter + backend/AI architecture (state management, local/cloud storage & vector search, Kiro Crew multi-agent digestion pipeline, cross-platform audio/shader rendering, and deployment strategy for both a live Web URL and downloadable mobile APK) optimized for a solo developer finishing well before **December 4, 2026 at 2:00 PM PT**.
+3. **Initialize `/.kiro/` Directory Structure:**
+   - **Steering Docs (`/.kiro/steering/`):** Encode the Golden UX Guardrails (zero-friction capture, no mandatory folders/tags, non-destructive decay), mobile-first responsive rules, Costume Contest design tokens, Git commit/push discipline, and Kiroween 2026 compliance constraints.
+   - **Specs (`/.kiro/specs/`):** Break the product down into structured `requirements.md`, `design.md`, and granular `tasks.md`.
+   - **Agent Hooks (`/.kiro/hooks/`):** Configure automated hooks that streamline Flutter analysis/testing, validation, and documentation updates during development.
+   - **Property-Based Testing (PBT) Plan:** Define PBT suites covering all core system invariants specified in `unified_srs.md`.
+4. **Kiro Crew Architecture:** Outline how we will structure the multi-agent background digestion pipeline so it stands out for the **Best Kiro Crew App** bonus prize.
+
+Review `unified_srs.md`, verify our Git remote connection, report the Powers/Skills/Plugins you plan to leverage, and present your proposed Flutter architecture and `/.kiro/` initialization plan for my approval before writing application code. Let's build something wicked!

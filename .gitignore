@@ -1,0 +1,15 @@
+# Secrets & environment variables
+.env
+.env.*
+!.env.example
+
+# Flutter / Dart build artifacts
+.dart_tool/
+.packages
+build/
+*.iml
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
