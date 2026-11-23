@@ -29,14 +29,14 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
   - [x] 2.5 PBT **P9**: arbitraries for every entity, and `property: json round-trip is lossless`
     - _Requirements: 2.2_
 
-- [ ] 3. Decay and expiry policy in `vesper_core`
-  - [ ] 3.1 Implement `prominence()`, `TextRole`, `textAlphaFor()` and `contrastRatio()` with `Clock` injection
+- [x] 3. Decay and expiry policy in `vesper_core`
+  - [x] 3.1 Implement `prominence()`, `TextRole`, `textAlphaFor()` and `contrastRatio()` with `Clock` injection
     - _Requirements: 7.1, 7.2, 7.3_
-  - [ ] 3.2 PBT **P1**: monotonicity, bounds [0.45, 1], pin immunity, fresh window, continuity at the knots, future timestamps clamped
+  - [x] 3.2 PBT **P1**: monotonicity, bounds [0.45, 1], pin immunity, fresh window, continuity at the knots, future timestamps clamped
     - _Requirements: 7.1, 7.2_
-  - [ ] 3.3 PBT **P2**: contrast ≥ 4.5:1 for every token × surface × role across prominence ∈ [0, 1]
+  - [x] 3.3 PBT **P2**: contrast ≥ 4.5:1 for every token × surface × role across prominence ∈ [0, 1] (decay confined to the `surface` token; every other pairing checked at full prominence)
     - _Requirements: 4.4, 7.3_
-  - [ ] 3.4 Implement `ExpiryPolicy` (`isPermanent`, `dueForDissolve(card, now)`) and PBT **P3a**: under arbitrary clock sequences, permanent cards are never due, and due ⇔ `expiresAt <= now`
+  - [x] 3.4 Implement `ExpiryPolicy` (`isPermanent`, `dueForDissolve(card, now)`) and PBT **P3a**: under arbitrary clock sequences, permanent cards are never due, and due ⇔ `expiresAt <= now`
     - _Requirements: 3.5_
 
 - [ ] 4. Local storage

@@ -59,33 +59,30 @@ other folders.
 
 ### Decay engine
 
+The implementation lives in `vesper_core/lib/src/decay/decay.dart` (`Decay.forAge`,
+`Decay.prominence`, `Decay.textAlphaFor`, `Decay.renderedContrast`), with time from the
+injected `clock` and `max(0.0, ...)` for the future-timestamp clamp.
+
 ```dart
-const freshDays = 3.0, kneeDays = 4.0, floorDays = 14.0;
-const kneeProminence = 0.65, floorProminence = 0.45;
-
-double prominence({required DateTime lastInteractedAt, required DateTime now, required bool isPinned}) {
-  if (isPinned) return 1.0;
-  final days = max(0, now.difference(lastInteractedAt).inSeconds / 86400.0); // future → fresh
-  if (days <= freshDays) return 1.0;
-  if (days <= kneeDays) return lerp(1.0, kneeProminence, (days - freshDays) / (kneeDays - freshDays));
-  if (days <= floorDays) return lerp(kneeProminence, floorProminence, (days - kneeDays) / (floorDays - kneeDays));
-  return floorProminence;
-}
-
-enum TextRole { primary, secondary, accent }
-const roleFloor = {TextRole.primary: 0.55, TextRole.secondary: 0.80, TextRole.accent: 1.0};
+// roleFloor: primary 0.55, secondary 0.85, accent 1.0
 double textAlphaFor(TextRole role, double prominence) => max(prominence, roleFloor[role]!);
+// The text sits on surface under the mist veil (max 4% alpha in the text area).
+double renderedContrast(text, role, surface, p) =>
+    contrastRatio(blend(text, bg, textAlphaFor(role, p)), bg = blend(mist, surface, veilAlpha(p)));
 ```
 
 The curve is piecewise linear and continuous. Clock skew where `lastInteractedAt` is in
-the future clamps to fresh. `contrastRatio(fg, bg, alpha)` blends the foreground over the
-background and applies the WCAG 2.x formula.
+the future clamps to fresh.
 
-Floors were derived from measured blends on `surface` (`#13151C`): parchment at 0.55 is
-5.29:1 and silverAsh at 0.80 is 4.56:1. Accent text (chips, deadlines, expiry
-countdowns) **never decays** (floor 1.0). Crimson at 0.70 would be only about 2.9:1, and
-urgency text must stay sharp anyway. On `elevated`, crimson text uses `crimsonText`.
-The PBT re-derives every pair, so a token change that breaks a floor fails CI.
+**Floors measured during task 3.1 (Nov 23).** The first design (silverAsh floor 0.80)
+ignored the mist veil under the text. With a 10% veil, silverAsh fell to 4.09:1, so the
+veil under the text area is capped at 4% (denser mist only in margins and corners, which
+hold no text) and the silverAsh floor is 0.85. Worst case across every allowed
+pairing is now 4.61:1 (cursedCrimson accent on surface). Accent text (chips, deadlines,
+expiry countdowns) **never decays** (floor 1.0). Decayed cards render on `surface`; on
+`elevated`, crimson text uses `crimsonText` (`#F87171`). The palette values themselves
+live in `vesper_core/lib/src/design/tokens.dart` so the PBT checks the exact numbers the
+theme uses; a token change that breaks a floor fails CI.
 
 ### Storage (`app/lib/data`)
 

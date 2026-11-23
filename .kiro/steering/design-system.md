@@ -9,7 +9,7 @@ North star: **Linear meets a Victorian Séance Desk.** Smoked glass, obsidian st
 aged index stock, brass instruments, faint bioluminescent ink. No pumpkins, no
 dripping fonts, no neon orange-and-purple clutter.
 
-## Color tokens — `app/lib/theme/vesper_colors.dart` is the only place raw colors live
+## Color tokens — values live in `vesper_core` (`lib/src/design/tokens.dart`); `app/lib/theme/` is the only app code that turns them into `Color`s
 
 | Token | Value | Use |
 |---|---|---|
@@ -82,9 +82,15 @@ planchette appearing in place, and ash as a 200 ms fade. Functional state is nev
    Prominence drives the mist veil opacity, frost/cobweb corner filaments, border
    alpha and thumbnail desaturation.
    **Approved resolution — text contrast floor:** text alpha is
-   `max(prominence, roleFloor)` with `roleFloor = 0.55` for parchment (5.29:1 on surface),
-   `0.80` for silverAsh (4.56:1) and `1.0` for accent text (chips, deadlines, countdowns
-   never dim). Text never drops below 4.5:1. PBT enforces this.
+   `max(prominence, roleFloor)` with `roleFloor = 0.55` for parchment, `0.85` for
+   silverAsh and `1.0` for accent text (chips, deadlines, countdowns never dim). The
+   mist veil under the text area is capped at 4% opacity (denser mist only in margins
+   and corners). Measured worst case with veil: 4.61:1 (crimson accent). Text never
+   drops below 4.5:1. PBT P2 enforces this against the real tokens in
+   `vesper_core/lib/src/design/tokens.dart`, the single source of the palette values.
+   **Decay only on `surface`:** a decayed card always renders on `surface`. Anything that
+   lifts a card to `elevated` (hover, focus, drawer, search hit) also restores 100%
+   prominence. PBT found silverAsh decaying on `elevated` drops to 4.39:1.
    **Lantern:** a warm `candleAmber` radial glow (~12% alpha, radius 160 dp) follows the
    pointer and burns the mist off under it. Hover, focus and search hits restore 100%.
    On touch devices, a long press or scrolling a card into the centered "reading band"

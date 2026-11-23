@@ -4,6 +4,10 @@
 /// property-tested with `dart test` and reused by the vesper-vault MCP server.
 library;
 
+export 'src/decay/decay.dart';
+export 'src/design/contrast.dart';
+export 'src/design/tokens.dart';
+export 'src/expiry/expiry.dart';
 export 'src/model/action_item.dart';
 export 'src/model/common.dart';
 export 'src/model/digest.dart';
