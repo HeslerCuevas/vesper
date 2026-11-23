@@ -1,0 +1,19 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Vesper session context",
+      "description": "At session start, injects the branch, unpushed commits, uncommitted files, deadline countdowns and the next open spec task.",
+      "trigger": "SessionStart",
+      "action": { "type": "command", "command": "dart tool/hooks/session_context.dart" },
+      "timeout": 20
+    },
+    {
+      "name": "Commit cadence reminder",
+      "description": "When the agent stops with work left uncommitted for more than 15 minutes, reminds it to commit the milestone and push to develop.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "dart tool/hooks/uncommitted_warning.dart" },
+      "timeout": 15
+    }
+  ]
+}

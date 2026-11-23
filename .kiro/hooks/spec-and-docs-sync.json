@@ -1,0 +1,25 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Spec traceability check",
+      "description": "When a requirements.md changes, keep SRS traceability and the matching design.md and tasks.md in step.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro[\\\\/]specs[\\\\/][^\\\\/]+[\\\\/]requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec requirements.md just changed. Check that:\n1. Every requirement still cites at least one SRS ID (REQ-*, GR-*, NFR-*, HACK-*, REQ-SPK-*, REQ-POL-*) and none cites an excluded feature from SRS section 4.\n2. Every acceptance criterion uses EARS form (WHEN/WHILE/IF ... THE SYSTEM SHALL ...).\n3. The design.md in the same folder covers each new or changed requirement, and tasks.md has a task that references it by number.\nList any gaps and fix them before moving on."
+      }
+    },
+    {
+      "name": "Kiro ecosystem docs sync",
+      "description": "When an MCP config, custom agent or hook changes, update the ecosystem tables judges read.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro[\\\\/](settings[\\\\/]mcp\\.json|agents[\\\\/].+|hooks[\\\\/].+\\.json)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A Kiro ecosystem file (.kiro/settings/mcp.json, .kiro/agents/*, or .kiro/hooks/*.json) just changed. Update docs/KIRO_ECOSYSTEM.md and the 'Built with Kiro' section of README.md so every MCP server, custom agent, hook, steering doc, skill and power in use is listed with one line on what it does for Vesper. Keep the tables accurate; remove entries that no longer exist."
+      }
+    }
+  ]
+}
