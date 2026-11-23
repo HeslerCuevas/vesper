@@ -62,7 +62,7 @@ Hook command scripts live in `tool/hooks/` as dependency-free Dart.
 |---|---|
 | `dart` (`dart mcp-server`) | Official Dart & Flutter MCP: analysis, format, tests, pub, hot reload, widget inspector |
 | `aws-docs` (`awslabs.aws-documentation-mcp-server`) | Bedrock, Transcribe, CDK and Lambda documentation lookups |
-| `vesper-vault` (ours, `tools/vesper_vault_mcp`) | Inspect and validate the Guest Vault, preview decay and expiry. Enabled once built (spec 01). |
+| `vesper-vault` (ours, `tools/vesper_vault_mcp`) | Read-only, stdio, built on `dart_mcp` 0.5.2 and `vesper_core`. Six tools, all annotated read-only: `vault_stats`, `list_cards` (modality, age, pinned), `get_card`, `validate_vault` (JSON Schema plus `VaultInvariants`), `preview_decay`, `preview_expiry`. **Registered** in `.kiro/settings/mcp.json` and pointed at `app/assets/seed/guest_vault.json`; set `"disabled": false` to turn it on (the server is built and tested). Tested in process and as a real `dart run` stdio process. |
 
 ## Kiro Crew
 

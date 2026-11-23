@@ -110,9 +110,9 @@ to `develop`. Sub-tasks are sized for 30–90 minutes.
     - _Requirements: 6.1, 6.3_
 
 - [ ] 10. vesper-vault MCP server
-  - [ ] 10.1 Implement the stdio server with `dart_mcp` and the six read-only tools on top of `vesper_core`
+  - [x] 10.1 Implement the stdio server with `dart_mcp` and the six read-only tools on top of `vesper_core`
     - _Requirements: 9.1, 9.2, 9.3_
-  - [ ] 10.2 In-process integration test calling every tool against the seed vault
+  - [x] 10.2 In-process integration test calling every tool against the seed vault
     - _Requirements: 9.2_
   - [ ] 10.3 Enable `vesper-vault` in `.kiro/settings/mcp.json` and update `docs/KIRO_ECOSYSTEM.md`
     - _Requirements: 9.4_
