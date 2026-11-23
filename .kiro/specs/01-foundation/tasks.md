@@ -4,7 +4,7 @@ Target window: **Nov 23 – Nov 25, 2026**. Each top-level task ends with a comm
 to `develop`. Sub-tasks are sized for 30–90 minutes.
 
 - [ ] 1. Scaffold the monorepo and quality gates
-  - [ ] 1.1 Create the Flutter app in `app/` (`flutter create --platforms=web,android,ios --org dev.vesper app`), strip the counter demo, and set the app name to "Vesper"
+  - [x] 1.1 Create the Flutter app in `app/` (`flutter create --platforms=web,android,ios --org dev.vesper app`), strip the counter demo, and set the app name to "Vesper"
     - _Requirements: 1.1_
   - [ ] 1.2 Create `packages/vesper_core` (pure Dart) and `tools/vesper_vault_mcp` (Dart CLI) with path dependencies on `vesper_core`
     - _Requirements: 1.1, 9.1_

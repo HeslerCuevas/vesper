@@ -67,4 +67,11 @@ Never use `google_fonts` runtime fetching. Fonts are bundled assets.
 
 pub.dev and Google endpoints reset TLS on the developer's network. Until that's fixed,
 run pub commands with `PUB_HOSTED_URL=https://pub.flutter-io.cn` set for the command
-only. Never commit that setting.
+only. Never commit that setting, and never set it in GitHub Actions (CI uses pub.dev).
+
+Pub writes the mirror URL into every `pubspec.lock` it touches. Before committing a
+lockfile, run `dart tool/normalize_lockfiles.dart`, which rewrites the mirror URLs back
+to `https://pub.dev` (the archives and their sha256 hashes are identical).
+
+GitHub Credential Manager on this machine holds two GitHub accounts, so pushes must name
+the account: `git -c credential.username=HeslerCuevas push origin develop`.
