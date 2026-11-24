@@ -81,8 +81,8 @@ top-level task ends with a commit pushed to `develop`.
   - [ ] 6.6 Worker tests with a fake clock and a fake API (offline, flaky, quota, partial failure)
     - _Requirements: 7.2, 7.3, 7.4_
 
-- [ ] 7. Context stamp
-  - [ ] 7.1 `ContextStamper` (geolocator low accuracy, 8 s timeout, silent fallback, no coordinates on the card) and the plain-sentence stamp formatter
+- [x] 7. Context stamp
+  - [x] 7.1 `ContextStamper` (geolocator low accuracy, 8 s timeout, silent fallback, no coordinates on the card) and the plain-sentence stamp formatter
     - _Requirements: 4.1–4.4_
 
 - [ ] 8. Brain Dump and Voice-to-Table
