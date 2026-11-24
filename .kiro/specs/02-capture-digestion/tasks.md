@@ -86,7 +86,7 @@ top-level task ends with a commit pushed to `develop`.
     - _Requirements: 4.1–4.4_
 
 - [ ] 8. Brain Dump and Voice-to-Table
-  - [ ] 8.1 `snapSlices` in `vesper_core` and PBT **P4**
+  - [x] 8.1 `snapSlices` in `vesper_core` and PBT **P4**
     - _Requirements: 5.3_
   - [ ] 8.2 Brain Dump toggle (≤ 10 min, timer, waveform), master card, and child card creation on apply
     - _Requirements: 5.1, 5.2, 5.4_

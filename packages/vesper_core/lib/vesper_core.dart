@@ -24,6 +24,7 @@ export 'src/scribe/scribe.dart';
 export 'src/scribe/temporal_resolver.dart';
 export 'src/scribe/url_extractor.dart';
 export 'src/search/hash_embedding.dart';
+export 'src/slicing/brain_dump.dart';
 export 'src/vault/vault_invariants.dart';
 export 'src/vault/vault_rebase.dart';
 export 'src/vault/vault_snapshot.dart';
