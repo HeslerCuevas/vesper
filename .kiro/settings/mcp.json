@@ -19,7 +19,7 @@
     "vesper-vault": {
       "command": "dart",
       "args": ["run", "tools/vesper_vault_mcp/bin/vesper_vault_mcp.dart", "--vault", "app/assets/seed/guest_vault.json"],
-      "disabled": true,
+      "disabled": false,
       "autoApprove": ["vault_stats", "list_cards", "get_card", "validate_vault", "preview_decay", "preview_expiry"]
     }
   }
