@@ -13,6 +13,7 @@ import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import 'card_text.dart';
+import 'divining_line.dart';
 import 'quiet_timestamp.dart';
 import 'waveform_bars.dart';
 
@@ -111,9 +112,22 @@ class _CardBody extends StatelessWidget {
         : VesperMetrics.cardPaddingWide;
     final excerpt = cardExcerpt(card);
     final voice = isVoiceCard(card);
-    final timestamp = Text(
-      quietTimestamp(card.createdAt, now: now),
-      style: mistedStyle(type.caption, TextRole.secondary, prominence),
+    final mistedCaption = mistedStyle(type.caption, TextRole.secondary, prominence);
+    final marker = cardMarker(card);
+    final timestamp = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(quietTimestamp(card.createdAt, now: now), style: mistedCaption),
+        if (marker != null) ...[
+          const SizedBox(width: VesperMetrics.s3),
+          Icon(
+            marker,
+            size: VesperMetrics.iconSmall,
+            color: mistedColor(VesperColors.textSecondary, TextRole.secondary, prominence),
+          ),
+        ],
+        if (isDivining(card)) ...[const SizedBox(width: VesperMetrics.s3), const DiviningLine()],
+      ],
     );
     // The hairline fades with the mist, to half its strength at the floor.
     final strength = 1 - 0.5 * Decay.mistIntensity(prominence);

@@ -8,6 +8,7 @@ export 'src/decay/decay.dart';
 export 'src/design/contrast.dart';
 export 'src/design/tokens.dart';
 export 'src/expiry/expiry.dart';
+export 'src/media/media_mime.dart';
 export 'src/model/action_item.dart';
 export 'src/model/common.dart';
 export 'src/model/digest.dart';

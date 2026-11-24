@@ -27,14 +27,14 @@ top-level task ends with a commit pushed to `develop`.
   - [ ] 2.5 Live EVP waveform painter for recording (reused by spec 03 playback)
     - _Requirements: 1.4_
 
-- [ ] 3. Optimistic insertion and combo cards
-  - [ ] 3.1 `CardRepository.insertCapture` transaction (raw inputs, Scribe fields, card, outbox job)
+- [x] 3. Optimistic insertion and combo cards
+  - [x] 3.1 `CardRepository.insertCapture` transaction (raw inputs, Scribe fields, card, outbox job)
     - _Requirements: 2.1, 3.1, 7.1_
-  - [ ] 3.2 Quiet sentence-case "Divining..." muted-stone status line (slow opacity pulse) while digesting, in-place update on apply, line disappears once indexed (no "Indexed" badge, no pill, no shimmer bar), chime hook (spec 06 wires the sound)
+  - [x] 3.2 Quiet sentence-case "Divining..." muted-stone status line (slow opacity pulse) while digesting, in-place update on apply, line disappears once indexed (no "Indexed" badge, no pill, no shimmer bar), chime hook (spec 06 wires the sound)
     - _Requirements: 2.1, 2.3_
-  - [ ] 3.3 Combo assembly (ordered raw inputs); combo and modality shown as plain rows in the detail drawer, at most one restrained monochrome Lucide icon on the card; no `COMBO` or per-modality badges
+  - [x] 3.3 Combo assembly (ordered raw inputs); combo and modality shown as plain rows in the detail drawer, at most one restrained monochrome Lucide icon on the card; no `COMBO` or per-modality badges
     - _Requirements: 3.1_
-  - [ ] 3.4 Benchmark test: submit → card visible in < 50 ms (p95)
+  - [x] 3.4 Benchmark test: submit → card visible in < 50 ms (p95)
     - _Requirements: 2.1, 2.2_
 
 - [ ] 4. Contracts and backend foundation

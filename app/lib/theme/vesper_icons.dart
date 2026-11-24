@@ -21,6 +21,17 @@ abstract final class VesperIcons {
   static const IconData edit = LucideIcons300.pencil;
   static const IconData back = LucideIcons300.arrowLeft;
 
+  // Capture surface (spec 02).
+  static const IconData attach = LucideIcons300.paperclip;
+  static const IconData microphone = LucideIcons300.mic;
+  static const IconData close = LucideIcons300.x;
+  static const IconData image = LucideIcons300.image;
+  static const IconData file = LucideIcons300.fileText;
+
+  /// The one restrained mark a combo or table card may carry (never a badge).
+  static const IconData combo = LucideIcons300.squareStack;
+  static const IconData table = LucideIcons300.table;
+
   /// Pinning keeps a memory crisp. It replaces "archive": nothing in Vesper is
   /// archived away (GR-03).
   static const IconData pin = LucideIcons300.pin;

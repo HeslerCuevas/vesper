@@ -22,6 +22,7 @@ part 'vesper_database.g.dart';
     DossierMentions,
     Notifications,
     Settings,
+    OutboxJobs,
   ],
   include: {'search.drift'},
 )
@@ -29,7 +30,7 @@ class VesperDatabase extends _$VesperDatabase {
   VesperDatabase(super.executor);
 
   /// Bump with a new step in [migration] whenever the schema changes (task 4.5).
-  static const int currentSchemaVersion = 1;
+  static const int currentSchemaVersion = 2;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -38,7 +39,11 @@ class VesperDatabase extends _$VesperDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
     onUpgrade: (m, from, to) async {
-      // v1 is the first schema. Future steps go here, one `if (from < n)` block each.
+      // v2: the digestion outbox (spec 02 task 3.1).
+      if (from < 2) {
+        await m.createTable(outboxJobs);
+        await m.createIndex(outboxDue);
+      }
     },
     beforeOpen: (details) async {
       // Cascading deletes and the thread CHECK constraints depend on this.

@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:vesper_core/vesper_core.dart' show MediaMime;
 
 import '../db/vesper_database.dart';
 import 'media_files.dart';
@@ -35,6 +36,8 @@ class MediaStore {
     int? height,
     double? durationSec,
   }) async {
+    // The stored type never carries ;codecs=... so the upload Content-Type matches.
+    final type = MediaMime.normalize(mime);
     final sha = sha256.convert(bytes).toString();
     final id = idFor(sha);
     final existing = await (_db.select(_db.media)..where((m) => m.id.equals(id))).getSingleOrNull();
@@ -48,7 +51,7 @@ class MediaStore {
         .insert(
           MediaCompanion.insert(
             id: id,
-            mime: mime,
+            mime: type,
             sha256: sha,
             byteLength: bytes.lengthInBytes,
             bytes: Value(files == null ? bytes : null),
@@ -60,7 +63,7 @@ class MediaStore {
           ),
           mode: InsertMode.insertOrIgnore,
         );
-    return (id: id, mime: mime, byteLength: bytes.lengthInBytes, sha256: sha);
+    return (id: id, mime: type, byteLength: bytes.lengthInBytes, sha256: sha);
   }
 
   Future<Uint8List> read(String id) async {

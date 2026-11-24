@@ -35,6 +35,56 @@ void main() {
     expect(GeneratedHelper.versions.last, VesperDatabase.currentSchemaVersion);
   });
 
+  test('v1 to v2 keeps existing cards and adds a working outbox', () async {
+    final schema = await verifier.schemaAt(1);
+    schema.rawDatabase.execute(
+      'INSERT INTO cards (id, created_at, last_interacted_at, digestion_status, '
+      "digestion_mode, modalities, context_stamp, derived) VALUES ('old', 1, 1, 'indexed', "
+      "'local', '[\"text\"]', '{}', '{}')",
+    );
+    final db = VesperDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 2);
+
+    expect((await db.select(db.cards).getSingle()).id, 'old');
+    await db
+        .into(db.outboxJobs)
+        .insert(
+          OutboxJobsCompanion.insert(
+            id: 'job_1',
+            cardId: 'old',
+            contentHash: 'abc',
+            steps: const ['archivist', 'seer'],
+            nextAt: DateTime.utc(2026, 11, 24),
+            createdAt: DateTime.utc(2026, 11, 24),
+          ),
+        );
+    final job = await db.select(db.outboxJobs).getSingle();
+    expect(job.state, 'queued');
+    expect(job.attempt, 0);
+
+    // `(cardId, contentHash)` is the idempotency key: a second job for it is refused.
+    await expectLater(
+      db
+          .into(db.outboxJobs)
+          .insert(
+            OutboxJobsCompanion.insert(
+              id: 'job_2',
+              cardId: 'old',
+              contentHash: 'abc',
+              steps: const ['archivist'],
+              nextAt: DateTime.utc(2026, 11, 24),
+              createdAt: DateTime.utc(2026, 11, 24),
+            ),
+          ),
+      throwsA(isA<Exception>()),
+    );
+
+    // Deleting the card removes its job.
+    await db.customStatement("DELETE FROM cards WHERE id = 'old'");
+    expect(await db.select(db.outboxJobs).get(), isEmpty);
+    await db.close();
+  });
+
   test('a v1 database file reopens with its data intact', () async {
     final dir = Directory('build/test-tmp/migration-${DateTime.now().microsecondsSinceEpoch}')
       ..createSync(recursive: true);

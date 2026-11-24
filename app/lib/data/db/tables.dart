@@ -197,3 +197,34 @@ class Settings extends Table {
   @override
   Set<Column<Object>> get primaryKey => {key};
 }
+
+/// Schema v2 (spec 02 task 3.1): one digestion job per capture. Written in the same
+/// transaction as the card, so a card is never saved without its job. The worker that
+/// drains it lands in spec 02 task 6.
+///
+/// `(cardId, contentHash)` is the idempotency key sent with the digest request.
+@DataClassName('OutboxJobRow')
+@TableIndex(name: 'outbox_due', columns: {#state, #nextAt})
+class OutboxJobs extends Table {
+  TextColumn get id => text()();
+  TextColumn get cardId => text().references(Cards, #id, onDelete: KeyAction.cascade)();
+  TextColumn get contentHash => text()();
+
+  /// The `DigestStep` names to run.
+  TextColumn get steps => text().map(const StringListConverter())();
+  IntColumn get attempt => integer().withDefault(const Constant(0))();
+  IntColumn get nextAt => integer().map(const UtcMicrosConverter())();
+
+  /// `queued | running | done | failed`.
+  TextColumn get state => text().withDefault(const Constant('queued'))();
+  TextColumn get remoteJobId => text().nullable()();
+  IntColumn get createdAt => integer().map(const UtcMicrosConverter())();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {cardId, contentHash},
+  ];
+}

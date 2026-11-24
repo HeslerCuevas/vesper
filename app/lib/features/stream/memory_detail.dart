@@ -114,6 +114,14 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                   ),
                   const SizedBox(height: VesperMetrics.s5),
                 ],
+                if (comboSentence(card) case final combo?) ...[
+                  Text(combo, style: type.caption),
+                  const SizedBox(height: VesperMetrics.s3),
+                ],
+                if (tableSentence(card) case final table?) ...[
+                  Text(table, style: type.caption),
+                  const SizedBox(height: VesperMetrics.s3),
+                ],
                 for (final paragraph in body) ...[
                   Text(paragraph, style: type.bodyLarge),
                   const SizedBox(height: VesperMetrics.s3),

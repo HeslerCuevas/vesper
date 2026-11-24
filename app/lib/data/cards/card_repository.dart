@@ -1,12 +1,15 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../db/vesper_database.dart';
 import '../media/media_store.dart';
+import 'capture_draft.dart';
 import 'card_mapper.dart';
 
 /// Thrown when anything tries to delete a card without an explicit expiry (GR-03).
@@ -54,6 +57,161 @@ class CardRepository {
     }
   });
 
+  /// The optimistic capture transaction (spec 02 task 3.1, Requirement 2.1).
+  ///
+  /// In ONE transaction: the raw inputs (media is already in the [MediaStore]), the
+  /// Scribe's provisional fields (fallback headline, tags, the time-only stamp, any
+  /// stated expiry, to-dos with `origin = scribe`), the card with
+  /// `digestionStatus = divining`, its search document and the outbox job. It never
+  /// waits for the network: the card is on screen as soon as this returns.
+  Future<MemoryCard> insertCapture(
+    CaptureDraft draft, {
+    DateTime? now,
+    Duration? utcOffset,
+    String? timezone,
+    String? id,
+  }) async {
+    final moment = (now ?? clock.now());
+    final offset = utcOffset ?? moment.timeZoneOffset;
+    final createdAt = moment.toUtc();
+    final cardId = id ?? CaptureIds.newCardId(createdAt);
+
+    final text = draft.text.trim();
+    final scribe = Scribe.run(text, capturedAt: createdAt, utcOffset: offset, timezone: timezone);
+    final rawInputs = _rawInputs(cardId, text, scribe.urls, draft.attachments);
+    if (rawInputs.isEmpty) throw ArgumentError('A capture needs text or an attachment.');
+
+    final modalities = <Modality>[for (final kind in rawInputs.map((r) => r.kind).toSet()) kind];
+    final card = MemoryCard(
+      id: cardId,
+      createdAt: createdAt,
+      lastInteractedAt: createdAt,
+      rawInputs: rawInputs,
+      modalities: modalities,
+      digestion: Digestion(status: DigestionStatus.divining, updatedAt: createdAt),
+      headline: scribe.headline.isEmpty ? null : scribe.headline,
+      contextStamp: scribe.contextStamp,
+      topicTags: scribe.tags,
+      expiresAt: scribe.expiry?.expiresAt,
+    );
+
+    await _db.transaction(() async {
+      await upsert(card);
+      for (final (index, todo) in scribe.todos.indexed) {
+        await _db
+            .into(_db.actionItems)
+            .insert(
+              ActionItemsCompanion.insert(
+                id: '${cardId}_a$index',
+                sourceCardId: cardId,
+                title: todo.title,
+                contextSnippet: Value(todo.sourceSpan.slice(text).trim()),
+                dueDate: Value(todo.dueDate),
+                dueGranularity: Value(todo.dueGranularity?.name),
+                status: ActionStatus.open.name,
+                origin: ActionOrigin.scribe.name,
+                appliedCommandIds: const [],
+                createdAt: createdAt,
+                updatedAt: createdAt,
+              ),
+            );
+      }
+      await _db
+          .into(_db.outboxJobs)
+          .insert(
+            OutboxJobsCompanion.insert(
+              id: 'job_$cardId',
+              cardId: cardId,
+              contentHash: contentHash(rawInputs),
+              steps: _stepsFor(modalities),
+              nextAt: createdAt,
+              createdAt: createdAt,
+            ),
+          );
+    });
+    return card;
+  }
+
+  /// Raw inputs in the order they were given: the text (or, when the text is only
+  /// links, one `url` input per link), then each attachment.
+  static List<RawInput> _rawInputs(
+    String cardId,
+    String text,
+    List<ExtractedUrl> urls,
+    List<CaptureAttachment> attachments,
+  ) {
+    final inputs = <RawInput>[];
+    RawInput next(
+      Modality kind, {
+      String? text,
+      String? mediaId,
+      String? mime,
+      double? durationSec,
+      String? sourceUrl,
+      String? fileName,
+    }) => RawInput(
+      id: '${cardId}_r${inputs.length}',
+      kind: kind,
+      order: inputs.length,
+      text: text,
+      mediaId: mediaId,
+      mime: mime,
+      durationSec: durationSec,
+      sourceUrl: sourceUrl,
+      fileName: fileName,
+    );
+
+    if (text.isNotEmpty) {
+      var rest = text;
+      for (final u in urls.reversed) {
+        rest = rest.replaceRange(u.span.start, u.span.end, '');
+      }
+      final onlyLinks = urls.isNotEmpty && rest.trim().isEmpty;
+      if (onlyLinks) {
+        for (final u in urls) {
+          inputs.add(next(Modality.url, sourceUrl: u.url));
+        }
+      } else {
+        inputs.add(
+          next(Modality.text, text: text.length > 50000 ? text.substring(0, 50000) : text),
+        );
+      }
+    }
+    for (final a in attachments) {
+      inputs.add(
+        next(
+          a.kind,
+          mediaId: a.media.id,
+          mime: MediaMime.normalize(a.media.mime),
+          durationSec: a.kind == Modality.audio
+              ? (a.durationSec ?? 0.1).clamp(0.1, 600.0).toDouble()
+              : null,
+          fileName: a.fileName.length > 255 ? a.fileName.substring(0, 255) : a.fileName,
+        ),
+      );
+    }
+    return inputs;
+  }
+
+  /// The idempotency key's second half (`cardId + contentHash`, Requirement 7.5): the
+  /// same inputs always hash the same.
+  static String contentHash(List<RawInput> inputs) {
+    final canonical = [
+      for (final r in inputs)
+        '${r.kind.name}|${r.text ?? ''}|${r.sourceUrl ?? ''}|${r.mediaId ?? ''}',
+    ].join('\n');
+    return sha256.convert(utf8.encode(canonical)).toString();
+  }
+
+  static List<String> _stepsFor(List<Modality> modalities) => [
+    DigestStep.archivist.name,
+    if (modalities.contains(Modality.image)) DigestStep.seer.name,
+    if (modalities.contains(Modality.audio)) DigestStep.medium.name,
+    DigestStep.chronomancer.name,
+    DigestStep.oracle.name,
+    DigestStep.embed.name,
+  ];
+
   Future<void> _writeFts(MemoryCard card) async {
     await _db.customStatement('DELETE FROM cards_fts WHERE card_id = ?', [card.id]);
     final doc = CardMapper.ftsDocument(card);
@@ -76,6 +234,34 @@ class CardRepository {
       ],
     );
   }
+
+  /// Adds place, weather and temperature to a card's stamp (spec 02 task 7.1). Only
+  /// adds: the time-only fields stay, a known timezone is kept, and no coordinates are
+  /// ever written. Does nothing when the card is gone.
+  Future<void> patchContextStamp(
+    String id, {
+    String? locationName,
+    WeatherCondition? weatherCondition,
+    double? tempC,
+    String? timezone,
+  }) => _db.transaction(() async {
+    final card = await get(id);
+    if (card == null) return;
+    final old = card.contextStamp;
+    final stamp = old.copyWith(
+      locationName: locationName ?? old.locationName,
+      weatherCondition: weatherCondition ?? old.weatherCondition,
+      tempC: tempC ?? old.tempC,
+      timezone: old.timezone ?? timezone,
+    );
+    if (stamp == old) return;
+    await (_db.update(_db.cards)..where((c) => c.id.equals(id))).write(
+      CardsCompanion(
+        contextStamp: Value(jsonDecode(jsonEncode(stamp.toJson())) as Map<String, Object?>),
+      ),
+    );
+    await _writeFts(card.copyWith(contextStamp: stamp));
+  });
 
   Future<MemoryCard?> get(String id) async {
     final row = await (_db.select(_db.cards)..where((c) => c.id.equals(id))).getSingleOrNull();

@@ -5645,6 +5645,513 @@ class SettingsCompanion extends UpdateCompanion<SettingRow> {
   }
 }
 
+class $OutboxJobsTable extends OutboxJobs with TableInfo<$OutboxJobsTable, OutboxJobRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OutboxJobsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardIdMeta = const VerificationMeta('cardId');
+  @override
+  late final GeneratedColumn<String> cardId = GeneratedColumn<String>(
+    'card_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cards (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _contentHashMeta = const VerificationMeta('contentHash');
+  @override
+  late final GeneratedColumn<String> contentHash = GeneratedColumn<String>(
+    'content_hash',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<List<String>, String> steps = GeneratedColumn<String>(
+    'steps',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  ).withConverter<List<String>>($OutboxJobsTable.$convertersteps);
+  static const VerificationMeta _attemptMeta = const VerificationMeta('attempt');
+  @override
+  late final GeneratedColumn<int> attempt = GeneratedColumn<int>(
+    'attempt',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> nextAt = GeneratedColumn<int>(
+    'next_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  ).withConverter<DateTime>($OutboxJobsTable.$converternextAt);
+  static const VerificationMeta _stateMeta = const VerificationMeta('state');
+  @override
+  late final GeneratedColumn<String> state = GeneratedColumn<String>(
+    'state',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('queued'),
+  );
+  static const VerificationMeta _remoteJobIdMeta = const VerificationMeta('remoteJobId');
+  @override
+  late final GeneratedColumn<String> remoteJobId = GeneratedColumn<String>(
+    'remote_job_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  ).withConverter<DateTime>($OutboxJobsTable.$convertercreatedAt);
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    cardId,
+    contentHash,
+    steps,
+    attempt,
+    nextAt,
+    state,
+    remoteJobId,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'outbox_jobs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OutboxJobRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('card_id')) {
+      context.handle(_cardIdMeta, cardId.isAcceptableOrUnknown(data['card_id']!, _cardIdMeta));
+    } else if (isInserting) {
+      context.missing(_cardIdMeta);
+    }
+    if (data.containsKey('content_hash')) {
+      context.handle(
+        _contentHashMeta,
+        contentHash.isAcceptableOrUnknown(data['content_hash']!, _contentHashMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentHashMeta);
+    }
+    if (data.containsKey('attempt')) {
+      context.handle(_attemptMeta, attempt.isAcceptableOrUnknown(data['attempt']!, _attemptMeta));
+    }
+    if (data.containsKey('state')) {
+      context.handle(_stateMeta, state.isAcceptableOrUnknown(data['state']!, _stateMeta));
+    }
+    if (data.containsKey('remote_job_id')) {
+      context.handle(
+        _remoteJobIdMeta,
+        remoteJobId.isAcceptableOrUnknown(data['remote_job_id']!, _remoteJobIdMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {cardId, contentHash},
+  ];
+  @override
+  OutboxJobRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OutboxJobRow(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      cardId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}card_id'],
+      )!,
+      contentHash: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_hash'],
+      )!,
+      steps: $OutboxJobsTable.$convertersteps.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}steps'])!,
+      ),
+      attempt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempt'],
+      )!,
+      nextAt: $OutboxJobsTable.$converternextAt.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}next_at'])!,
+      ),
+      state: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}state'],
+      )!,
+      remoteJobId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}remote_job_id'],
+      ),
+      createdAt: $OutboxJobsTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
+      ),
+    );
+  }
+
+  @override
+  $OutboxJobsTable createAlias(String alias) {
+    return $OutboxJobsTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<List<String>, String> $convertersteps = const StringListConverter();
+  static TypeConverter<DateTime, int> $converternextAt = const UtcMicrosConverter();
+  static TypeConverter<DateTime, int> $convertercreatedAt = const UtcMicrosConverter();
+}
+
+class OutboxJobRow extends DataClass implements Insertable<OutboxJobRow> {
+  final String id;
+  final String cardId;
+  final String contentHash;
+
+  /// The `DigestStep` names to run.
+  final List<String> steps;
+  final int attempt;
+  final DateTime nextAt;
+
+  /// `queued | running | done | failed`.
+  final String state;
+  final String? remoteJobId;
+  final DateTime createdAt;
+  const OutboxJobRow({
+    required this.id,
+    required this.cardId,
+    required this.contentHash,
+    required this.steps,
+    required this.attempt,
+    required this.nextAt,
+    required this.state,
+    this.remoteJobId,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['card_id'] = Variable<String>(cardId);
+    map['content_hash'] = Variable<String>(contentHash);
+    {
+      map['steps'] = Variable<String>($OutboxJobsTable.$convertersteps.toSql(steps));
+    }
+    map['attempt'] = Variable<int>(attempt);
+    {
+      map['next_at'] = Variable<int>($OutboxJobsTable.$converternextAt.toSql(nextAt));
+    }
+    map['state'] = Variable<String>(state);
+    if (!nullToAbsent || remoteJobId != null) {
+      map['remote_job_id'] = Variable<String>(remoteJobId);
+    }
+    {
+      map['created_at'] = Variable<int>($OutboxJobsTable.$convertercreatedAt.toSql(createdAt));
+    }
+    return map;
+  }
+
+  OutboxJobsCompanion toCompanion(bool nullToAbsent) {
+    return OutboxJobsCompanion(
+      id: Value(id),
+      cardId: Value(cardId),
+      contentHash: Value(contentHash),
+      steps: Value(steps),
+      attempt: Value(attempt),
+      nextAt: Value(nextAt),
+      state: Value(state),
+      remoteJobId: remoteJobId == null && nullToAbsent ? const Value.absent() : Value(remoteJobId),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory OutboxJobRow.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OutboxJobRow(
+      id: serializer.fromJson<String>(json['id']),
+      cardId: serializer.fromJson<String>(json['cardId']),
+      contentHash: serializer.fromJson<String>(json['contentHash']),
+      steps: serializer.fromJson<List<String>>(json['steps']),
+      attempt: serializer.fromJson<int>(json['attempt']),
+      nextAt: serializer.fromJson<DateTime>(json['nextAt']),
+      state: serializer.fromJson<String>(json['state']),
+      remoteJobId: serializer.fromJson<String?>(json['remoteJobId']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'cardId': serializer.toJson<String>(cardId),
+      'contentHash': serializer.toJson<String>(contentHash),
+      'steps': serializer.toJson<List<String>>(steps),
+      'attempt': serializer.toJson<int>(attempt),
+      'nextAt': serializer.toJson<DateTime>(nextAt),
+      'state': serializer.toJson<String>(state),
+      'remoteJobId': serializer.toJson<String?>(remoteJobId),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  OutboxJobRow copyWith({
+    String? id,
+    String? cardId,
+    String? contentHash,
+    List<String>? steps,
+    int? attempt,
+    DateTime? nextAt,
+    String? state,
+    Value<String?> remoteJobId = const Value.absent(),
+    DateTime? createdAt,
+  }) => OutboxJobRow(
+    id: id ?? this.id,
+    cardId: cardId ?? this.cardId,
+    contentHash: contentHash ?? this.contentHash,
+    steps: steps ?? this.steps,
+    attempt: attempt ?? this.attempt,
+    nextAt: nextAt ?? this.nextAt,
+    state: state ?? this.state,
+    remoteJobId: remoteJobId.present ? remoteJobId.value : this.remoteJobId,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  OutboxJobRow copyWithCompanion(OutboxJobsCompanion data) {
+    return OutboxJobRow(
+      id: data.id.present ? data.id.value : this.id,
+      cardId: data.cardId.present ? data.cardId.value : this.cardId,
+      contentHash: data.contentHash.present ? data.contentHash.value : this.contentHash,
+      steps: data.steps.present ? data.steps.value : this.steps,
+      attempt: data.attempt.present ? data.attempt.value : this.attempt,
+      nextAt: data.nextAt.present ? data.nextAt.value : this.nextAt,
+      state: data.state.present ? data.state.value : this.state,
+      remoteJobId: data.remoteJobId.present ? data.remoteJobId.value : this.remoteJobId,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OutboxJobRow(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('steps: $steps, ')
+          ..write('attempt: $attempt, ')
+          ..write('nextAt: $nextAt, ')
+          ..write('state: $state, ')
+          ..write('remoteJobId: $remoteJobId, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, cardId, contentHash, steps, attempt, nextAt, state, remoteJobId, createdAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OutboxJobRow &&
+          other.id == this.id &&
+          other.cardId == this.cardId &&
+          other.contentHash == this.contentHash &&
+          other.steps == this.steps &&
+          other.attempt == this.attempt &&
+          other.nextAt == this.nextAt &&
+          other.state == this.state &&
+          other.remoteJobId == this.remoteJobId &&
+          other.createdAt == this.createdAt);
+}
+
+class OutboxJobsCompanion extends UpdateCompanion<OutboxJobRow> {
+  final Value<String> id;
+  final Value<String> cardId;
+  final Value<String> contentHash;
+  final Value<List<String>> steps;
+  final Value<int> attempt;
+  final Value<DateTime> nextAt;
+  final Value<String> state;
+  final Value<String?> remoteJobId;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const OutboxJobsCompanion({
+    this.id = const Value.absent(),
+    this.cardId = const Value.absent(),
+    this.contentHash = const Value.absent(),
+    this.steps = const Value.absent(),
+    this.attempt = const Value.absent(),
+    this.nextAt = const Value.absent(),
+    this.state = const Value.absent(),
+    this.remoteJobId = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OutboxJobsCompanion.insert({
+    required String id,
+    required String cardId,
+    required String contentHash,
+    required List<String> steps,
+    this.attempt = const Value.absent(),
+    required DateTime nextAt,
+    this.state = const Value.absent(),
+    this.remoteJobId = const Value.absent(),
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       cardId = Value(cardId),
+       contentHash = Value(contentHash),
+       steps = Value(steps),
+       nextAt = Value(nextAt),
+       createdAt = Value(createdAt);
+  static Insertable<OutboxJobRow> custom({
+    Expression<String>? id,
+    Expression<String>? cardId,
+    Expression<String>? contentHash,
+    Expression<String>? steps,
+    Expression<int>? attempt,
+    Expression<int>? nextAt,
+    Expression<String>? state,
+    Expression<String>? remoteJobId,
+    Expression<int>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (cardId != null) 'card_id': cardId,
+      if (contentHash != null) 'content_hash': contentHash,
+      if (steps != null) 'steps': steps,
+      if (attempt != null) 'attempt': attempt,
+      if (nextAt != null) 'next_at': nextAt,
+      if (state != null) 'state': state,
+      if (remoteJobId != null) 'remote_job_id': remoteJobId,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OutboxJobsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? cardId,
+    Value<String>? contentHash,
+    Value<List<String>>? steps,
+    Value<int>? attempt,
+    Value<DateTime>? nextAt,
+    Value<String>? state,
+    Value<String?>? remoteJobId,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return OutboxJobsCompanion(
+      id: id ?? this.id,
+      cardId: cardId ?? this.cardId,
+      contentHash: contentHash ?? this.contentHash,
+      steps: steps ?? this.steps,
+      attempt: attempt ?? this.attempt,
+      nextAt: nextAt ?? this.nextAt,
+      state: state ?? this.state,
+      remoteJobId: remoteJobId ?? this.remoteJobId,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (cardId.present) {
+      map['card_id'] = Variable<String>(cardId.value);
+    }
+    if (contentHash.present) {
+      map['content_hash'] = Variable<String>(contentHash.value);
+    }
+    if (steps.present) {
+      map['steps'] = Variable<String>($OutboxJobsTable.$convertersteps.toSql(steps.value));
+    }
+    if (attempt.present) {
+      map['attempt'] = Variable<int>(attempt.value);
+    }
+    if (nextAt.present) {
+      map['next_at'] = Variable<int>($OutboxJobsTable.$converternextAt.toSql(nextAt.value));
+    }
+    if (state.present) {
+      map['state'] = Variable<String>(state.value);
+    }
+    if (remoteJobId.present) {
+      map['remote_job_id'] = Variable<String>(remoteJobId.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(
+        $OutboxJobsTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OutboxJobsCompanion(')
+          ..write('id: $id, ')
+          ..write('cardId: $cardId, ')
+          ..write('contentHash: $contentHash, ')
+          ..write('steps: $steps, ')
+          ..write('attempt: $attempt, ')
+          ..write('nextAt: $nextAt, ')
+          ..write('state: $state, ')
+          ..write('remoteJobId: $remoteJobId, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$VesperDatabase extends GeneratedDatabase {
   _$VesperDatabase(QueryExecutor e) : super(e);
   $VesperDatabaseManager get managers => $VesperDatabaseManager(this);
@@ -5692,6 +6199,11 @@ abstract class _$VesperDatabase extends GeneratedDatabase {
   late final $ThreadsTable threads = $ThreadsTable(this);
   late final $MicroStepsTable microSteps = $MicroStepsTable(this);
   late final $SettingsTable settings = $SettingsTable(this);
+  late final $OutboxJobsTable outboxJobs = $OutboxJobsTable(this);
+  late final Index outboxDue = Index(
+    'outbox_due',
+    'CREATE INDEX outbox_due ON outbox_jobs (state, next_at)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5717,6 +6229,8 @@ abstract class _$VesperDatabase extends GeneratedDatabase {
     threads,
     microSteps,
     settings,
+    outboxJobs,
+    outboxDue,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5759,6 +6273,10 @@ abstract class _$VesperDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName('action_items', limitUpdateKind: UpdateKind.delete),
       result: [TableUpdate('micro_steps', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName('cards', limitUpdateKind: UpdateKind.delete),
+      result: [TableUpdate('outbox_jobs', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -6150,6 +6668,20 @@ final class $$CardsTableReferences extends BaseReferences<_$VesperDatabase, $Car
     final cache = $_typedResult.readTableOrNull(_threadsAsBTable($_db));
     return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$OutboxJobsTable, List<OutboxJobRow>> _outboxJobsRefsTable(
+    _$VesperDatabase db,
+  ) => MultiTypedResultKey.fromTable(db.outboxJobs, aliasName: 'cards__id__outbox_jobs__card_id');
+
+  $$OutboxJobsTableProcessedTableManager get outboxJobsRefs {
+    final manager = $$OutboxJobsTableTableManager(
+      $_db,
+      $_db.outboxJobs,
+    ).filter((f) => f.cardId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_outboxJobsRefsTable($_db));
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$CardsTableFilterComposer extends Composer<_$VesperDatabase, $CardsTable> {
@@ -6356,6 +6888,24 @@ class $$CardsTableFilterComposer extends Composer<_$VesperDatabase, $CardsTable>
           $$ThreadsTableFilterComposer(
             $db: $db,
             $table: $db.threads,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> outboxJobsRefs(Expression<bool> Function($$OutboxJobsTableFilterComposer f) f) {
+    final $$OutboxJobsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.outboxJobs,
+      getReferencedColumn: (t) => t.cardId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OutboxJobsTableFilterComposer(
+            $db: $db,
+            $table: $db.outboxJobs,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
@@ -6635,6 +7185,26 @@ class $$CardsTableAnnotationComposer extends Composer<_$VesperDatabase, $CardsTa
     );
     return f(composer);
   }
+
+  Expression<T> outboxJobsRefs<T extends Object>(
+    Expression<T> Function($$OutboxJobsTableAnnotationComposer a) f,
+  ) {
+    final $$OutboxJobsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.outboxJobs,
+      getReferencedColumn: (t) => t.cardId,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$OutboxJobsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.outboxJobs,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CardsTableTableManager
@@ -6659,6 +7229,7 @@ class $$CardsTableTableManager
             bool embeddingsRefs,
             bool threadsAsA,
             bool threadsAsB,
+            bool outboxJobsRefs,
           })
         > {
   $$CardsTableTableManager(_$VesperDatabase db, $CardsTable table)
@@ -6751,6 +7322,7 @@ class $$CardsTableTableManager
                 embeddingsRefs = false,
                 threadsAsA = false,
                 threadsAsB = false,
+                outboxJobsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -6762,6 +7334,7 @@ class $$CardsTableTableManager
                     if (embeddingsRefs) db.embeddings,
                     if (threadsAsA) db.threads,
                     if (threadsAsB) db.threads,
+                    if (outboxJobsRefs) db.outboxJobs,
                   ],
                   addJoins:
                       <
@@ -6897,6 +7470,21 @@ class $$CardsTableTableManager
                           referencedColumn: 'b_id',
                           typedResults: items,
                         ),
+                      if (outboxJobsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CardRow,
+                          $CardsTable,
+                          OutboxJobRow,
+                          $OutboxJobsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CardsTableReferences._outboxJobsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CardsTableReferences(db, table, p0).outboxJobsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'card_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -6926,6 +7514,7 @@ typedef $$CardsTableProcessedTableManager =
         bool embeddingsRefs,
         bool threadsAsA,
         bool threadsAsB,
+        bool outboxJobsRefs,
       })
     >;
 typedef $$MediaTableCreateCompanionBuilder = MediaCompanion Function({
@@ -10189,6 +10778,345 @@ typedef $$SettingsTableProcessedTableManager =
       SettingRow,
       PrefetchHooks Function()
     >;
+typedef $$OutboxJobsTableCreateCompanionBuilder = OutboxJobsCompanion Function({
+  required String id,
+  required String cardId,
+  required String contentHash,
+  required List<String> steps,
+  Value<int> attempt,
+  required DateTime nextAt,
+  Value<String> state,
+  Value<String?> remoteJobId,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$OutboxJobsTableUpdateCompanionBuilder = OutboxJobsCompanion Function({
+  Value<String> id,
+  Value<String> cardId,
+  Value<String> contentHash,
+  Value<List<String>> steps,
+  Value<int> attempt,
+  Value<DateTime> nextAt,
+  Value<String> state,
+  Value<String?> remoteJobId,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+final class $$OutboxJobsTableReferences
+    extends BaseReferences<_$VesperDatabase, $OutboxJobsTable, OutboxJobRow> {
+  $$OutboxJobsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CardsTable _cardIdTable(_$VesperDatabase db) =>
+      db.cards.createAlias('outbox_jobs__card_id__cards__id');
+
+  $$CardsTableProcessedTableManager get cardId {
+    final $_column = $_itemColumn<String>('card_id')!;
+
+    final manager = $$CardsTableTableManager(
+      $_db,
+      $_db.cards,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_cardIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$OutboxJobsTableFilterComposer extends Composer<_$VesperDatabase, $OutboxJobsTable> {
+  $$OutboxJobsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<List<String>, List<String>, String> get steps =>
+      $composableBuilder(
+        column: $table.steps,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<int> get attempt =>
+      $composableBuilder(column: $table.attempt, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get nextAt => $composableBuilder(
+    column: $table.nextAt,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  ColumnFilters<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get remoteJobId =>
+      $composableBuilder(column: $table.remoteJobId, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<DateTime, DateTime, int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
+
+  $$CardsTableFilterComposer get cardId {
+    final $$CardsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CardsTableFilterComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OutboxJobsTableOrderingComposer extends Composer<_$VesperDatabase, $OutboxJobsTable> {
+  $$OutboxJobsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get steps =>
+      $composableBuilder(column: $table.steps, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get attempt =>
+      $composableBuilder(column: $table.attempt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get nextAt =>
+      $composableBuilder(column: $table.nextAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get remoteJobId =>
+      $composableBuilder(column: $table.remoteJobId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  $$CardsTableOrderingComposer get cardId {
+    final $$CardsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CardsTableOrderingComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OutboxJobsTableAnnotationComposer extends Composer<_$VesperDatabase, $OutboxJobsTable> {
+  $$OutboxJobsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get contentHash =>
+      $composableBuilder(column: $table.contentHash, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<List<String>, String> get steps =>
+      $composableBuilder(column: $table.steps, builder: (column) => column);
+
+  GeneratedColumn<int> get attempt =>
+      $composableBuilder(column: $table.attempt, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get nextAt =>
+      $composableBuilder(column: $table.nextAt, builder: (column) => column);
+
+  GeneratedColumn<String> get state =>
+      $composableBuilder(column: $table.state, builder: (column) => column);
+
+  GeneratedColumn<String> get remoteJobId =>
+      $composableBuilder(column: $table.remoteJobId, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$CardsTableAnnotationComposer get cardId {
+    final $$CardsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.cardId,
+      referencedTable: $db.cards,
+      getReferencedColumn: (t) => t.id,
+      builder: (joinBuilder, {$addJoinBuilderToRootComposer, $removeJoinBuilderFromRootComposer}) =>
+          $$CardsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cards,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer: $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$OutboxJobsTableTableManager
+    extends
+        RootTableManager<
+          _$VesperDatabase,
+          $OutboxJobsTable,
+          OutboxJobRow,
+          $$OutboxJobsTableFilterComposer,
+          $$OutboxJobsTableOrderingComposer,
+          $$OutboxJobsTableAnnotationComposer,
+          $$OutboxJobsTableCreateCompanionBuilder,
+          $$OutboxJobsTableUpdateCompanionBuilder,
+          (OutboxJobRow, $$OutboxJobsTableReferences),
+          OutboxJobRow,
+          PrefetchHooks Function({bool cardId})
+        > {
+  $$OutboxJobsTableTableManager(_$VesperDatabase db, $OutboxJobsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$OutboxJobsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$OutboxJobsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OutboxJobsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> cardId = const Value.absent(),
+                Value<String> contentHash = const Value.absent(),
+                Value<List<String>> steps = const Value.absent(),
+                Value<int> attempt = const Value.absent(),
+                Value<DateTime> nextAt = const Value.absent(),
+                Value<String> state = const Value.absent(),
+                Value<String?> remoteJobId = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OutboxJobsCompanion(
+                id: id,
+                cardId: cardId,
+                contentHash: contentHash,
+                steps: steps,
+                attempt: attempt,
+                nextAt: nextAt,
+                state: state,
+                remoteJobId: remoteJobId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String cardId,
+                required String contentHash,
+                required List<String> steps,
+                Value<int> attempt = const Value.absent(),
+                required DateTime nextAt,
+                Value<String> state = const Value.absent(),
+                Value<String?> remoteJobId = const Value.absent(),
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OutboxJobsCompanion.insert(
+                id: id,
+                cardId: cardId,
+                contentHash: contentHash,
+                steps: steps,
+                attempt: attempt,
+                nextAt: nextAt,
+                state: state,
+                remoteJobId: remoteJobId,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OutboxJobsTable, OutboxJobRow>(table),
+                  $$OutboxJobsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({cardId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (cardId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.cardId,
+                        referencedTable: $$OutboxJobsTableReferences._cardIdTable(db),
+                        referencedColumn: $$OutboxJobsTableReferences._cardIdTable(db).id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$OutboxJobsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$VesperDatabase,
+      $OutboxJobsTable,
+      OutboxJobRow,
+      $$OutboxJobsTableFilterComposer,
+      $$OutboxJobsTableOrderingComposer,
+      $$OutboxJobsTableAnnotationComposer,
+      $$OutboxJobsTableCreateCompanionBuilder,
+      $$OutboxJobsTableUpdateCompanionBuilder,
+      (OutboxJobRow, $$OutboxJobsTableReferences),
+      OutboxJobRow,
+      PrefetchHooks Function({bool cardId})
+    >;
 
 class $VesperDatabaseManager {
   final _$VesperDatabase _db;
@@ -10210,4 +11138,6 @@ class $VesperDatabaseManager {
   $$MicroStepsTableTableManager get microSteps =>
       $$MicroStepsTableTableManager(_db, _db.microSteps);
   $$SettingsTableTableManager get settings => $$SettingsTableTableManager(_db, _db.settings);
+  $$OutboxJobsTableTableManager get outboxJobs =>
+      $$OutboxJobsTableTableManager(_db, _db.outboxJobs);
 }

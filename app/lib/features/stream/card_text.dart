@@ -1,4 +1,7 @@
+import 'package:material_ui/material_ui.dart' show IconData;
 import 'package:vesper_core/vesper_core.dart';
+
+import '../../theme/vesper_icons.dart';
 
 /// Plain-language title and excerpt of a card, with sensible fallbacks while the
 /// card is still being digested (the headline arrives later, GR-01/GR-02).
@@ -58,4 +61,47 @@ List<String> cardBody(MemoryCard card) {
     paragraphs.add(transcript);
   }
   return paragraphs;
+}
+
+/// True while the card has not been digested yet (it shows the quiet "Divining..." line).
+bool isDivining(MemoryCard card) => card.digestion.status == DigestionStatus.divining;
+
+/// A card made of more than one raw input (text with an image, an image with a voice
+/// note...). Shown as one restrained icon on the card and as a sentence in the drawer.
+bool isCombo(MemoryCard card) => card.rawInputs.length > 1;
+
+/// The single restrained mark a resting card may carry, or null (never a badge).
+IconData? cardMarker(MemoryCard card) {
+  if (card.structuredTable != null) return VesperIcons.table;
+  if (isCombo(card)) return VesperIcons.combo;
+  return null;
+}
+
+/// What a combo is made of, as one plain sentence for the drawer:
+/// "Kept as text, 2 images and a voice note." Null for a single-input card.
+String? comboSentence(MemoryCard card) {
+  if (!isCombo(card)) return null;
+  final counts = <Modality, int>{};
+  for (final raw in card.rawInputs) {
+    counts[raw.kind] = (counts[raw.kind] ?? 0) + 1;
+  }
+  String part(Modality kind, int n) => switch (kind) {
+    Modality.text => 'text',
+    Modality.image => n == 1 ? 'an image' : '$n images',
+    Modality.audio => n == 1 ? 'a voice note' : '$n voice notes',
+    Modality.url => n == 1 ? 'a link' : '$n links',
+    Modality.file => n == 1 ? 'a file' : '$n files',
+  };
+  final parts = [for (final e in counts.entries) part(e.key, e.value)];
+  final list = parts.length == 1
+      ? parts.single
+      : '${parts.sublist(0, parts.length - 1).join(', ')} and ${parts.last}';
+  return 'Kept as $list.';
+}
+
+/// "A comparison table" row text for the drawer, or null.
+String? tableSentence(MemoryCard card) {
+  final table = card.structuredTable;
+  if (table == null) return null;
+  return 'Includes a comparison table.';
 }
