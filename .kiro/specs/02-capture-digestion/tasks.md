@@ -38,33 +38,33 @@ top-level task ends with a commit pushed to `develop`.
     - _Requirements: 2.1, 2.2_
 
 - [ ] 4. Contracts and backend foundation
-  - [ ] 4.1 `contracts/` schemas for DigestRequest/DigestResult and agent outputs; fixtures; mirrored zod schemas; contract tests on both sides
+  - [x] 4.1 `contracts/` schemas for DigestRequest/DigestResult and agent outputs; fixtures; mirrored zod schemas; contract tests on both sides
     - _Requirements: 9.7, 10.2_
-  - [ ] 4.2 CDK stack: media bucket (block public, 7-day lifecycle, CORS for `PUT`/`GET`/`HEAD` with `Content-Type` allowed), jobs table (TTL), HTTP API with throttling and CORS, Lambda roles with least privilege (Bedrock `InvokeModel` on both `foundation-model/*` and `inference-profile/*`), Budgets alarm
+  - [x] 4.2 CDK stack: media bucket (block public, 7-day lifecycle, CORS for `PUT`/`GET`/`HEAD` with `Content-Type` allowed), jobs table (TTL), HTTP API with throttling and CORS, Lambda roles with least privilege (Bedrock `InvokeModel` on both `foundation-model/*` and `inference-profile/*`), Budgets alarm
     - _Requirements: 10.1, 10.4, 10.5, 10.6_
-  - [ ] 4.3 Handlers `uploads` (presign: single key, 5 min, content-type allowlist keyed on the normalized MIME (no `;codecs=` parameters), size caps), `digest-start` (idempotency + async invoke), `digest-status`
+  - [x] 4.3 Handlers `uploads` (presign: single key, 5 min, content-type allowlist keyed on the normalized MIME (no `;codecs=` parameters), size caps), `digest-start` (idempotency + async invoke), `digest-status`
     - _Requirements: 10.1, 10.2, 7.5_
-  - [ ] 4.4 Quota middleware (hashed IP, daily counters, `429 quota_exhausted`)
+  - [x] 4.4 Quota middleware (hashed IP, daily counters, `429 quota_exhausted`)
     - _Requirements: 10.3_
-  - [ ] 4.5 `embed` (Titan V2, 512-d) and `context` (Open-Meteo + reverse geocode, rounded-coordinate cache) handlers
+  - [x] 4.5 `embed` (Titan V2, 512-d) and `context` (Open-Meteo + reverse geocode, rounded-coordinate cache) handlers
     - _Requirements: 9.8, 4.2_
   - [ ] 4.6 First deploy to the user's AWS account (the user runs `cdk deploy` with their own credentials), recording the API URL in `.env.example` docs
     - _Requirements: 10.6_
 
-- [ ] 5. Séance Crew and Conductor
-  - [ ] 5.1 `crew/agents/*.md` prompts and `crew/schemas/*.output.schema.json` for all five agents
+- [x] 5. Séance Crew and Conductor
+  - [x] 5.1 `crew/agents/*.md` prompts and `crew/schemas/*.output.schema.json` for all five agents
     - _Requirements: 9.1–9.6_
-  - [ ] 5.2 Bedrock wrapper (Converse, forced tool use, zod validation, one repair retry, throttle backoff)
+  - [x] 5.2 Bedrock wrapper (Converse, forced tool use, zod validation, one repair retry, throttle backoff)
     - _Requirements: 9.7_
-  - [ ] 5.3 SSRF-safe fetch + readability snapshot (Archivist input) with unit tests
+  - [x] 5.3 SSRF-safe fetch + readability snapshot (Archivist input) with unit tests
     - _Requirements: 9.3_
-  - [ ] 5.4 Deterministic palette (k-means in Lab, k = 5) + color-name lexicon (Seer post-processing)
+  - [x] 5.4 Deterministic palette (k-means in Lab, k = 5) + color-name lexicon (Seer post-processing)
     - _Requirements: 9.2_
-  - [ ] 5.5 Transcribe integration (start with `MediaFormat` mapped from the normalized MIME: `audio/webm` -> `webm`, `audio/mp4` -> `mp4`; wait, parse words) feeding Medium
+  - [x] 5.5 Transcribe integration (start with `MediaFormat` mapped from the normalized MIME: `audio/webm` -> `webm`, `audio/mp4` -> `mp4`; wait, parse words) feeding Medium
     - _Requirements: 9.1_
-  - [ ] 5.6 Conductor DAG `[Archivist ∥ Seer ∥ Medium] → Chronomancer → Oracle → embed`, with per-step status and partial results
+  - [x] 5.6 Conductor DAG `[Archivist ∥ Seer ∥ Medium] → Chronomancer → Oracle → embed`, with per-step status and partial results
     - _Requirements: 9.6, 7.4_
-  - [ ] 5.7 Conductor test with stubbed Bedrock covering partial failure and skipped steps
+  - [x] 5.7 Conductor test with stubbed Bedrock covering partial failure and skipped steps
     - _Requirements: 7.4, 9.7_
 
 - [ ] 6. Outbox worker and applier

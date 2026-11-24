@@ -83,3 +83,21 @@ export function transcribeMediaFormat(mime: string): TranscribeMediaFormat | und
       return undefined;
   }
 }
+
+const AUDIO_BY_EXT: Record<string, string> = {
+  webm: 'audio/webm',
+  mp4: 'audio/mp4',
+  m4a: 'audio/m4a',
+  mp3: 'audio/mpeg',
+  wav: 'audio/wav',
+  ogg: 'audio/ogg',
+};
+
+/**
+ * Audio MIME type from an upload key. /v1/uploads names every object after its normalized MIME
+ * (`uploads/<card>/<id>.webm`), so the extension is reliable for keys this API issued.
+ */
+export function audioMimeFromKey(key: string): string | undefined {
+  const ext = key.split('.').pop()?.toLowerCase() ?? '';
+  return AUDIO_BY_EXT[ext];
+}
