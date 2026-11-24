@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/crew/seer.output.schema.json",
+  "title": "SeerOutput",
+  "description": "Input schema of the forced Bedrock tool `emit_seer`. The color palette is NOT produced by the model: the Lambda computes it from the pixels (k-means in Lab, k = 5) and merges it into visualMetadata.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["ocrText", "visualDescription", "layoutTags"],
+  "properties": {
+    "ocrText": { "description": "All legible text, in reading order. Empty string when there is none.", "type": "string", "maxLength": 20000 },
+    "visualDescription": { "description": "One or two sentences.", "type": "string", "maxLength": 500 },
+    "layoutTags": {
+      "type": "array",
+      "maxItems": 12,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "headline": "Buy milk and eggs",
+  "summary": "A short shopping reminder.",
+  "topicTags": ["shopping", "groceries"],
+  "entities": [],
+  "moodProfile": { "primaryVibe": "calm", "tags": [] }
+}

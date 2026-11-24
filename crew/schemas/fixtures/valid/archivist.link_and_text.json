@@ -1,0 +1,13 @@
+{
+  "headline": "Apartment hunting budget in Gazcue",
+  "summary": "Carlos suggested two apartments near the Malecon. The budget tops out at 1,200 USD a month.",
+  "topicTags": ["apartments", "budget"],
+  "entities": [
+    { "type": "person", "name": "Carlos" },
+    { "type": "price", "name": "monthly budget", "value": "1200 USD" }
+  ],
+  "moodProfile": { "primaryVibe": "curious", "tags": ["curious", "stressed"] },
+  "linkSummaries": [
+    { "url": "https://example.com/listing/42", "bullets": ["Two bedrooms, third floor", "Rent is 1,150 USD per month"] }
+  ]
+}

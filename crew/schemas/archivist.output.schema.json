@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/crew/archivist.output.schema.json",
+  "title": "ArchivistOutput",
+  "description": "Input schema of the forced Bedrock tool `emit_archivist`. Self-contained on purpose: tool schemas cannot resolve $ref across files. Keep in step with contracts/common.schema.json (a test compares the shared enums).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["headline", "summary", "topicTags", "entities", "moodProfile"],
+  "properties": {
+    "headline": {
+      "description": "3 to 7 words, no trailing punctuation.",
+      "type": "string",
+      "maxLength": 120,
+      "pattern": "^\\S+(\\s+\\S+){2,6}$"
+    },
+    "summary": { "type": "string", "maxLength": 1000 },
+    "topicTags": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 5,
+      "items": { "type": "string", "minLength": 1, "maxLength": 40 }
+    },
+    "entities": {
+      "type": "array",
+      "maxItems": 40,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "name"],
+        "properties": {
+          "type": { "type": "string", "enum": ["person", "place", "organization", "book", "tool", "price", "other"] },
+          "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "value": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "moodProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryVibe", "tags"],
+      "properties": {
+        "primaryVibe": {
+          "type": "string",
+          "enum": ["inspired", "stressed", "excited", "skeptical", "funny", "urgent", "reflective", "calm", "curious", "frustrated"]
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["inspired", "stressed", "excited", "skeptical", "funny", "urgent", "reflective", "calm", "curious", "frustrated"]
+          }
+        }
+      }
+    },
+    "linkSummaries": {
+      "description": "One entry per fetched link, in the order given. 2 to 3 bullets each.",
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["url", "bullets"],
+        "properties": {
+          "url": { "type": "string", "pattern": "^https?://", "maxLength": 2000 },
+          "bullets": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+          }
+        }
+      }
+    }
+  }
+}

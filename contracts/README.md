@@ -16,6 +16,19 @@ the `contract-sync` hook keeps the layers in step.
 | `digest_request.schema.json` | `POST /v1/digest` body |
 | `digest_result.schema.json` | `GET /v1/digest/{jobId}` response |
 | `vault_snapshot.schema.json` | Whole-vault document (Guest Vault seed, exports, MCP input) |
+| `upload_request` / `upload_response` | `POST /v1/uploads` presign (normalized MIME, one presigned PUT) |
+| `embed_request` / `embed_response` | `POST /v1/embed` (non-blank text in, 512-d Titan V2 vector out) |
+| `context_request` / `context_response` | `POST /v1/context` (coordinates in, place and weather out) |
+| `digest_accepted.schema.json` | `POST /v1/digest` 202 response |
+| `api_error.schema.json` | Typed error body for every 4xx/5xx |
+
+The wire-only schemas (the last five rows) have no Dart model yet. Dart validates their
+fixtures against the schema, and the backend mirrors them in zod
+(`backend/src/contracts/`).
+
+Crew agent outputs live in `crew/schemas/<agent>.output.schema.json` with fixtures in
+`crew/schemas/fixtures/`. They are self-contained (no `$ref`) because they are sent to Bedrock as
+forced tool input schemas. Both sides run the same fixtures.
 
 Every `$id` lives under `https://schemas.vesper.invalid/v1/`. The `.invalid` host is
 reserved and never resolves: validators preload all schemas by `$id`, and refs between

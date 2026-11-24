@@ -1,0 +1,7 @@
+{
+  "contradictions": [
+    { "targetCardId": "card_old_apartments", "confidence": 0.82, "newSpan": "the rent is 1400", "oldSpan": "rent is 1150", "explanation": "The rent figure differs between the two captures." }
+  ],
+  "threads": [{ "targetCardId": "card_old_apartments", "explanation": "Both captures are about the same apartment search." }],
+  "dossierTraits": [{ "personName": "Carlos", "text": "Knows the Gazcue rental market" }]
+}

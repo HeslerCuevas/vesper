@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/upload_response.schema.json",
+  "title": "UploadResponse",
+  "description": "POST /v1/uploads response: one presigned PUT for one object key. The client must send exactly `headers` and a body of exactly the requested size.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["key", "url", "method", "headers", "expiresInSec", "maxBytes"],
+  "properties": {
+    "key": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "url": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "method": { "type": "string", "const": "PUT" },
+    "headers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["Content-Type"],
+      "properties": { "Content-Type": { "type": "string", "pattern": "^[a-z]+/[a-z0-9.+-]+$" } }
+    },
+    "expiresInSec": { "type": "integer", "minimum": 1, "maximum": 3600 },
+    "maxBytes": { "type": "integer", "minimum": 1, "maximum": 26214400 }
+  }
+}

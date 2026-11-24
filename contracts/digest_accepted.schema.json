@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/digest_accepted.schema.json",
+  "title": "DigestAccepted",
+  "description": "POST /v1/digest response (202). `deduplicated` is true when the idempotency key (cardId + contentHash + steps) matched an existing job.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["jobId", "status", "deduplicated"],
+  "properties": {
+    "jobId": { "$ref": "common.schema.json#/definitions/id" },
+    "status": { "type": "string", "enum": ["queued", "running", "done", "failed"] },
+    "deduplicated": { "type": "boolean" }
+  }
+}

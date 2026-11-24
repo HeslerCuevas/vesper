@@ -1,0 +1,11 @@
+{
+  "transcriptSegments": [
+    { "text": "I looked at two apartments today.", "startSec": 0.4, "endSec": 3.1 },
+    { "text": "The first one costs eleven fifty and has a balcony.", "startSec": 3.4, "endSec": 8.0 }
+  ],
+  "brainDump": { "topics": [{ "title": "Apartment comparison", "boundarySec": 0.4 }, { "title": "Weekend plans", "boundarySec": 41.2 }] },
+  "structuredTable": {
+    "headers": ["Apartment", "Rent", "Balcony"],
+    "rows": [["Gazcue", "1150", "Yes"], ["Piantini", "1400", "—"]]
+  }
+}

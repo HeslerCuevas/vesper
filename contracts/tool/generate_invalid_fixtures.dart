@@ -89,6 +89,33 @@ final _cases = <String, (String, Mutation)>{
     'digest_result.partial_done',
     (d) => _map(d['steps'])['seer'] = 'maybe',
   ),
+  'upload_request.mime_with_codecs': (
+    'upload_request.audio_webm',
+    (d) => d['mime'] = 'audio/webm;codecs=opus',
+  ),
+  'upload_request.oversize': ('upload_request.image_png', (d) => d['sizeBytes'] = 30000000),
+  'upload_response.http_url': (
+    'upload_response.audio_webm',
+    (d) => d['url'] = 'http://vesper-media.s3.amazonaws.com/x',
+  ),
+  'embed_request.whitespace_only': ('embed_request.short_text', (d) => d['text'] = '   \n\t '),
+  'embed_response.wrong_dims': (
+    'embed_response.titan_v2',
+    (d) => _map(d['embedding'])['dims'] = 256,
+  ),
+  'context_request.latitude_out_of_range': (
+    'context_request.santo_domingo',
+    (d) => d['latitude'] = 91,
+  ),
+  'context_response.unknown_weather': (
+    'context_response.rain',
+    (d) => d['weatherCondition'] = 'hail',
+  ),
+  'digest_accepted.missing_deduplicated': (
+    'digest_accepted.queued',
+    (d) => d.remove('deduplicated'),
+  ),
+  'api_error.unknown_code': ('api_error.quota_exhausted', (d) => d['code'] = 'teapot'),
   'vault_snapshot.wrong_schema_version': ('vault_snapshot.minimal', (d) => d['schemaVersion'] = 2),
   'vault_snapshot.invalid_nested_card': (
     'vault_snapshot.minimal',

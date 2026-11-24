@@ -38,6 +38,17 @@ void main() {
       }
     });
 
+    test('every schema has fixtures on both sides (wire-only contracts included)', () {
+      final valid = fixtures('valid').map(contractOf).toSet();
+      final invalid = fixtures('invalid').map(contractOf).toSet();
+      for (final name in schemas.names) {
+        final contract = name.replaceAll('.schema.json', '');
+        if (contract == 'common') continue;
+        expect(valid, contains(contract), reason: 'no valid fixture for $contract');
+        expect(invalid, contains(contract), reason: 'no invalid fixture for $contract');
+      }
+    });
+
     test('every model contract has fixtures on both sides', () {
       final valid = fixtures('valid').map(contractOf).toSet();
       final invalid = fixtures('invalid').map(contractOf).toSet();
@@ -57,7 +68,9 @@ void main() {
         final result = schemas.validate('$contract.schema.json', doc);
         expect(result.isValid, isTrue, reason: result.errors.join('\n'));
 
-        final codec = modelCodecs[contract]!;
+        // Wire-only contracts (HTTP envelopes) have no Dart model yet: schema check only.
+        final codec = modelCodecs[contract];
+        if (codec == null) return;
         final model = codec.fromJson(doc);
         final reencoded = wire(codec.toJson(model));
         final again = schemas.validate('$contract.schema.json', reencoded);

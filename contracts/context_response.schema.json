@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/context_response.schema.json",
+  "title": "ContextResponse",
+  "description": "POST /v1/context response. Every field is optional: a failed upstream lookup omits its fields.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "locationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "weatherCondition": { "$ref": "common.schema.json#/definitions/weatherCondition" },
+    "tempC": { "type": "number", "minimum": -90, "maximum": 60 }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/embed_response.schema.json",
+  "title": "EmbedResponse",
+  "description": "POST /v1/embed response: a 512-dimension Titan Text Embeddings V2 vector.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["embedding"],
+  "properties": {
+    "embedding": {
+      "allOf": [
+        { "$ref": "memory_card.schema.json#/definitions/embedding" },
+        { "type": "object", "properties": { "dims": { "const": 512 }, "vector": { "minItems": 512, "maxItems": 512 } } }
+      ]
+    }
+  }
+}

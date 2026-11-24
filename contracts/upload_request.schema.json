@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/upload_request.schema.json",
+  "title": "UploadRequest",
+  "description": "POST /v1/uploads body. `mime` must already be normalized (lower-case, no ';codecs=...' parameters): the same string is signed into the presigned PUT and sent as its Content-Type.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cardId", "kind", "mime", "sizeBytes"],
+  "properties": {
+    "cardId": { "$ref": "common.schema.json#/definitions/id" },
+    "kind": { "type": "string", "enum": ["image", "file", "audio"] },
+    "mime": { "type": "string", "pattern": "^[a-z]+/[a-z0-9.+-]+$", "maxLength": 100 },
+    "sizeBytes": { "type": "integer", "minimum": 1, "maximum": 26214400 }
+  }
+}

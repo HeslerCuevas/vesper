@@ -1,0 +1,5 @@
+{
+  "code": "teapot",
+  "message": "Daily AI quota reached for this address.",
+  "retryAfterSec": 3600
+}

@@ -1,0 +1,7 @@
+{
+  "headline": "This headline has far too many words to be valid here",
+  "summary": "x",
+  "topicTags": ["a", "b"],
+  "entities": [],
+  "moodProfile": { "primaryVibe": "calm", "tags": [] }
+}

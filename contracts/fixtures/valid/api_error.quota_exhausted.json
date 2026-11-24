@@ -1,0 +1,5 @@
+{
+  "code": "quota_exhausted",
+  "message": "Daily AI quota reached for this address.",
+  "retryAfterSec": 3600
+}

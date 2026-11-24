@@ -1,0 +1,10 @@
+{
+  "key": "uploads/card_bd_master/3f9c2a7e5b1d4c0f8a6e2d9b7c1a5e43.webm",
+  "url": "http://vesper-media.s3.amazonaws.com/x",
+  "method": "PUT",
+  "headers": {
+    "Content-Type": "audio/webm"
+  },
+  "expiresInSec": 300,
+  "maxBytes": 412345
+}

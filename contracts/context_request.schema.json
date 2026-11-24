@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/context_request.schema.json",
+  "title": "ContextRequest",
+  "description": "POST /v1/context body. Coordinates are used for one lookup and are never stored on the card or logged.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["latitude", "longitude"],
+  "properties": {
+    "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+    "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
+  }
+}

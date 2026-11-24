@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/crew/chronomancer.output.schema.json",
+  "title": "ChronomancerOutput",
+  "description": "Input schema of the forced Bedrock tool `emit_chronomancer`. Dates are resolved against the capture timestamp and timezone, never the server clock. The server re-checks them and vesper_core re-validates on the client.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["actionItems"],
+  "properties": {
+    "actionItems": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "contextSnippet", "dueDate", "isGoal"],
+        "properties": {
+          "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "contextSnippet": { "type": "string", "maxLength": 400 },
+          "dueDate": { "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }] },
+          "dueGranularity": { "type": "string", "enum": ["day", "time"] },
+          "isGoal": { "type": "boolean" },
+          "microSteps": {
+            "description": "3 to 5 ten-minute steps. Required when isGoal is true.",
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 5,
+            "items": { "type": "string", "minLength": 1, "maxLength": 140 }
+          }
+        },
+        "if": { "properties": { "isGoal": { "const": true } }, "required": ["isGoal"] },
+        "then": { "required": ["microSteps"] }
+      }
+    },
+    "expiry": {
+      "description": "Only when the capture states an explicit expiry intent.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expiresAt", "sourceSpan"],
+      "properties": {
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "sourceSpan": { "type": "string", "minLength": 1, "maxLength": 200 }
+      }
+    }
+  }
+}

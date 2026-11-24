@@ -1,0 +1,10 @@
+{
+  "code": "invalid_request",
+  "message": "Request body failed validation.",
+  "issues": [
+    {
+      "path": "mime",
+      "message": "must be a normalized MIME type"
+    }
+  ]
+}

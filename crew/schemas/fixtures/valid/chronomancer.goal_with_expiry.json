@@ -1,0 +1,13 @@
+{
+  "actionItems": [
+    { "title": "Call the landlord", "contextSnippet": "call the landlord tomorrow at 9", "dueDate": "2026-11-25T13:00:00Z", "dueGranularity": "time", "isGoal": false },
+    {
+      "title": "Learn basic Spanish for the trip",
+      "contextSnippet": "I want to learn Spanish before March",
+      "dueDate": null,
+      "isGoal": true,
+      "microSteps": ["Install a flashcard app", "Learn ten greetings", "Record yourself saying them"]
+    }
+  ],
+  "expiry": { "expiresAt": "2026-11-26T18:00:00Z", "sourceSpan": "delete this in 24 hours" }
+}

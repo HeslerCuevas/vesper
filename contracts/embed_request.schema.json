@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/embed_request.schema.json",
+  "title": "EmbedRequest",
+  "description": "POST /v1/embed body. Titan V2 rejects empty input, so the text must contain at least one non-whitespace character (the client skips the call for voice-only and image-only captures).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text"],
+  "properties": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 8000, "pattern": "\\S" }
+  }
+}
