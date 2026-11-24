@@ -1,0 +1,75 @@
+# Implementation Plan — 03 Browse & Triage
+
+Target window: **Nov 28 – Nov 29, 2026** (in parallel with spec 04 search). Depends on
+spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed to
+`develop`.
+
+- [ ] 1. Full Index Card anatomy
+  - [ ] 1.1 `CardViewModel` + selector providers (per-card rebuilds)
+    - _Requirements: 1.1_
+  - [ ] 1.2 Card body variants: text preview, table preview, thumbnail, link header (favicon/domain/title), `MiniEvp`
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+  - [ ] 1.3 Failed and partial digestion state with the retry icon
+    - _Requirements: 1.5_
+  - [ ] 1.4 Widget and golden tests per modality and state
+    - _Requirements: 1.1–1.5_
+
+- [ ] 2. Inspection view
+  - [ ] 2.1 Responsive container (drawer / sheet / route) with transition, whisper hook and `touch()` on open
+    - _Requirements: 2.1, 2.6_
+  - [ ] 2.2 Raw section: full text, `InteractiveViewer` image, sanitized link archive, "Open original", "Download original"
+    - _Requirements: 2.2, 2.5_
+  - [ ] 2.3 Derived section: OCR, palette swatches, table, inline headline/tag edit with `userEdited`
+    - _Requirements: 2.2, 2.3_
+  - [ ] 2.4 Slots for Connected Memories, Contradictions and Dossiers (empty states)
+    - _Requirements: 2.4_
+  - [ ] 2.5 Keyboard: `Esc` closes, arrows move to the previous/next card
+    - _Requirements: 2.7_
+
+- [ ] 3. EVP Spirit-Box player
+  - [ ] 3.1 Peak envelope extraction at capture/digestion (mobile PCM, web `decodeAudioData`) stored on the card
+    - _Requirements: 7.1_
+  - [ ] 3.2 `AudioPlayerService` (`just_audio`, single active clip, clipping for slices)
+    - _Requirements: 7.2, 7.6_
+  - [ ] 3.3 `EvpPainter` (phosphor glow, progress, tap-to-seek ±0.25 s)
+    - _Requirements: 7.1, 7.2_
+  - [ ] 3.4 Brain Dump fracture lines, segment labels, segment tap-to-play
+    - _Requirements: 7.3_
+  - [ ] 3.5 Transcript list with live highlight and tap-to-seek; `openAt(cardId, seconds)` API
+    - _Requirements: 7.4, 7.5_
+
+- [ ] 4. Action chips (UI side)
+  - [ ] 4.1 Chips for up to 2 items + "+N more", date picker sheet (`+1 day`, `+1 week`, "Pick date"), 5 s Undo
+    - _Requirements: 3.1, 3.3, 3.4_
+  - [ ] 4.2 Wire chips to `ActionItemReducer` commands (implemented in spec 05 task 1; stub the interface first)
+    - _Requirements: 3.2_
+
+- [ ] 5. Urgency and Cursed Embers
+  - [ ] 5.1 `vesper_core.urgencyFor` + `formatCountdown` with properties (monotone in time, bounds, maximum intensity under 2 h)
+    - _Requirements: 5.2, 5.3_
+  - [ ] 5.2 `EmberBorder` painter on the ambient clock, plus the reduced-motion static state
+    - _Requirements: 5.1, 5.4, 5.5_
+
+- [ ] 6. Smart Expiry and Ash Dissolve
+  - [ ] 6.1 Expiry chip + presets (`2h`, `24h`, `7d`, "Never") and `ExpiringLane` with live countdowns
+    - _Requirements: 4.1, 4.2, 4.3, 4.7_
+  - [ ] 6.2 `ExpirySweeper` (start/resume/next-deadline timer, idempotent, only via `deleteExpiredCard`)
+    - _Requirements: 4.4, 4.5_
+  - [ ] 6.3 PBT **P3 (stateful)** against the in-memory repository: permanent cards never deleted, expired ones exactly once, no dangling dependents
+    - _Requirements: 4.5_
+  - [ ] 6.4 `AshDissolveOverlay` (snapshot, 220-particle pool, `ash.frag` + fallback, 1,200 ms) and the reduced-motion fade
+    - _Requirements: 4.4_
+  - [ ] 6.5 Crackle sound hook + heavy haptic on dissolve
+    - _Requirements: 4.6_
+  - [ ] 6.6 Evidence: GIF of the ember breathing and the ash dissolve at 1280×720
+    - _Requirements: 4.4, 5.1_
+
+- [ ] 7. Pin and triage gestures
+  - [ ] 7.1 Pin/unpin everywhere (menu, drawer, `P`, swipe right) + `PinnedLane`
+    - _Requirements: 6.1, 6.2_
+  - [ ] 7.2 Swipe-left tray (Done, Snooze, Expire) with haptics, and keyboard `Enter/P/D/E`
+    - _Requirements: 8.1, 8.2_
+
+- [ ] 8. Phase checkpoint
+  - [ ] 8.1 Seeded expiring note dissolves on screen about 8 min after first load; full suite green; goldens updated
+  - [ ] 8.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR

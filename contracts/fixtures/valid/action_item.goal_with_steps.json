@@ -1,0 +1,21 @@
+{
+  "id": "task_portfolio",
+  "sourceCardId": "card_goal_portfolio",
+  "title": "Build my portfolio website",
+  "contextSnippet": "I really need to build my portfolio website before applications open",
+  "dueDate": "2026-12-10T00:00:00Z",
+  "dueGranularity": "day",
+  "status": "open",
+  "snoozedUntil": null,
+  "completedAt": null,
+  "isGoal": true,
+  "microSteps": [
+    { "id": "ms_1", "title": "Open a blank page and list 3 projects", "estimatedMinutes": 10, "scheduledSlot": "2026-11-24T13:30:00Z", "completed": false },
+    { "id": "ms_2", "title": "Pick a template", "estimatedMinutes": 10, "scheduledSlot": "2026-11-25T13:30:00Z", "completed": false },
+    { "id": "ms_3", "title": "Write a 2-sentence bio", "estimatedMinutes": 10, "scheduledSlot": null, "completed": false }
+  ],
+  "origin": "chronomancer",
+  "appliedCommandIds": [],
+  "createdAt": "2026-11-23T14:00:00Z",
+  "updatedAt": "2026-11-23T14:00:00Z"
+}

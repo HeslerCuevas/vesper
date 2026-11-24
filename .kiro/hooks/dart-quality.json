@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Dart analyze + format on save",
+      "description": "Runs dart format (check) and dart analyze --fatal-infos on every saved Dart file inside its package. Failures are fed back to the agent.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.dart$",
+      "action": { "type": "command", "command": "dart tool/hooks/analyze_changed.dart" },
+      "timeout": 120
+    },
+    {
+      "name": "Design-token guard",
+      "description": "Raw Color(0x...) / Colors.* literals are only allowed in app/lib/theme/ (design-system.md).",
+      "trigger": "PostFileSave",
+      "matcher": "app[\\\\/]lib[\\\\/].*\\.dart$",
+      "action": { "type": "command", "command": "dart tool/hooks/design_token_guard.dart" },
+      "timeout": 30
+    }
+  ]
+}

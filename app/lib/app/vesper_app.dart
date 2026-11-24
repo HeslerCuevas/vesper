@@ -1,0 +1,27 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../fx/ambient_clock.dart';
+import '../theme/vesper_theme.dart';
+import 'breakpoints.dart';
+import 'motion.dart';
+import 'router.dart';
+import 'shortcuts_scope.dart';
+
+/// The Vesper app: theme, router, breakpoints, motion policy and shortcuts.
+class VesperApp extends ConsumerWidget {
+  const VesperApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => MaterialApp.router(
+    title: 'Vesper',
+    debugShowCheckedModeBanner: false,
+    theme: VesperTheme.dark(),
+    routerConfig: ref.watch(routerProvider),
+    builder: (context, child) => BreakpointScope.fromConstraints(
+      child: PlatformMotionBridge(
+        child: AmbientClockScope(child: ShortcutsScope(child: child ?? const SizedBox.shrink())),
+      ),
+    ),
+  );
+}

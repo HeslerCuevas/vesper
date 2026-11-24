@@ -1,0 +1,103 @@
+name: CI
+
+# Packages resolve from the default pub.dev here. PUB_HOSTED_URL is a local-only
+# workaround for the developer's network and must never be set in CI.
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+
+jobs:
+  guards:
+    name: Compliance guards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.14.0'
+      - name: .kiro must stay tracked (HACK-04)
+        run: dart tool/hooks/guard_gitignore.dart
+      - name: LICENSE present (HACK-03)
+        run: test -f LICENSE
+      - name: Lockfiles point at pub.dev
+        run: |
+          if grep -rn --include=pubspec.lock 'flutter-io.cn' .; then
+            echo "Run 'dart tool/normalize_lockfiles.dart' before committing."; exit 1
+          fi
+      - name: Analyze hook scripts
+        run: dart analyze --fatal-infos tool
+
+  dart:
+    name: vesper_core + vesper_vault_mcp
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: '3.14.0'
+      - name: vesper_core — get, format, analyze
+        working-directory: packages/vesper_core
+        run: |
+          dart pub get
+          git ls-files '*.dart' | grep -vE '\.(g|freezed)\.dart$' | xargs dart format --output=none --set-exit-if-changed
+          dart analyze --fatal-infos
+      - name: vesper_core — generated code is up to date
+        working-directory: packages/vesper_core
+        run: |
+          dart run build_runner build
+          git ls-files '*.dart' | grep -E '\.(g|freezed)\.dart$' | xargs dart format > /dev/null
+          git diff --exit-code -- lib
+      - name: vesper_core — tests incl. property-based suites
+        working-directory: packages/vesper_core
+        env:
+          KIRI_RUNS: '300'
+        run: dart test --reporter expanded
+      - name: vesper_vault_mcp — get, format, analyze, test
+        working-directory: tools/vesper_vault_mcp
+        run: |
+          dart pub get
+          dart format --output=none --set-exit-if-changed .
+          dart analyze --fatal-infos
+          if [ -d test ]; then dart test; fi
+
+  app:
+    name: Flutter app (analyze, test, web build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Format
+        run: git ls-files 'lib/*.dart' 'test/*.dart' 'spikes/*.dart' | grep -vE '\.(g|freezed)\.dart$|/generated/' | xargs dart format --output=none --set-exit-if-changed
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+      - name: Widget tests
+        run: flutter test
+      - name: Build web (WASM)
+        run: flutter build web --wasm --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vesper-web
+          path: app/build/web
+          retention-days: 7

@@ -1,0 +1,7 @@
+{
+  "jobId": "job_02",
+  "cardId": "card_text_01",
+  "status": "failed",
+  "steps": {},
+  "error": { "code": "quota_exhausted", "message": "Daily AI quota reached for this address." }
+}

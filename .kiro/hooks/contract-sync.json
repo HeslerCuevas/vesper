@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Sync models when a contract schema changes",
+      "description": "contracts/*.schema.json is the single source of truth for the wire format. Keeps the Dart models, the TypeScript zod schemas, the crew output schemas and the fixtures in step.",
+      "trigger": "PostFileSave",
+      "matcher": "contracts[\\\\/].*\\.schema\\.json$",
+      "action": {
+        "type": "agent",
+        "prompt": "A contract schema in contracts/ just changed. Before continuing:\n1. Diff the schema against the matching freezed model in packages/vesper_core/lib/src/model/ and the zod schema in backend/src/contracts/. Update both so field names, optionality, enums and defaults match exactly.\n2. If the schema is a crew agent output, update crew/schemas/ and the agent prompt in crew/agents/ that describes it.\n3. Update or add fixtures in contracts/fixtures/ (one valid, one invalid edge case).\n4. Run `dart test test/contract` in packages/vesper_core and `npm test -- contract` in backend/.\n5. Report what changed in each layer. Do not change the schema itself to make tests pass unless the schema is wrong."
+      }
+    }
+  ]
+}

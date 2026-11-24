@@ -1,0 +1,85 @@
+# Implementation Plan — 06 Release, Polish & Demo
+
+Target window: **Nov 26 (deploy pipeline early) and Dec 2 – Dec 4, 2026**. Each
+top-level task ends with a commit pushed to `develop`. Tasks marked 👤 need the user
+(credentials, accounts, recording or publishing).
+
+- [ ] 1. Deploy pipeline (pulled forward to Nov 26 so the live URL exists early)
+  - [ ] 1.1 CDK hosting constructs: private web bucket, CloudFront + OAC, SPA error responses, headers policy/CSP, wasm MIME
+    - _Requirements: 1.3, 1.5_
+  - [ ] 1.2 CDK GitHub OIDC provider + deploy role scoped to `main`
+    - _Requirements: 1.3_
+  - [ ] 1.3 👤 The user runs `cdk deploy` with their own AWS credentials and sets the repo variables `API_URL`, `WEB_BUCKET`, `DISTRIBUTION_ID` and `DEPLOY_ROLE_ARN`
+    - _Requirements: 1.3, 1.6_
+  - [ ] 1.4 `deploy-web.yml` with cache headers and invalidation; staging dry run from `develop`
+    - _Requirements: 1.3, 1.5_
+  - [ ] 1.5 Extend `ci.yml`: backend + crew jobs, APK build, macOS `ios --no-codesign` job on PRs to `main`
+    - _Requirements: 1.1, 1.2_
+  - [ ] 1.6 👤 The user generates the upload keystore and adds `ANDROID_KEYSTORE_B64` and the key passwords as GitHub secrets; `release.yml` builds signed APKs on `v*` tags
+    - _Requirements: 1.4_
+
+- [ ] 2. Procedural sound
+  - [ ] 2.1 `vesper_core` synth (whisper, chime, crackle) + properties (peak, length, determinism, no NaN)
+    - _Requirements: 2.1, 2.3_
+  - [ ] 2.2 `WebSoundEngine` and `MobileSoundEngine` behind `SoundEngine`; unlock on the first gesture; header toggle wiring
+    - _Requirements: 2.2, 2.4_
+  - [ ] 2.3 Hook up the triggers: drawer open → whisper, Indexed → chime, dissolve → crackle
+    - _Requirements: 2.1_
+
+- [ ] 3. Vault export and insights import
+  - [ ] 3.1 `contracts/insights.schema.json` + fixtures
+    - _Requirements: 5.2_
+  - [ ] 3.2 Export vault (JSON + media zip) and `InsightsImporter` (validate, skip unknown, additive apply, report counts)
+    - _Requirements: 5.1, 5.3, 5.4_
+
+- [ ] 4. Polish passes
+  - [ ] 4.1 First-run `WelcomeStrip` + suggestion chips, and seed ordering for the first viewport
+    - _Requirements: 4.1, 4.2, 4.3_
+  - [ ] 4.2 Accessibility: guideline tests per screen, semantics labels, keyboard-only and screen-reader pass on the main flows
+    - _Requirements: 3.1, 3.2_
+  - [ ] 4.3 Reduced-motion matrix test across all mechanics
+    - _Requirements: 3.3_
+  - [ ] 4.4 Performance: profile-mode scroll + Astral Sea benchmarks, shader warm-up, deferred imports, font subsetting, themed splash; record results
+    - _Requirements: 3.4, 3.5_
+  - [ ] 4.5 New-user review with the `vesper-first-run-judge` agent against the live URL; fix its top 3 findings
+    - _Requirements: 4.1_
+
+- [ ] 5. `vesper-crew` Kiro Crew App
+  - [ ] 5.1 👤 The user creates the empty public repo `HeslerCuevas/vesper-crew` on GitHub
+    - _Requirements: 6.1_
+  - [ ] 5.2 Clone the KiroCrew repo docs (partial clone) and read the App Kit manifest reference and publishing guide; adjust the manifest outline in `design.md`
+    - _Requirements: 6.2_
+  - [ ] 5.3 `scripts/sync-from-vesper.mjs` (generated prompts and schemas with the source commit)
+    - _Requirements: 6.3_
+  - [ ] 5.4 Agents (Conductor + 5), skills (`vesper-digest`, `vesper-midnight-seance`, `vesper-seed-vault`), `app.json` with the MCP server and the disabled `midnight-seance` cron
+    - _Requirements: 6.2, 6.5_
+  - [ ] 5.5 `vesper-vault` write tools (`propose_*`, `write_insights`) writing only to the insights file, plus tests
+    - _Requirements: 6.4_
+  - [ ] 5.6 Install locally with `kirocrew app install`, run a séance on the exported Guest Vault, import the insights into Vesper, and save the transcript as `docs/sample-run.md`
+    - _Requirements: 6.5, 5.3_
+  - [ ] 5.7 README with an architecture diagram, an agent/skill/tool/cron table, a sample run and links back to Vesper
+    - _Requirements: 6.6_
+
+- [ ] 6. Documentation
+  - [ ] 6.1 Final `README.md` (hero GIF, live URL, APK instructions, setup for app/backend/crew, env vars, testing, Built with Kiro, license)
+    - _Requirements: 7.1_
+  - [ ] 6.2 `docs/KIRO_ECOSYSTEM.md` final pass, `docs/PBT_REPORT.md`, `docs/ASSET_LICENSES.md`, `docs/SUBMISSION_CHECKLIST.md`
+    - _Requirements: 7.2, 7.3, 7.4, 7.5_
+
+- [ ] 7. Presentation assets
+  - [ ] 7.1 `docs/DEMO_VIDEO_SCRIPT.md` (2:50 plan) and `docs/BLOG_DRAFT.md`, `docs/SOCIAL_POST.md`
+    - _Requirements: 8.1, 8.3, 8.4_
+  - [ ] 7.2 👤 The user records and uploads the video (public, < 180 s, English captions)
+    - _Requirements: 8.2_
+  - [ ] 7.3 👤 The user publishes the blog post and the `#KiroweenHackathon26` social post
+    - _Requirements: 8.3, 8.4_
+
+- [ ] 8. Submission
+  - [ ] 8.1 👤 Request Kiro credits before **Dec 1, 12:00 PM PT**
+    - _Requirements: 9.1_
+  - [ ] 8.2 Tag `v1.0.0` → signed APK release; verify the live URL and the APK against every SRS §9 checkbox with evidence
+    - _Requirements: 9.3, 1.4_
+  - [ ] 8.3 👤 The user merges `develop → main`, makes both repos public, and confirms LICENSE detection and `.kiro/` visibility
+    - _Requirements: 9.2_
+  - [ ] 8.4 👤 Submit before Dec 4, 2:00 PM PT (target 10:00 AM PT) with student details for Best Student Project
+    - _Requirements: 9.4_

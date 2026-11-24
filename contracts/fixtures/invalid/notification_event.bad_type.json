@@ -1,0 +1,10 @@
+{
+  "id": "notif_01",
+  "type": "spam",
+  "title": "Due tomorrow: Cancel the design tool trial",
+  "contextLine": "Due tomorrow · from your screenshot on Nov 18",
+  "sourceCardId": "card_text_01",
+  "scheduledFor": "2026-11-26T13:00:00Z",
+  "read": false,
+  "dedupeKey": "task_trial:deadline:-24h"
+}

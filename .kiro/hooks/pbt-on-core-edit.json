@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run property-based tests on core logic edits",
+      "description": "Any edit to packages/vesper_core (decay, expiry, slicing, task sync, thread graph, scheduler, search scoring) re-runs the kiri_check PBT suites tagged 'pbt'.",
+      "trigger": "PostFileSave",
+      "matcher": "packages[\\\\/]vesper_core[\\\\/](lib|test)[\\\\/].*\\.dart$",
+      "action": { "type": "command", "command": "dart tool/hooks/run_core_pbt.dart" },
+      "timeout": 300
+    }
+  ]
+}

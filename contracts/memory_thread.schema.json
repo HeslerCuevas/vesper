@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/memory_thread.schema.json",
+  "title": "MemoryThread",
+  "description": "A relationship edge between two cards (SRS 6.1). No self-links and no duplicate edges per unordered pair + type are enforced in code (PBT P6).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "sourceCardId", "targetCardId", "relationshipType", "explanation", "confidenceScore", "createdAt"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/definitions/id" },
+    "sourceCardId": { "$ref": "common.schema.json#/definitions/id" },
+    "targetCardId": { "$ref": "common.schema.json#/definitions/id" },
+    "relationshipType": { "type": "string", "enum": ["semantic_link", "contradiction", "serendipity"] },
+    "explanation": { "type": "string", "maxLength": 400 },
+    "confidenceScore": { "$ref": "common.schema.json#/definitions/unitInterval" },
+    "createdAt": { "$ref": "common.schema.json#/definitions/dateTime" },
+    "quotes": {
+      "description": "Contradictions only: the conflicting spans, each a substring of its card's text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceSpan", "targetSpan"],
+      "properties": {
+        "sourceSpan": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "targetSpan": { "type": "string", "minLength": 1, "maxLength": 400 }
+      }
+    },
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "at"],
+      "properties": {
+        "state": { "type": "string", "enum": ["dismissed", "resolved"] },
+        "note": { "type": "string", "maxLength": 400 },
+        "at": { "$ref": "common.schema.json#/definitions/dateTime" }
+      }
+    }
+  },
+  "if": { "properties": { "relationshipType": { "const": "contradiction" } } },
+  "then": { "required": ["quotes"], "properties": { "confidenceScore": { "type": "number", "minimum": 0.7 } } }
+}

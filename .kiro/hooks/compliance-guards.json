@@ -1,0 +1,28 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Never gitignore .kiro (HACK-04)",
+      "description": "Fails if .gitignore excludes .kiro/ or any subdirectory, which would disqualify the submission.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])\\.gitignore$",
+      "action": { "type": "command", "command": "dart tool/hooks/guard_gitignore.dart" },
+      "timeout": 15
+    },
+    {
+      "name": "Secrets scan on save (NFR-06)",
+      "description": "Flags AWS keys, private keys and tokens in any saved text file.",
+      "trigger": "PostFileSave",
+      "action": { "type": "command", "command": "dart tool/hooks/scan_secrets.dart" },
+      "timeout": 30
+    },
+    {
+      "name": "Git workflow guard",
+      "description": "Blocks pushes to main/master, force pushes, hard resets, history rewrites and un-tracking .kiro. Milestones go to develop; main is merged by PR.",
+      "trigger": "PreToolUse",
+      "matcher": "shell",
+      "action": { "type": "command", "command": "dart tool/hooks/guard_push.dart" },
+      "timeout": 15
+    }
+  ]
+}

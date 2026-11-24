@@ -1,0 +1,14 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # Optional fields are omitted when null: the contracts use
+          # additionalProperties: false and most optional fields are not nullable.
+          # Fields that are required-but-nullable opt back in with includeIfNull.
+          include_if_null: false
+          explicit_to_json: true
+          checked: false
+      freezed:
+        options:
+          format: true

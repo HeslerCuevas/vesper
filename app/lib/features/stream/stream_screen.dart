@@ -1,0 +1,225 @@
+import 'dart:math' as math;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vesper_core/vesper_core.dart';
+
+import '../../app/breakpoints.dart';
+import '../../app/providers.dart';
+import '../../fx/lantern.dart';
+import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_typography.dart';
+import '../capture/capture_widgets.dart';
+import 'index_card.dart';
+import 'open_card.dart';
+import 'quiet_timestamp.dart';
+import 'stream_chrome.dart';
+import 'stream_providers.dart';
+
+/// The memory stream: hero, three tabs, the index cards and the capture surface.
+///
+/// Phones get one column with the capture card at the end. Tablets and desktop get two
+/// columns, a search field with a Capture button on top and a quick-capture bar at the
+/// end. Cards are built lazily in rows, and cards of one row share a height.
+class StreamScreen extends ConsumerStatefulWidget {
+  const StreamScreen({super.key});
+
+  @override
+  ConsumerState<StreamScreen> createState() => _StreamScreenState();
+}
+
+class _StreamScreenState extends ConsumerState<StreamScreen> {
+  bool _searchOpen = false;
+  bool _autoSelected = false;
+
+  /// The phone's Capture button: bring the capture card into view, then focus it. The
+  /// card is the last, lazily built sliver, so scroll to the end first.
+  Future<void> _jumpToCapture() async {
+    final controller = PrimaryScrollController.maybeOf(context);
+    if (controller != null && controller.hasClients) {
+      // The end moves while rows build, so go there twice.
+      for (var i = 0; i < 2; i++) {
+        await controller.animateTo(
+          controller.position.maxScrollExtent,
+          duration: VesperMetrics.standard,
+          curve: VesperMetrics.standardCurve,
+        );
+      }
+    }
+    if (mounted) ref.read(captureFocusNodeProvider).requestFocus();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bp = Breakpoint.of(context);
+    final type = VesperTypography.of(context);
+    final cards = ref.watch(visibleCardsProvider);
+    final tab = ref.watch(streamTabProvider);
+    final now = ref.watch(nowProvider);
+    final selectedId = ref.watch(selectedCardIdProvider);
+    final compact = bp.isCompact;
+    final gap = compact ? VesperMetrics.cardGapCompact : VesperMetrics.cardGapWide;
+    final viewInsets = MediaQuery.paddingOf(context);
+
+    // On desktop the drawer opens on the newest memory once, so the first sight of the
+    // stream already shows a memory being read. Esc then closes it for good.
+    final list = cards.value ?? const <MemoryCard>[];
+    if (bp.hasSidebar && !_autoSelected && selectedId == null && list.isNotEmpty) {
+      _autoSelected = true;
+      // Prefer the newest permanent memory: a note that is about to fade away is the
+      // wrong first thing to read.
+      final first = list.firstWhere((c) => c.expiresAt == null, orElse: () => list.first);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(selectedCardIdProvider.notifier).select(first.id);
+      });
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final edge = compact ? VesperMetrics.s4 : VesperMetrics.s10;
+        final side = math.max(edge, (constraints.maxWidth - VesperMetrics.contentMaxWidth) / 2);
+        SliverPadding pad(Widget sliver, {double top = 0, double bottom = 0}) =>
+            SliverPadding(padding: EdgeInsets.fromLTRB(side, top, side, bottom), sliver: sliver);
+
+        final rowCount = (list.length / bp.columns).ceil();
+        return LanternLayer(
+          child: CustomScrollView(
+            primary: true,
+            slivers: [
+              pad(
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (compact) ...[
+                        CompactTopBar(
+                          searchOpen: _searchOpen,
+                          onCapture: _jumpToCapture,
+                          onToggleSearch: () {
+                            setState(() => _searchOpen = !_searchOpen);
+                            if (_searchOpen) {
+                              WidgetsBinding.instance.addPostFrameCallback(
+                                (_) => ref.read(searchFocusNodeProvider).requestFocus(),
+                              );
+                            }
+                          },
+                        ),
+                        AnimatedSize(
+                          duration: VesperMetrics.standard,
+                          curve: VesperMetrics.standardCurve,
+                          alignment: Alignment.topCenter,
+                          child: _searchOpen
+                              ? const Padding(
+                                  padding: EdgeInsets.only(top: VesperMetrics.s2),
+                                  child: SearchField(showShortcut: false),
+                                )
+                              : const SizedBox(width: double.infinity),
+                        ),
+                        const SizedBox(height: VesperMetrics.s5),
+                      ] else
+                        const Padding(
+                          padding: EdgeInsets.only(bottom: VesperMetrics.s10),
+                          child: WideTopBar(),
+                        ),
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          compact ? 'Keep the moments that matter.' : greetingFor(now),
+                          style: type.hero,
+                        ),
+                      ),
+                      const SizedBox(height: VesperMetrics.s2),
+                      Text(
+                        compact
+                            ? 'A quiet place for the things you want to remember.'
+                            : 'A small archive of the things you chose to keep.',
+                        style: type.bodyLarge.copyWith(
+                          fontSize: compact ? 14 : 16,
+                          color: type.body.color,
+                        ),
+                      ),
+                      SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
+                      StreamTabs(pill: compact),
+                      SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
+                    ],
+                  ),
+                ),
+                top: compact ? viewInsets.top + VesperMetrics.s2 : VesperMetrics.s6,
+              ),
+              if (list.isEmpty)
+                pad(
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: VesperMetrics.s6),
+                      child: Text(_emptyLine(tab, cards.isLoading), style: type.body),
+                    ),
+                  ),
+                )
+              else
+                pad(
+                  SliverList.builder(
+                    itemCount: rowCount,
+                    itemBuilder: (context, row) {
+                      final start = row * bp.columns;
+                      Widget cardAt(int i) => IndexCard(
+                        key: ValueKey(list[i].id),
+                        card: list[i],
+                        now: now,
+                        selected: bp.hasSidebar && list[i].id == selectedId,
+                        fillHeight: bp.columns > 1,
+                        onTap: () => openCard(context, ref, list[i].id),
+                      );
+                      if (bp.columns == 1) {
+                        return Padding(
+                          padding: EdgeInsets.only(bottom: gap),
+                          child: cardAt(start),
+                        );
+                      }
+                      final cells = <Widget>[
+                        for (var c = 0; c < bp.columns; c++)
+                          Expanded(
+                            child: start + c < list.length
+                                ? cardAt(start + c)
+                                : const SizedBox.shrink(),
+                          ),
+                      ];
+                      return Padding(
+                        padding: EdgeInsets.only(bottom: gap),
+                        child: IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < cells.length; i++) ...[
+                                if (i > 0) SizedBox(width: gap),
+                                cells[i],
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              pad(
+                SliverToBoxAdapter(
+                  child: compact ? const InlineCaptureCard() : const QuickCaptureBar(),
+                ),
+                // Phones leave room for the translucent bottom bar.
+                bottom: compact ? viewInsets.bottom + 96 : VesperMetrics.s10,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _emptyLine(StreamTab tab, bool loading) {
+    if (loading) return '';
+    return switch (tab) {
+      StreamTab.today => 'Nothing kept yet today. Write a memory below.',
+      StreamTab.all => 'Your memories will gather here. Write the first one below.',
+      StreamTab.pinned => 'Pin a memory to keep it close to the surface.',
+    };
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "dossier_carlos",
+  "name": "Carlos Mena",
+  "aliases": [
+    "Carlos"
+  ],
+  "aggregatedTraits": [
+    {
+      "text": "Recommends small family restaurants",
+      "sourceCardId": "card_carlos_01"
+    },
+    {
+      "text": "Prefers voice notes over email",
+      "sourceCardId": "card_carlos_02"
+    }
+  ],
+  "mentionedInCardIds": [
+    "card_carlos_01"
+  ],
+  "openActionItemIds": [
+    "task_reply_carlos"
+  ],
+  "lastUpdatedAt": "2026-11-23T10:00:00Z"
+}

@@ -1,0 +1,23 @@
+/// Pure Dart domain logic for Vesper.
+///
+/// No Flutter imports are allowed in this package, so every invariant can be
+/// property-tested with `dart test` and reused by the vesper-vault MCP server.
+library;
+
+export 'src/decay/decay.dart';
+export 'src/design/contrast.dart';
+export 'src/design/tokens.dart';
+export 'src/expiry/expiry.dart';
+export 'src/model/action_item.dart';
+export 'src/model/common.dart';
+export 'src/model/digest.dart';
+export 'src/model/memory_card.dart';
+export 'src/model/memory_thread.dart';
+export 'src/model/notification_event.dart';
+export 'src/model/person_dossier.dart';
+export 'src/model/utc_date_time_converter.dart';
+export 'src/search/hash_embedding.dart';
+export 'src/vault/vault_invariants.dart';
+export 'src/vault/vault_rebase.dart';
+export 'src/vault/vault_snapshot.dart';
+export 'src/version.dart';

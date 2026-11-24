@@ -1,0 +1,16 @@
+{
+  "id": "card_wifi_01",
+  "createdAt": "2026-11-23T15:00:00Z",
+  "lastInteractedAt": "2026-11-23T15:00:00Z",
+  "isPinned": false,
+  "rawInputs": [
+    { "id": "raw_wifi", "kind": "text", "order": 0, "text": "Cafe wifi password is lantern42, save it for 24 hours" }
+  ],
+  "modalities": ["text"],
+  "digestion": { "status": "indexed", "mode": "local", "failedSteps": ["archivist", "chronomancer", "oracle", "embed"] },
+  "headline": "Cafe wifi password",
+  "contextStamp": { "dayOfWeek": "mon", "timeOfDay": "11:00", "utcOffsetMinutes": -240 },
+  "topicTags": ["wifi"],
+  "entities": [],
+  "expiresAt": "2026-11-24T15:00:00Z"
+}

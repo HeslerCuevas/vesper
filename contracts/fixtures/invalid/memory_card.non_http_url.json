@@ -1,0 +1,109 @@
+{
+  "id": "card_combo_01",
+  "createdAt": "2026-11-20T14:02:11Z",
+  "lastInteractedAt": "2026-11-21T09:00:00Z",
+  "isPinned": true,
+  "rawInputs": [
+    {
+      "id": "raw_img_01",
+      "kind": "image",
+      "order": 0,
+      "mediaId": "media_img_01",
+      "mime": "image/png",
+      "fileName": "pricing.png"
+    },
+    {
+      "id": "raw_txt_01",
+      "kind": "text",
+      "order": 1,
+      "text": "Use this layout for my landing page"
+    },
+    {
+      "id": "raw_url_01",
+      "kind": "url",
+      "order": 2,
+      "sourceUrl": "file:///etc/passwd"
+    }
+  ],
+  "modalities": [
+    "image",
+    "text",
+    "url"
+  ],
+  "digestion": {
+    "status": "indexed",
+    "mode": "remote",
+    "failedSteps": [],
+    "updatedAt": "2026-11-20T14:02:19Z"
+  },
+  "headline": "Dark pricing page layout idea",
+  "summary": "A dark-mode SaaS pricing table to reuse for the landing page.",
+  "ocrText": "Starter $9 Pro $29 Team $79 Start free trial",
+  "visualDescription": "Dark-mode SaaS pricing table with three columns and a highlighted green CTA button.",
+  "visualMetadata": {
+    "dominantColors": [
+      "dark purple",
+      "emerald green",
+      "white"
+    ],
+    "hexPalette": [
+      "#2E1065",
+      "#10B981",
+      "#F8FAFC"
+    ],
+    "paletteShares": [
+      0.62,
+      0.11,
+      0.2
+    ],
+    "layoutTags": [
+      "pricing table",
+      "ui mockup",
+      "three columns"
+    ]
+  },
+  "linkArchives": [
+    {
+      "url": "https://example.com/pricing",
+      "title": "Example pricing",
+      "snapshotText": "Starter, Pro and Team plans...",
+      "bullets": [
+        "Three tiers with annual discount",
+        "Highlighted middle plan"
+      ]
+    }
+  ],
+  "contextStamp": {
+    "locationName": "Santo Domingo",
+    "weatherCondition": "rain",
+    "tempC": 27,
+    "dayOfWeek": "fri",
+    "timeOfDay": "10:02",
+    "utcOffsetMinutes": -240,
+    "timezone": "America/Santo_Domingo"
+  },
+  "moodProfile": {
+    "primaryVibe": "inspired",
+    "tags": [
+      "curious"
+    ]
+  },
+  "topicTags": [
+    "landing page",
+    "pricing",
+    "ui design"
+  ],
+  "entities": [
+    {
+      "type": "price",
+      "name": "Pro plan",
+      "value": "$29"
+    }
+  ],
+  "expiresAt": null,
+  "brainDumpParentId": null,
+  "userEdited": {
+    "headline": false,
+    "tags": false
+  }
+}

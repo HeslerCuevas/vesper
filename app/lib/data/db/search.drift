@@ -1,0 +1,27 @@
+-- Full-text index over every searchable field of a card (spec 01 Requirement 3.2).
+import 'tables.dart';
+-- A regular (self-contained) FTS5 table rather than external content: the text of
+-- one card is spread across cards, raw_inputs and JSON columns, so the repository
+-- writes the assembled document in the same transaction as the card. Keeping the
+-- content also lets snippet() and highlight() work for search hits (spec 04).
+CREATE VIRTUAL TABLE cards_fts USING fts5(
+  card_id UNINDEXED,
+  headline,
+  body,
+  transcript,
+  ocr,
+  snapshot,
+  tags,
+  entities,
+  stamp,
+  tokenize = 'unicode61 remove_diacritics 2'
+);
+
+CREATE INDEX cards_expires_at ON cards (expires_at) WHERE expires_at IS NOT NULL;
+CREATE INDEX cards_created_at ON cards (created_at);
+CREATE INDEX cards_last_interacted_at ON cards (last_interacted_at);
+CREATE INDEX raw_inputs_card ON raw_inputs (card_id);
+CREATE INDEX action_items_source ON action_items (source_card_id);
+CREATE INDEX action_items_due ON action_items (due_date) WHERE due_date IS NOT NULL;
+CREATE INDEX notifications_scheduled ON notifications (scheduled_for);
+CREATE INDEX dossier_mentions_card ON dossier_mentions (card_id);

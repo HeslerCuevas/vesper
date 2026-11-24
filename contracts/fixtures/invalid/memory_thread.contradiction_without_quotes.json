@@ -1,0 +1,9 @@
+{
+  "id": "thread_contra_01",
+  "sourceCardId": "card_today_framework",
+  "targetCardId": "card_old_framework",
+  "relationshipType": "contradiction",
+  "explanation": "Three months ago you said you hated Framework X; today you plan to build with it.",
+  "confidenceScore": 0.86,
+  "createdAt": "2026-11-23T15:05:00Z"
+}

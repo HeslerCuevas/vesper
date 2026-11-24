@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/common.schema.json",
+  "title": "Vesper shared definitions",
+  "description": "Value objects shared by every Vesper contract. Draft-07, 'definitions' only. The .invalid host is reserved and never fetched: validators preload every schema by $id.",
+  "definitions": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "dateTime": { "type": "string", "format": "date-time" },
+    "nullableDateTime": {
+      "oneOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+    },
+    "nonNegativeSeconds": { "type": "number", "minimum": 0 },
+    "unitInterval": { "type": "number", "minimum": 0, "maximum": 1 },
+    "hexColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "modality": {
+      "description": "Kind of raw input. Display badges (COMBO, TABLE) are derived in code.",
+      "type": "string",
+      "enum": ["text", "audio", "image", "url", "file"]
+    },
+    "vibe": {
+      "type": "string",
+      "enum": ["inspired", "stressed", "excited", "skeptical", "funny", "urgent", "reflective", "calm", "curious", "frustrated"]
+    },
+    "digestStep": {
+      "type": "string",
+      "enum": ["archivist", "seer", "medium", "chronomancer", "oracle", "embed", "context"]
+    },
+    "weatherCondition": {
+      "type": "string",
+      "enum": ["clear", "partly_cloudy", "cloudy", "fog", "drizzle", "rain", "snow", "thunderstorm"]
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "name"],
+      "properties": {
+        "type": { "type": "string", "enum": ["person", "place", "organization", "book", "tool", "price", "other"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "value": { "type": "string", "maxLength": 200 }
+      }
+    },
+    "contextStamp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dayOfWeek", "timeOfDay", "utcOffsetMinutes"],
+      "properties": {
+        "locationName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "weatherCondition": { "$ref": "#/definitions/weatherCondition" },
+        "tempC": { "type": "number", "minimum": -90, "maximum": 60 },
+        "dayOfWeek": { "type": "string", "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+        "timeOfDay": { "description": "Local wall-clock time, 24h.", "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+        "utcOffsetMinutes": { "type": "integer", "minimum": -840, "maximum": 840 },
+        "timezone": { "description": "IANA zone name when known.", "type": "string", "maxLength": 64 }
+      }
+    },
+    "moodProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primaryVibe", "tags"],
+      "properties": {
+        "primaryVibe": { "$ref": "#/definitions/vibe" },
+        "tags": { "type": "array", "items": { "$ref": "#/definitions/vibe" }, "uniqueItems": true, "maxItems": 5 }
+      }
+    },
+    "visualMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dominantColors", "hexPalette", "layoutTags"],
+      "properties": {
+        "dominantColors": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "maxItems": 8 },
+        "hexPalette": { "type": "array", "items": { "$ref": "#/definitions/hexColor" }, "maxItems": 8 },
+        "paletteShares": { "type": "array", "items": { "$ref": "#/definitions/unitInterval" }, "maxItems": 8 },
+        "layoutTags": { "type": "array", "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "maxItems": 12 }
+      }
+    },
+    "transcriptSegment": {
+      "description": "startSec < endSec is enforced in code (JSON Schema cannot compare fields).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "startSec", "endSec"],
+      "properties": {
+        "text": { "type": "string" },
+        "startSec": { "$ref": "#/definitions/nonNegativeSeconds" },
+        "endSec": { "$ref": "#/definitions/nonNegativeSeconds" }
+      }
+    },
+    "structuredTable": {
+      "description": "Every row has exactly headers.length cells (enforced in code). Unknown values are '—'.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["headers", "rows"],
+      "properties": {
+        "headers": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 12 },
+        "rows": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 50,
+          "items": { "type": "array", "items": { "type": "string" }, "minItems": 2, "maxItems": 12 }
+        }
+      }
+    },
+    "audioSlice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["startSec", "endSec"],
+      "properties": {
+        "startSec": { "$ref": "#/definitions/nonNegativeSeconds" },
+        "endSec": { "$ref": "#/definitions/nonNegativeSeconds" }
+      }
+    },
+    "neighborSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "headline", "createdAt"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "headline": { "type": "string", "maxLength": 200 },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "$ref": "#/definitions/dateTime" },
+        "entities": { "type": "array", "items": { "$ref": "#/definitions/entity" }, "maxItems": 20 }
+      }
+    }
+  }
+}

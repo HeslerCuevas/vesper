@@ -1,0 +1,18 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          sql:
+            dialect: sqlite
+            options:
+              version: "3.45"
+              modules:
+                - fts5
+          store_date_time_values_as_text: false
+          # `dart run drift_dev make-migrations` snapshots each schema version here and
+          # generates migration tests (spec 01 task 4.5).
+          databases:
+            vesper: lib/data/db/vesper_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/

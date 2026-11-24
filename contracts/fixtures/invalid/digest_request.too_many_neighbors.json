@@ -1,0 +1,56 @@
+{
+  "cardId": "card_bd_master",
+  "contentHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "capturedAt": "2026-11-02T18:25:00Z",
+  "timezone": "America/Santo_Domingo",
+  "utcOffsetMinutes": -240,
+  "modalities": [
+    "audio"
+  ],
+  "urls": [],
+  "mediaKeys": [],
+  "audio": {
+    "key": "uploads/abc/master.m4a",
+    "durationSec": 312.4,
+    "brainDump": true
+  },
+  "neighbors": [
+    {
+      "id": "card_old_apartments",
+      "headline": "Apartment hunting budget",
+      "createdAt": "2026-10-01T12:00:00Z"
+    },
+    {
+      "id": "card_old_apartments",
+      "headline": "Apartment hunting budget",
+      "createdAt": "2026-10-01T12:00:00Z"
+    },
+    {
+      "id": "card_old_apartments",
+      "headline": "Apartment hunting budget",
+      "createdAt": "2026-10-01T12:00:00Z"
+    },
+    {
+      "id": "card_old_apartments",
+      "headline": "Apartment hunting budget",
+      "createdAt": "2026-10-01T12:00:00Z"
+    },
+    {
+      "id": "card_old_apartments",
+      "headline": "Apartment hunting budget",
+      "createdAt": "2026-10-01T12:00:00Z"
+    },
+    {
+      "id": "card_old_apartments",
+      "headline": "Apartment hunting budget",
+      "createdAt": "2026-10-01T12:00:00Z"
+    }
+  ],
+  "steps": [
+    "medium",
+    "archivist",
+    "chronomancer",
+    "oracle",
+    "embed"
+  ]
+}

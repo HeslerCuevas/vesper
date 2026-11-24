@@ -1,0 +1,51 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'app/providers.dart';
+import 'app/vesper_app.dart';
+import 'data/db/connection.dart';
+import 'data/media/media_files.dart';
+import 'data/settings/settings_repository.dart';
+import 'fx/mist_veil.dart';
+import 'fx/shader_cache.dart';
+import 'perf/perf_harness.dart';
+import 'theme/font_licenses.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  registerFontLicenses();
+
+  if (vesperPerf && perfScene == 'baseline') {
+    runApp(const PerfBaselineApp());
+    unawaited(PerfRun(null).start());
+    return;
+  }
+
+  final db = openVesperDatabase();
+  final settings = await loadSettings(SettingsRepository(db));
+  final files = await defaultMediaFileBackend();
+  // Compile the mist shader before the first frame; if it fails the cards use the
+  // fallback painter and the failure is logged once.
+  final shaders = ShaderCache();
+  await shaders.preload(VesperShaders.mist);
+
+  final container = ProviderContainer(
+    overrides: [
+      databaseProvider.overrideWithValue(db),
+      initialSettingsProvider.overrideWithValue(settings),
+      mediaFilesProvider.overrideWithValue(files),
+      shaderCacheProvider.overrideWithValue(shaders),
+    ],
+  );
+
+  // First run: an empty vault gets the bundled Guest Vault, with no sign-up. A failure
+  // is logged and leaves an empty vault; the app still works.
+  await container.read(seedImporterProvider).importIfEmpty();
+
+  if (vesperPerf) await seedPerfCards(container);
+
+  runApp(UncontrolledProviderScope(container: container, child: const VesperApp()));
+  if (vesperPerf) unawaited(PerfRun(container).start());
+}

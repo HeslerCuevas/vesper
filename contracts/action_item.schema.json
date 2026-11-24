@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/action_item.schema.json",
+  "title": "ActionItem",
+  "description": "A unified calendar / to-do / reminder entry extracted from a card (SRS 6.1). State changes only through the vesper_core reducer (spec 05).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "sourceCardId", "title", "contextSnippet", "dueDate", "status", "isGoal", "microSteps", "origin", "createdAt", "updatedAt"],
+  "properties": {
+    "id": { "$ref": "common.schema.json#/definitions/id" },
+    "sourceCardId": { "$ref": "common.schema.json#/definitions/id" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+    "contextSnippet": { "type": "string", "maxLength": 400 },
+    "dueDate": { "$ref": "common.schema.json#/definitions/nullableDateTime" },
+    "dueGranularity": { "type": "string", "enum": ["day", "time"] },
+    "status": { "type": "string", "enum": ["open", "completed", "dismissed", "snoozed"] },
+    "snoozedUntil": { "$ref": "common.schema.json#/definitions/nullableDateTime" },
+    "completedAt": { "$ref": "common.schema.json#/definitions/nullableDateTime" },
+    "isGoal": { "type": "boolean" },
+    "microSteps": { "type": "array", "items": { "$ref": "#/definitions/microStep" }, "maxItems": 5 },
+    "origin": { "type": "string", "enum": ["scribe", "chronomancer", "user"] },
+    "appliedCommandIds": {
+      "description": "Bounded idempotency log (most recent 64) used by the reducer.",
+      "type": "array",
+      "items": { "$ref": "common.schema.json#/definitions/id" },
+      "maxItems": 64
+    },
+    "createdAt": { "$ref": "common.schema.json#/definitions/dateTime" },
+    "updatedAt": { "$ref": "common.schema.json#/definitions/dateTime" }
+  },
+  "definitions": {
+    "microStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "estimatedMinutes", "scheduledSlot", "completed"],
+      "properties": {
+        "id": { "$ref": "common.schema.json#/definitions/id" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "estimatedMinutes": { "type": "integer", "const": 10 },
+        "scheduledSlot": { "$ref": "common.schema.json#/definitions/nullableDateTime" },
+        "completed": { "type": "boolean" }
+      }
+    }
+  }
+}

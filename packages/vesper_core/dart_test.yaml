@@ -1,0 +1,4 @@
+tags:
+  pbt:
+    # Property-based suites (kiri_check). Run alone with `dart test --tags pbt`.
+    timeout: 3x
