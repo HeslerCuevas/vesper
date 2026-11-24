@@ -28,10 +28,19 @@
 - `submit()` builds a `CaptureDraft`, calls `CardRepository.insertCapture(draft)` and
   clears the draft. It never awaits network calls. The draft persists in `settings` on
   every change (debounced 300 ms).
-- Paste/drop on web: `super_clipboard` for image paste, `desktop_drop` for drag-and-drop.
-  Text paste stays native.
+- Paste/drop on web: lightweight `package:web` DOM listeners (`paste`, `dragover`, `drop`)
+  registered on `document` while the capture surface is mounted, plus `file_picker` on
+  every platform. **Do not add `super_clipboard` or `desktop_drop`**: `super_clipboard`
+  pulls in `super_native_extensions` (Rust build, fragile on Windows and WASM). The DOM
+  layer sits behind a `WebInputBridge` interface with a conditional-import stub so
+  native builds and VM tests never import `package:web`. Text paste stays native.
 - Recording: `record` package, AAC (m4a) on mobile and Opus/WebM on web, 16 kHz mono,
-  amplitude stream every 50 ms. Hold-to-record uses `GestureDetector`
+  amplitude stream every 50 ms. **MIME normalization:** `MediaMime.normalize` lower-cases
+  the type and strips parameters (`audio/webm;codecs=opus` becomes `audio/webm`). The
+  normalized value is the one stored on the `MediaRef`, signed into the presigned PUT and
+  sent as the `Content-Type` header, so they match byte for byte. Transcribe's
+  `MediaFormat` is derived from it (`audio/webm` -> `webm`, `audio/mp4` and `audio/m4a`
+  -> `mp4`). Hold-to-record uses `GestureDetector`
   `onLongPressStart/End/MoveUpdate` (cancel when the finger slides more than 80 dp
   away). Pointer devices use toggle mode.
 - Haptics: `mediumImpact` on start, `lightImpact` on send, `selectionClick` on cancel.
@@ -50,6 +59,22 @@
 The context stamp runs **after** commit: `ContextStamper` gets the position
 (`geolocator`, low accuracy, 8 s timeout), calls `/v1/context`, and patches the card.
 On failure it does nothing.
+
+### Card presentation (Phase 1 design system alignment)
+
+The resting Index Card stays calm and stays inside `design_rules_test.dart`
+(no all-caps labels, no pills, no colored outlines, no middots):
+
+- **Divining.** While `digestionStatus = divining` the card shows one sentence-case
+  `Divining...` line in muted stone with the slow opacity pulse from `ux-guardrails.md`.
+  It disappears once the card is indexed. There is no permanent `Indexed` badge and no
+  `COMBO` or `TABLE` badge, and no per-modality pills.
+- **Modality, combo and table.** These live in the detail drawer as plain sentence-case
+  rows ("Text, image and voice note", "Comparison table"). On the card itself, at most one
+  restrained monochrome Lucide icon from `VesperIcons` (for a combo or a table) in
+  `textSecondary`.
+- The capture bar and dock follow `docs/mockups/vesper-refined.html` and use
+  `VesperIcons` only.
 
 ### OutboxWorker
 
@@ -73,6 +98,11 @@ Oracle input needs the nearest existing cards. The worker calls `/v1/embed` for 
 card's provisional text first, ranks local embeddings by cosine similarity, sends the
 top 5 neighbor summaries (`id`, `headline`, `summary`, `createdAt`, `entities`) inside
 the digest request, and the final embedding replaces the provisional one.
+
+**Empty-text guard.** A voice-only or image-only capture has no provisional text. In that
+case the worker skips the provisional `/v1/embed` call entirely and sends `neighbors: []`.
+It never sends an empty or whitespace-only string to Titan V2 (which rejects it). The
+guard is on trimmed text, so a capture whose only text is whitespace is treated the same.
 
 ## Scribe (`vesper_core/src/scribe/`)
 
@@ -112,7 +142,7 @@ crew/
   schemas/<agent>.output.schema.json                      # forced tool-use input schemas
   fixtures/<agent>/*.json                                 # golden inputs + expected key fields
   evals/run.ts                                            # npm run eval
-  seed/guest_vault.source.yaml                            # human-authored demo captures
+  seed/export-source.dart                                # runs the Phase 1 Dart seed definitions, writes seed/guest_vault.source.json (generated, not hand-edited)
   seed/build.ts                                           # npm run seed → app/assets/seed/guest_vault.json
 ```
 
@@ -147,12 +177,28 @@ backend/
   test/                          # vitest + fast-check
 ```
 
+- **Seed source of truth.** The demo captures are the typed Dart definitions from Phase 1
+  (`packages/vesper_core/tool/seed/guest_vault_source.dart`). A small export step
+  (`dart run tool/export_seed_source.dart`) serializes them to
+  `crew/seed/guest_vault.source.json` (generated, git-ignored or committed as a build
+  artifact, never edited by hand), and `build.ts` reads that JSON. There is no separate
+  `guest_vault.source.yaml`, so the app's offline seed and the crew-digested seed cannot drift.
+- **CDK CORS and IAM.** The media bucket has a CORS rule allowing `PUT`, `GET` and `HEAD`
+  from the app origins (the CloudFront domain and `http://localhost:*` for dev) with
+  `Content-Type` in the allowed headers and `ETag` exposed. The HTTP API has its own CORS
+  config (`POST`, `GET`, `OPTIONS`; headers `content-type`). Lambda roles that call
+  Bedrock get `bedrock:InvokeModel` (and `InvokeModelWithResponseStream`) on both
+  `arn:aws:bedrock:*::foundation-model/*` and
+  `arn:aws:bedrock:<region>:<account>:inference-profile/*`, because Sonnet 4.5 and Haiku
+  4.5 are invoked through cross-region inference profiles that fan out to foundation
+  models in other regions.
 - **Jobs table** (DynamoDB, on-demand): `pk = job#<id>`, `status`, `steps{}`, `result`,
   `ttl = +24 h`. The idempotency item is `pk = idem#<cardId>#<hash>` → jobId.
 - **Quota**: `pk = quota#<ipHash>#<yyyymmdd>`, atomic counter, `ttl = +48 h`. Defaults
   are 60 digests, 200 embeds and 30 synth/compile per IP per day. The IP is hashed with
   a salt from SSM.
-- **Transcribe**: the Conductor starts a job on the uploaded S3 object with word
+- **Transcribe**: the Conductor derives `MediaFormat` from the normalized MIME type
+  (`audio/webm` -> `webm`, `audio/mp4` -> `mp4`), starts a job on the uploaded S3 object with word
   timestamps, waits for it (polling inside the conductor, 15-minute Lambda limit), and
   reads the JSON result from the output bucket prefix.
 - **SSRF-safe fetch**: resolve DNS, reject private/loopback/link-local/CGNAT/metadata

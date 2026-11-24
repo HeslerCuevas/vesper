@@ -60,12 +60,13 @@ capture feels as fast as messaging myself.
 #### Acceptance Criteria
 
 1. WHEN a capture is submitted THE system SHALL persist the card and render it at the top
-   of the stream in under 50 ms, showing the raw input and a non-blocking "Divining…"
-   shimmer badge.
+   of the stream in under 50 ms, showing the raw input and a quiet, non-blocking
+   "Divining..." status line (sentence case, muted stone, slow opacity pulse; never a
+   badge, pill or shimmer bar).
 2. THE UI SHALL never block input, navigation or scrolling while uploads or digestion run.
 3. WHEN digestion completes THE card SHALL update in place (headline, preview, badges,
-   chips), the badge SHALL change to "Indexed", and the crystal chime SHALL play if audio
-   is on.
+   chips), the "Divining..." line SHALL disappear (there is no permanent "Indexed" badge
+   on a resting card), and the crystal chime SHALL play if audio is on.
 
 ### Requirement 3: Multi-modal combo drops
 
@@ -76,8 +77,10 @@ together, so that context stays attached to what it explains.
 #### Acceptance Criteria
 
 1. WHEN a capture contains more than one raw input (any mix of text, URLs, images, files
-   and one voice clip) THE system SHALL store them as ONE card with ordered raw inputs and
-   the `COMBO` badge, plus a badge per modality.
+   and one voice clip) THE system SHALL store them as ONE card with ordered raw inputs. The
+   combo and its modalities SHALL be shown in the detail drawer (and at most as a single
+   restrained monochrome Lucide icon on the card), never as all-caps badges or per-modality
+   pills on a resting Index Card.
 2. THE digestion pipeline SHALL digest the bundle jointly, so that the caption or voice
    explanation informs the headline, tags and tasks of the whole card.
 
@@ -112,7 +115,7 @@ things and get separate cards, so that one walk-and-talk becomes organized notes
 1. THE capture surface SHALL offer a Brain Dump toggle that records continuously for up
    to 10 minutes, with an elapsed timer and a live waveform.
 2. WHEN a Brain Dump stops THE system SHALL insert one master card immediately
-   ("Divining…"), and after digestion SHALL create N child cards, one per detected topic,
+   ("Divining..."), and after digestion SHALL create N child cards, one per detected topic,
    each linked via `brainDumpParentId` and holding `{startSec, endSec}` into the master
    audio.
 3. FOR every child slice THE system SHALL guarantee `0 ≤ startSec < endSec ≤ totalDuration`,
@@ -129,8 +132,9 @@ that I can scan my own verbal research.
 #### Acceptance Criteria
 
 1. WHEN a voice or text capture compares two or more options across one or more
-   attributes THE digestion pipeline SHALL produce `structuredTable {headers, rows}` and
-   add the `TABLE` badge.
+   attributes THE digestion pipeline SHALL produce `structuredTable {headers, rows}`. The
+   table is shown in the detail drawer, and the card MAY carry one restrained monochrome
+   Lucide table icon, never an all-caps `TABLE` badge.
 2. THE table SHALL have at least 2 columns and 2 rows, rows SHALL have exactly
    `headers.length` cells, and unknown values SHALL be "—" rather than invented values.
 3. THE card SHALL keep the transcript and playable audio alongside the table.
@@ -239,5 +243,7 @@ the real crew, so that demo data reflects what the product actually does.
    expected dates, table shape, contradiction detected).
 2. WHEN a prompt changes THE eval report SHALL be regenerated and committed. A drop in
    schema validity below 100% SHALL fail the run.
-3. THE seed build script SHALL run the crew over `crew/seed/guest_vault.source.yaml` and
-   write `app/assets/seed/guest_vault.json`, including embeddings.
+3. THE seed build script SHALL run the crew over the Phase 1 typed Dart seed definitions
+   (`packages/vesper_core/tool/seed/guest_vault_source.dart`, exported to JSON by a small
+   export step) and write `app/assets/seed/guest_vault.json`, including embeddings. There
+   SHALL be no second hand-maintained `guest_vault.source.yaml`.
