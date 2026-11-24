@@ -3,16 +3,16 @@
 Target window: **Nov 26 – Nov 27, 2026**. Depends on spec 01 tasks 1–4 and 7. Each
 top-level task ends with a commit pushed to `develop`.
 
-- [ ] 1. Scribe in `vesper_core`
-  - [ ] 1.1 `UrlExtractor` with unit tables
+- [x] 1. Scribe in `vesper_core`
+  - [x] 1.1 `UrlExtractor` with unit tables
     - _Requirements: 8.1_
-  - [ ] 1.2 `TemporalResolver` (absolute, relative and times; capture-instant + timezone aware)
+  - [x] 1.2 `TemporalResolver` (absolute, relative and times; capture-instant + timezone aware)
     - _Requirements: 8.1_
-  - [ ] 1.3 PBT **P7**: resolution ≥ capture date, correct weekday, independent of time of day, DST-safe
+  - [x] 1.3 PBT **P7**: resolution ≥ capture date, correct weekday, independent of time of day, DST-safe
     - _Requirements: 8.1_
-  - [ ] 1.4 `ExpiryIntentDetector`, plus a property that appending text with no expiry intent never creates an expiry
+  - [x] 1.4 `ExpiryIntentDetector`, plus a property that appending text with no expiry intent never creates an expiry
     - _Requirements: 8.2_
-  - [ ] 1.5 `LocalHeuristics` (fallback headline, keyword tags, imperative to-dos) and a < 10 ms benchmark
+  - [x] 1.5 `LocalHeuristics` (fallback headline, keyword tags, imperative to-dos) and a < 10 ms benchmark
     - _Requirements: 8.3, 8.4_
 
 - [ ] 2. Capture surface
