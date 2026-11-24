@@ -15,16 +15,16 @@ top-level task ends with a commit pushed to `develop`.
   - [x] 1.5 `LocalHeuristics` (fallback headline, keyword tags, imperative to-dos) and a < 10 ms benchmark
     - _Requirements: 8.3, 8.4_
 
-- [ ] 2. Capture surface
-  - [ ] 2.1 `CaptureController` with draft persistence and attachments in `MediaStore`
+- [x] 2. Capture surface
+  - [x] 2.1 `CaptureController` with draft persistence and attachments in `MediaStore`
     - _Requirements: 1.1, 1.6_
-  - [ ] 2.2 Capture bar (medium+) and bottom dock (compact, keyboard-aware); `Enter`/`Shift+Enter`; send button
+  - [x] 2.2 Capture bar (medium+) and bottom dock (compact, keyboard-aware); `Enter`/`Shift+Enter`; send button
     - _Requirements: 1.2, 1.3_
-  - [ ] 2.3 Web paste (images) and drag-and-drop (images/PDFs) via `package:web` DOM listeners (`paste`, `dragover`, `drop`) behind a `WebInputBridge` with a native stub, plus `file_picker` on all platforms. Do NOT add `super_clipboard` / `desktop_drop` (Rust build and WASM issues)
+  - [x] 2.3 Web paste (images) and drag-and-drop (images/PDFs) via `package:web` DOM listeners (`paste`, `dragover`, `drop`) behind a `WebInputBridge` with a native stub, plus `file_picker` on all platforms. Do NOT add `super_clipboard` / `desktop_drop` (Rust build and WASM issues)
     - _Requirements: 1.1_
-  - [ ] 2.4 Recorder service (`record`) with the amplitude stream; hold-to-record (cancel on slide) and click-toggle; haptics; inline hint when permission is denied. Normalize the recorded MIME (`audio/webm;codecs=opus` -> `audio/webm`) via `MediaMime.normalize` before storing, so presigned PUT `Content-Type` matches exactly
+  - [x] 2.4 Recorder service (`record`) with the amplitude stream; hold-to-record (cancel on slide) and click-toggle; haptics; inline hint when permission is denied. Normalize the recorded MIME (`audio/webm;codecs=opus` -> `audio/webm`) via `MediaMime.normalize` before storing, so presigned PUT `Content-Type` matches exactly
     - _Requirements: 1.4, 1.5, 1.7_
-  - [ ] 2.5 Live EVP waveform painter for recording (reused by spec 03 playback)
+  - [x] 2.5 Live EVP waveform painter for recording (reused by spec 03 playback)
     - _Requirements: 1.4_
 
 - [x] 3. Optimistic insertion and combo cards

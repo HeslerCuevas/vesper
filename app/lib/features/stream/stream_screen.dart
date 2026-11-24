@@ -7,6 +7,7 @@ import 'package:vesper_core/vesper_core.dart';
 import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
 import '../../fx/lantern.dart';
+import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
@@ -32,22 +33,11 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
   bool _searchOpen = false;
   bool _autoSelected = false;
 
-  /// The phone's Capture button: bring the capture card into view, then focus it. The
-  /// card is the last, lazily built sliver, so scroll to the end first.
-  Future<void> _jumpToCapture() async {
-    final controller = PrimaryScrollController.maybeOf(context);
-    if (controller != null && controller.hasClients) {
-      // The end moves while rows build, so go there twice.
-      for (var i = 0; i < 2; i++) {
-        await controller.animateTo(
-          controller.position.maxScrollExtent,
-          duration: VesperMetrics.standard,
-          curve: VesperMetrics.standardCurve,
-        );
-      }
-    }
-    if (mounted) ref.read(captureFocusNodeProvider).requestFocus();
-  }
+  static const _dockReserve = 76.0;
+  static const _barReserve = 100.0;
+
+  /// The phone's Capture button: put the cursor in the dock, which is always on screen.
+  void _jumpToCapture() => ref.read(captureFocusNodeProvider).requestFocus();
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +72,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
             SliverPadding(padding: EdgeInsets.fromLTRB(side, top, side, bottom), sliver: sliver);
 
         final rowCount = (list.length / bp.columns).ceil();
-        return LanternLayer(
+        final scroll = LanternLayer(
           child: CustomScrollView(
             primary: true,
             slivers: [
@@ -202,13 +192,45 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                 ),
               pad(
                 SliverToBoxAdapter(
-                  child: compact ? const InlineCaptureCard() : const QuickCaptureBar(),
+                  child: compact ? const Center(child: PrivacyLine()) : const SizedBox.shrink(),
                 ),
-                // Phones leave room for the translucent bottom bar.
-                bottom: compact ? viewInsets.bottom + 96 : VesperMetrics.s10,
+                // Room for the docked capture surface (and, on phones, the bottom bar).
+                bottom: compact
+                    ? viewInsets.bottom + 96 + _dockReserve
+                    : VesperMetrics.s10 + _barReserve,
               ),
             ],
           ),
+        );
+
+        // The capture surface is docked to the stream, not scrolled with it (Requirement
+        // 1.2): a dock above the bottom bar on phones, a bar at the bottom of the pane
+        // on wider layouts.
+        // A solid canvas band sits behind the surface so cards scroll under it cleanly
+        // instead of showing around its edges.
+        return Stack(
+          children: [
+            Positioned.fill(child: scroll),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: compact ? viewInsets.bottom : 0,
+              child: ColoredBox(
+                color: VesperColors.canvas,
+                child: Padding(
+                  padding: compact
+                      ? const EdgeInsets.fromLTRB(
+                          VesperMetrics.s3,
+                          VesperMetrics.s2,
+                          VesperMetrics.s3,
+                          VesperMetrics.s2,
+                        )
+                      : EdgeInsets.fromLTRB(side, VesperMetrics.s3, side, VesperMetrics.s6),
+                  child: CaptureSurface(dock: compact),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );

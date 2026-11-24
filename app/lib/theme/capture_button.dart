@@ -14,6 +14,7 @@ class CaptureButton extends StatelessWidget {
     this.height = VesperMetrics.searchHeight,
     this.expand = false,
     this.label = 'Capture',
+    this.iconOnly = false,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class CaptureButton extends StatelessWidget {
   /// Fill the available width (phone capture card).
   final bool expand;
   final String label;
+
+  /// A square, icon-only button (the phone dock). The label stays as its accessible name.
+  final bool iconOnly;
 
   @override
   Widget build(BuildContext context) {
@@ -35,10 +39,10 @@ class CaptureButton extends StatelessWidget {
           VesperColors.canvas.withValues(alpha: state.pressed ? 0.18 : 0),
           VesperColors.accentFill,
         );
-        return AnimatedContainer(
+        final button = AnimatedContainer(
           duration: VesperMetrics.micro,
           height: height,
-          padding: const EdgeInsets.symmetric(horizontal: VesperMetrics.s4),
+          padding: EdgeInsets.symmetric(horizontal: iconOnly ? 0 : VesperMetrics.s4),
           decoration: BoxDecoration(
             color: fill,
             borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
@@ -52,17 +56,21 @@ class CaptureButton extends StatelessWidget {
                 size: VesperMetrics.iconSmall,
                 color: VesperColors.onAccentFill,
               ),
-              const SizedBox(width: VesperMetrics.s2),
-              Text(
-                label,
-                style: type.label.copyWith(
-                  color: VesperColors.onAccentFill,
-                  fontWeight: FontWeight.w600,
+              if (!iconOnly) ...[
+                const SizedBox(width: VesperMetrics.s2),
+                Text(
+                  label,
+                  style: type.label.copyWith(
+                    color: VesperColors.onAccentFill,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         );
+        // A fixed width outside the animated box, so switching layouts never tweens it.
+        return iconOnly ? SizedBox(width: height, child: button) : button;
       },
     );
   }

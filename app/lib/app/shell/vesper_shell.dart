@@ -38,10 +38,13 @@ class VesperShell extends ConsumerWidget {
         return Scaffold(
           extendBody: true,
           body: content,
-          bottomNavigationBar: VesperBottomNav(
-            currentIndex: index < VesperSections.bottomBar.length ? index : -1,
-            onSelect: _go,
-          ),
+          // The capture dock rises with the keyboard; the bar steps aside meanwhile.
+          bottomNavigationBar: MediaQuery.viewInsetsOf(context).bottom > 0
+              ? null
+              : VesperBottomNav(
+                  currentIndex: index < VesperSections.bottomBar.length ? index : -1,
+                  onSelect: _go,
+                ),
         );
       case Breakpoint.medium:
         return Scaffold(

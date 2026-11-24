@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper/app/providers.dart';
 import 'package:vesper/app/router.dart';
+import 'package:vesper/app/shell/bottom_nav.dart';
 import 'package:vesper/app/shell/vesper_shell.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
@@ -259,54 +260,60 @@ void main() {
       expect(size.width, closeTo(label.width, 1));
     });
 
-    stream('phones have a Capture button in the top bar that focuses the capture card', (
-      tester,
-    ) async {
+    stream('phones have a Capture button in the top bar that focuses the dock', (tester) async {
       await _pumpStream(tester, screen: TestScreen.phone);
       final button = find.byWidgetPredicate((w) => w is QuietIconButton && w.filled);
       expect(button, findsOneWidget);
       await tester.tap(button);
-      for (var i = 0; i < 8; i++) {
-        await tester.pump(const Duration(milliseconds: 150));
-      }
-      expect(find.byType(InlineCaptureCard), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.byType(CaptureSurface), findsOneWidget);
       final container = ProviderScope.containerOf(tester.element(find.byType(VesperShell)));
       expect(container.read(captureFocusNodeProvider).hasFocus, isTrue);
     });
 
-    stream('phones end the stream with the inline capture card', (tester) async {
+    stream('phones dock the capture surface above the bottom bar, always on screen', (
+      tester,
+    ) async {
+      await _pumpStream(tester, screen: TestScreen.phone);
+      final dock = find.byType(CaptureSurface);
+      expect(dock, findsOneWidget);
+      expect(tester.widget<CaptureSurface>(dock).dock, isTrue);
+      expect(find.text('Write a memory'), findsOneWidget);
+      // Scrolling the stream does not move the dock.
+      final before = tester.getTopLeft(dock);
+      await tester.drag(find.byType(CustomScrollView).first, const Offset(0, -300));
+      await tester.pump();
+      expect(tester.getTopLeft(dock), before);
+      // It sits above the bottom bar, not under it.
+      final nav = find.byType(VesperBottomNav);
+      expect(tester.getBottomLeft(dock).dy, lessThanOrEqualTo(tester.getTopLeft(nav).dy));
+    });
+
+    stream('the privacy line is stated once, at the end of the phone stream', (tester) async {
       await _pumpStream(tester, screen: TestScreen.phone);
       await tester.dragUntilVisible(
-        find.text('A thought worth keeping'),
+        find.text('Saved privately on this device'),
         find.byType(CustomScrollView).first,
         const Offset(0, -300),
       );
-      expect(find.byType(InlineCaptureCard), findsOneWidget);
-      expect(find.text('Write a memory in a sentence'), findsOneWidget);
       expect(find.text('Saved privately on this device'), findsOneWidget);
-      expect(find.byType(QuickCaptureBar), findsNothing);
     });
 
-    stream('desktop has the quick-capture bar and a Capture button on top', (tester) async {
+    stream('desktop has the capture bar docked to the stream and a Capture button on top', (
+      tester,
+    ) async {
       await _pumpStream(tester);
-      expect(find.byType(QuickCaptureBar), findsOneWidget);
-      expect(find.byType(InlineCaptureCard), findsNothing);
+      expect(tester.widget<CaptureSurface>(find.byType(CaptureSurface)).dock, isFalse);
       expect(find.text('Capture'), findsNWidgets(2));
       expect(find.text('Search memories'), findsOneWidget);
     });
 
     stream('the capture field takes typed text', (tester) async {
       await _pumpStream(tester, screen: TestScreen.phone);
-      await tester.dragUntilVisible(
-        find.byType(InlineCaptureCard),
-        find.byType(CustomScrollView).first,
-        const Offset(0, -300),
-      );
       await tester.enterText(find.byType(TextField).last, 'remember the milk');
       expect(find.text('remember the milk'), findsOneWidget);
     });
   });
-
   group('greeting', () {
     stream('desktop greets by time of day with no name', (tester) async {
       await _pumpStream(tester);
