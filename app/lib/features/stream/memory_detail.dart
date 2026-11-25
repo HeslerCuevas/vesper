@@ -9,9 +9,11 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import '../playback/playback_controller.dart';
 import 'card_text.dart';
 import 'quiet_timestamp.dart';
 import 'stream_providers.dart';
+import 'structured_table_view.dart';
 import 'waveform_bars.dart';
 
 /// A memory read in full: quiet timestamp, serif title, the whole text, an optional
@@ -102,26 +104,20 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                 const Divider(),
                 const SizedBox(height: VesperMetrics.s5),
                 if (isVoiceCard(card)) ...[
-                  Row(
-                    children: [
-                      const Icon(
-                        VesperIcons.voice,
-                        size: VesperMetrics.iconMedium,
-                        color: VesperColors.textSecondary,
-                      ),
-                      const SizedBox(width: VesperMetrics.s3),
-                      Flexible(child: WaveformBars(heights: waveformHeights(card.id, count: 36))),
-                    ],
-                  ),
+                  _VoiceRow(card: card),
                   const SizedBox(height: VesperMetrics.s5),
+                ],
+                if (brainDumpSentence(card) case final slice?) ...[
+                  Text(slice, style: type.caption),
+                  const SizedBox(height: VesperMetrics.s3),
                 ],
                 if (comboSentence(card) case final combo?) ...[
                   Text(combo, style: type.caption),
                   const SizedBox(height: VesperMetrics.s3),
                 ],
-                if (tableSentence(card) case final table?) ...[
-                  Text(table, style: type.caption),
-                  const SizedBox(height: VesperMetrics.s3),
+                if (card.structuredTable case final table?) ...[
+                  StructuredTableView(table: table),
+                  const SizedBox(height: VesperMetrics.s5),
                 ],
                 if (failedStepsSentence(card) case final unfinished?) ...[
                   Text(unfinished, style: type.caption),
@@ -171,6 +167,43 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
           child: const Divider(),
         ),
         _PinRow(card: card, padding: widget.padding),
+      ],
+    );
+  }
+}
+
+/// The voice note: its waveform and one Play control. A Brain Dump child plays only its
+/// slice of the master recording (Requirement 5.4).
+class _VoiceRow extends ConsumerWidget {
+  const _VoiceRow({required this.card});
+
+  final MemoryCard card;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final playback = ref.watch(playbackControllerProvider);
+    final playing = playback.isPlaying(card.id);
+    final isSlice = card.audioSlice != null;
+    final playable = voiceInputOf(card) != null;
+    return Row(
+      children: [
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: WaveformBars(
+              heights: waveformHeights(card.id, count: 36),
+              progress: playing ? playback.progress : 0,
+            ),
+          ),
+        ),
+        const SizedBox(width: VesperMetrics.s3),
+        QuietButton(
+          label: playing ? 'Stop' : (isSlice ? 'Play this part' : 'Play'),
+          icon: playing ? VesperIcons.pause : VesperIcons.play,
+          onPressed: playable
+              ? () => ref.read(playbackControllerProvider.notifier).toggle(card)
+              : null,
+        ),
       ],
     );
   }

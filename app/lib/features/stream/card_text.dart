@@ -112,6 +112,19 @@ String? comboSentence(MemoryCard card) {
   return 'Kept as $list.';
 }
 
+/// A Brain Dump child says which part of the recording it is, as one plain sentence
+/// ("A part of a Brain Dump, 0:42 to 1:15."). Null for any other card.
+String? brainDumpSentence(MemoryCard card) {
+  final slice = card.audioSlice;
+  if (card.brainDumpParentId == null || slice == null) return null;
+  String clock(double sec) {
+    final s = sec.floor();
+    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+  }
+
+  return 'A part of a Brain Dump, ${clock(slice.startSec)} to ${clock(slice.endSec)}.';
+}
+
 /// "A comparison table" row text for the drawer, or null.
 String? tableSentence(MemoryCard card) {
   final table = card.structuredTable;

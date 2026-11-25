@@ -42,6 +42,9 @@ class CaptureState {
 
   bool get recording => phase != RecordingPhase.idle;
 
+  /// The long continuous mode: up to 10 minutes, split into one card per topic.
+  bool get brainDump => phase == RecordingPhase.brainDump;
+
   /// Something to send: text, a file, or a recording in progress (which sends on stop).
   bool get canSend => recording || text.trim().isNotEmpty || attachments.isNotEmpty;
 
@@ -101,6 +104,9 @@ class CaptureController extends Notifier<CaptureState> {
   StreamSubscription<double>? _amplitudeSub;
   DateTime? _recordingStartedAt;
   bool _sending = false;
+
+  /// The recording being sent is a Brain Dump (set while it stops, read by [submit]).
+  bool _sendingBrainDump = false;
 
   @override
   CaptureState build() {
@@ -196,7 +202,11 @@ class CaptureController extends Notifier<CaptureState> {
 
   /// Starts recording. [toggle] is the click-to-start, click-to-stop mode of pointer
   /// devices; otherwise the caller holds the button ([RecordingPhase.holding]).
-  Future<void> startRecording({bool toggle = false}) async {
+  ///
+  /// [brainDump] is the long continuous mode (Requirement 5.1): always click to start and
+  /// click to stop, shows the elapsed time and the live waveform, and ends by itself at
+  /// [maxRecording].
+  Future<void> startRecording({bool toggle = false, bool brainDump = false}) async {
     if (state.recording) return;
     final recorder = ref.read(recorderServiceProvider);
     final bool allowed;
@@ -222,7 +232,9 @@ class CaptureController extends Notifier<CaptureState> {
     ref.read(hapticsProvider).recordingStarted();
     _recordingStartedAt = clock.now();
     state = state.copyWith(
-      phase: toggle ? RecordingPhase.toggled : RecordingPhase.holding,
+      phase: brainDump
+          ? RecordingPhase.brainDump
+          : (toggle ? RecordingPhase.toggled : RecordingPhase.holding),
       elapsed: Duration.zero,
       amplitudes: const [],
       clearNotice: true,
@@ -260,6 +272,7 @@ class CaptureController extends Notifier<CaptureState> {
   Future<String?> finishRecording() async {
     if (!state.recording) return null;
     final recorder = ref.read(recorderServiceProvider);
+    final wasBrainDump = state.brainDump;
     _stopTimers();
     state = state.copyWith(phase: RecordingPhase.idle, elapsed: Duration.zero);
     final audio = await recorder.stop();
@@ -284,7 +297,12 @@ class CaptureController extends Notifier<CaptureState> {
       ],
       amplitudes: const [],
     );
-    return submit();
+    _sendingBrainDump = wasBrainDump;
+    try {
+      return await submit();
+    } finally {
+      _sendingBrainDump = false;
+    }
   }
 
   /// Throws the recording away (slide away, or the cancel button).
@@ -307,7 +325,11 @@ class CaptureController extends Notifier<CaptureState> {
   Future<String?> submit() async {
     if (state.recording) return finishRecording();
     if (_sending) return null;
-    final draft = CaptureDraft(text: state.text, attachments: state.attachments);
+    final draft = CaptureDraft(
+      text: state.text,
+      attachments: state.attachments,
+      brainDump: _sendingBrainDump,
+    );
     if (draft.isEmpty) return null;
     _sending = true;
     try {

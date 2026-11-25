@@ -32,6 +32,13 @@ abstract final class VesperIcons {
   static const IconData combo = LucideIcons300.squareStack;
   static const IconData table = LucideIcons300.table;
 
+  /// Brain Dump: the long continuous recording mode (spec 02 task 8.2).
+  static const IconData brainDump = LucideIcons300.audioLines;
+
+  /// Playing a voice note or one slice of a Brain Dump.
+  static const IconData play = LucideIcons300.play;
+  static const IconData pause = LucideIcons300.pause;
+
   /// The subtle "try the failed steps again" mark on a partly digested card.
   static const IconData retry = LucideIcons300.rotateCw;
 

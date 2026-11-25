@@ -3,6 +3,7 @@ import 'dart:collection';
 import 'dart:math' as math;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:vesper_core/vesper_core.dart';
 
 import '../cards/card_repository.dart';
@@ -113,11 +114,17 @@ class OutboxWorker {
   final _unreachableSince = <String, DateTime>{};
   final _polls = <String, _PollState>{};
   DateTime? _quotaPausedUntil;
+  final _pauseChanges = ValueNotifier<DateTime?>(null);
 
   Timer? _timer;
   bool _passRunning = false;
   bool _passAgain = false;
   bool _disposed = false;
+
+  /// Changes when the quota pause starts, so Settings can show "Live AI paused for today"
+  /// without polling. The value is when the pause ends; read [liveAiPausedUntil] for
+  /// whether it is still in force.
+  ValueListenable<DateTime?> get liveAiPauseChanges => _pauseChanges;
 
   /// While set and in the future, new captures are digested locally ("Live AI paused").
   DateTime? get liveAiPausedUntil {
@@ -151,6 +158,7 @@ class OutboxWorker {
     _disposed = true;
     _timer?.cancel();
     _timer = null;
+    _pauseChanges.dispose();
   }
 
   /// The retry icon (Requirement 7.4): re-queues only the card's failed steps.
@@ -437,6 +445,7 @@ class OutboxWorker {
         ? retryAfter
         : config.quotaPause;
     _quotaPausedUntil = now.add(pause);
+    _pauseChanges.value = _quotaPausedUntil;
     await _digestLocally(job, LocalDigestReason.quota);
     await outbox.reschedule(job.id, nextAt: now.add(pause), attempt: 0, clearRemoteJob: true);
   }

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Text;
@@ -10,6 +12,7 @@ import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/features/stream/card_text.dart';
 import 'package:vesper/features/stream/divining_line.dart';
 import 'package:vesper/features/stream/retry_mark.dart';
+import 'package:vesper/features/stream/structured_table_view.dart';
 import 'package:vesper/theme/vesper_colors.dart';
 import 'package:vesper/theme/vesper_icons.dart';
 import 'package:vesper_core/vesper_core.dart';
@@ -156,9 +159,50 @@ void main() {
       await pump(tester, [table]);
       expect(find.byIcon(VesperIcons.table), findsOneWidget);
       expect(find.text('TABLE'), findsNothing);
-      expect(find.text('Includes a comparison table.'), findsOneWidget);
+      // The drawer draws the grid itself: a header row and the cells.
+      expect(find.byType(StructuredTableView), findsOneWidget);
+      expect(find.text('Option'), findsOneWidget);
+      expect(find.text('12'), findsOneWidget);
     });
 
+    vesperTest('a Brain Dump child names its part and offers to play just that part', (
+      tester,
+    ) async {
+      final db = memoryDatabase();
+      final media = MediaStore(db);
+      final repo = CardRepository(db, media);
+      await tester.runAsync(() async {
+        final stored = await media.put(Uint8List.fromList([1, 2, 3]), mime: 'audio/webm');
+        RawInput voice(String id) => RawInput(
+          id: '${id}_r0',
+          kind: Modality.audio,
+          order: 0,
+          mediaId: stored.id,
+          mime: 'audio/webm',
+          durationSec: 180,
+        );
+        await repo.upsert(
+          makeCard(
+            'm1',
+            createdAt: created.subtract(const Duration(hours: 1)),
+            headline: 'Walk and talk',
+            voice: true,
+          ).copyWith(rawInputs: [voice('m1')]),
+        );
+        await repo.upsert(
+          makeCard('m1_b0', createdAt: created, headline: 'Trip planning', voice: true).copyWith(
+            rawInputs: [voice('m1_b0')],
+            brainDumpParentId: 'm1',
+            audioSlice: const AudioSlice(startSec: 42, endSec: 75),
+          ),
+        );
+      });
+      await pumpVesper(tester, database: db);
+      await settle(tester);
+      expect(find.text('A part of a Brain Dump, 0:42 to 1:15.'), findsOneWidget);
+      expect(find.text('Play this part'), findsOneWidget);
+      expect(find.byIcon(VesperIcons.play), findsOneWidget);
+    });
     test('comboSentence reads naturally', () {
       MemoryCard of(List<Modality> kinds) => makeCard('x', createdAt: created).copyWith(
         rawInputs: [for (final (i, k) in kinds.indexed) RawInput(id: 'x_$i', kind: k, order: i)],

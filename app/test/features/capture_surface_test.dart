@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesper/app/digest_providers.dart';
 import 'package:vesper/app/providers.dart';
 import 'package:vesper/app/shell/bottom_nav.dart';
 import 'package:vesper/app/shell/vesper_shell.dart';
@@ -241,6 +242,58 @@ void main() {
       expect(find.byType(RecordingStrip), findsNothing);
     });
 
+    vesperTest('the Brain Dump toggle records with a timer and waveform, and one tap ends it', (
+      tester,
+    ) async {
+      await pump(tester);
+      recorder.result = RecordedAudio(
+        bytes: Uint8List.fromList([1, 2, 3]),
+        mime: 'audio/webm',
+        durationSec: 95,
+      );
+      expect(byLabel('Start a Brain Dump, up to 10 minutes'), findsOneWidget);
+
+      await mouseClick(tester, find.byIcon(VesperIcons.brainDump));
+      expect(container(tester).read(captureControllerProvider).phase, RecordingPhase.brainDump);
+      expect(find.byType(RecordingStrip), findsOneWidget);
+      expect(find.byType(EvpWaveform), findsOneWidget);
+      expect(find.text('0:00'), findsOneWidget);
+      expect(find.text(brainDumpHint), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Brain Dump, 0:00 of 10:00')), findsOneWidget);
+      expect(byLabel('Stop the Brain Dump and capture'), findsOneWidget);
+
+      await mouseClick(tester, find.byIcon(VesperIcons.brainDump).last);
+      expect(container(tester).read(captureControllerProvider).phase, RecordingPhase.idle);
+      expect(await cardCount(tester), 1);
+      expect(find.byType(RecordingStrip), findsNothing);
+      final isBrainDump = (await tester.runAsync(() async {
+        final cards = await container(tester).read(cardRepositoryProvider).watchAll().first;
+        return container(tester).read(outboxRepositoryProvider).isBrainDump(cards.single.id);
+      }))!;
+      expect(isBrainDump, isTrue);
+    });
+
+    vesperTest('a plain voice note is not a Brain Dump, and the toggle waits while it records', (
+      tester,
+    ) async {
+      await pump(tester);
+      recorder.result = RecordedAudio(
+        bytes: Uint8List.fromList([4, 5, 6]),
+        mime: 'audio/webm',
+        durationSec: 4,
+      );
+      await mouseClick(tester, find.byIcon(VesperIcons.microphone));
+      // Mid-recording the Brain Dump control is inert: no second recording starts.
+      await mouseClick(tester, find.byIcon(VesperIcons.brainDump));
+      expect(container(tester).read(captureControllerProvider).phase, RecordingPhase.toggled);
+
+      await mouseClick(tester, find.byIcon(VesperIcons.microphone));
+      final isBrainDump = (await tester.runAsync(() async {
+        final cards = await container(tester).read(cardRepositoryProvider).watchAll().first;
+        return container(tester).read(outboxRepositoryProvider).isBrainDump(cards.single.id);
+      }))!;
+      expect(isBrainDump, isFalse);
+    });
     vesperTest('a touch tap only shows the hold hint', (tester) async {
       await pump(tester);
       await tester.tap(find.byIcon(VesperIcons.microphone));

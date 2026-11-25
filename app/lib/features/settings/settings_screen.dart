@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/breakpoints.dart';
+import '../../app/digest_providers.dart';
 import '../../app/providers.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
@@ -50,11 +51,50 @@ class SettingsScreen extends ConsumerWidget {
                 const Divider(),
                 const GuestVaultRow(),
                 const Divider(),
+                const LiveAiPausedNote(),
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Live AI paused for today" while the outbox worker is digesting locally because the
+/// service ran out of quota (design: quota exhausted). Nothing is shown otherwise.
+class LiveAiPausedNote extends ConsumerWidget {
+  const LiveAiPausedNote({super.key});
+
+  static const message = 'Live AI paused for today';
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final worker = ref.watch(outboxWorkerProvider);
+    return ValueListenableBuilder<DateTime?>(
+      valueListenable: worker.liveAiPauseChanges,
+      builder: (context, _, _) {
+        if (worker.liveAiPausedUntil == null) return const SizedBox.shrink();
+        final type = VesperTypography.of(context);
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s4),
+          child: Semantics(
+            liveRegion: true,
+            container: true,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(message, style: type.label),
+                const SizedBox(height: VesperMetrics.s1),
+                Text(
+                  'New memories get a quick read on this device and are digested properly when it resumes.',
+                  style: type.caption,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

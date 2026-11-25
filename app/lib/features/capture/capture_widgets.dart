@@ -154,6 +154,21 @@ class _CaptureSurfaceState extends ConsumerState<CaptureSurface> {
                   ),
                 ),
                 const SizedBox(width: VesperMetrics.s1),
+                _IconAction(
+                  icon: VesperIcons.brainDump,
+                  label: state.brainDump
+                      ? 'Stop the Brain Dump and capture'
+                      : 'Start a Brain Dump, up to 10 minutes',
+                  size: control,
+                  active: state.brainDump,
+                  onTap: state.recording && !state.brainDump
+                      ? null
+                      : () => unawaited(
+                          state.brainDump
+                              ? controller.submit()
+                              : controller.startRecording(toggle: true, brainDump: true),
+                        ),
+                ),
                 MicButton(size: control, armed: _armed),
                 SizedBox(width: widget.dock ? VesperMetrics.s1 : VesperMetrics.s2),
                 // Never dimmed: with nothing to send it simply puts the cursor in the field.
@@ -169,9 +184,12 @@ class _CaptureSurfaceState extends ConsumerState<CaptureSurface> {
             ValueListenableBuilder<bool>(
               valueListenable: _armed,
               builder: (context, armed, _) {
-                final line = state.phase == RecordingPhase.holding
-                    ? (armed ? 'Release to cancel.' : 'Release to send. Slide away to cancel.')
-                    : state.notice;
+                final line = switch (state.phase) {
+                  RecordingPhase.holding =>
+                    armed ? 'Release to cancel.' : 'Release to send. Slide away to cancel.',
+                  RecordingPhase.brainDump => brainDumpHint,
+                  _ => state.notice,
+                };
                 if (line == null) return const SizedBox.shrink();
                 return Padding(
                   padding: const EdgeInsets.fromLTRB(
@@ -267,6 +285,10 @@ class CaptureField extends ConsumerWidget {
   }
 }
 
+/// The one line under the bar during a Brain Dump.
+const brainDumpHint =
+    'Brain Dump: talk for as long as you like, up to 10 minutes. Tap again to finish.';
+
 /// Shown in place of the field while recording: the live EVP waveform and the elapsed
 /// time, in warm stone.
 class RecordingStrip extends StatelessWidget {
@@ -285,7 +307,9 @@ class RecordingStrip extends StatelessWidget {
     final type = VesperTypography.of(context);
     return Semantics(
       liveRegion: true,
-      label: 'Recording, ${clock(state.elapsed)}',
+      label: state.brainDump
+          ? 'Brain Dump, ${clock(state.elapsed)} of 10:00'
+          : 'Recording, ${clock(state.elapsed)}',
       child: Container(
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: VesperMetrics.s4),
@@ -296,8 +320,8 @@ class RecordingStrip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(
-              VesperIcons.voice,
+            Icon(
+              state.brainDump ? VesperIcons.brainDump : VesperIcons.voice,
               size: VesperMetrics.iconSmall,
               color: VesperColors.textSecondary,
             ),

@@ -85,12 +85,12 @@ top-level task ends with a commit pushed to `develop`.
   - [x] 7.1 `ContextStamper` (geolocator low accuracy, 8 s timeout, silent fallback, no coordinates on the card) and the plain-sentence stamp formatter
     - _Requirements: 4.1–4.4_
 
-- [ ] 8. Brain Dump and Voice-to-Table
+- [x] 8. Brain Dump and Voice-to-Table
   - [x] 8.1 `snapSlices` in `vesper_core` and PBT **P4**
     - _Requirements: 5.3_
-  - [ ] 8.2 Brain Dump toggle (≤ 10 min, timer, waveform), master card, and child card creation on apply
+  - [x] 8.2 Brain Dump toggle (≤ 10 min, timer, waveform), master card, and child card creation on apply
     - _Requirements: 5.1, 5.2, 5.4_
-  - [ ] 8.3 Table validation (shape, "—" for unknowns), rendered in the detail drawer; at most one restrained monochrome Lucide table icon on the card, no `TABLE` badge
+  - [x] 8.3 Table validation (shape, "—" for unknowns), rendered in the detail drawer; at most one restrained monochrome Lucide table icon on the card, no `TABLE` badge
     - _Requirements: 6.1, 6.2, 6.3_
 
 - [ ] 9. Evals and crew-digested Guest Vault
