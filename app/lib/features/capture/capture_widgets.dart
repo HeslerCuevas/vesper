@@ -447,6 +447,8 @@ class _MicButtonState extends ConsumerState<MicButton> {
   @override
   Widget build(BuildContext context) {
     final recording = ref.watch(captureControllerProvider.select((s) => s.recording));
+    // During a Brain Dump the Brain Dump control is the lit one; this stays a plain stop.
+    final brainDump = ref.watch(captureControllerProvider.select((s) => s.brainDump));
     return Listener(
       onPointerDown: (e) => _kind = e.kind,
       child: GestureDetector(
@@ -459,7 +461,7 @@ class _MicButtonState extends ConsumerState<MicButton> {
           icon: VesperIcons.microphone,
           label: recording ? 'Stop recording and capture' : 'Record a voice note',
           size: widget.size,
-          active: recording,
+          active: recording && !brainDump,
           onTap: () => unawaited(_tap()),
         ),
       ),

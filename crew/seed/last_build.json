@@ -5,8 +5,8 @@
   "cards": 28,
   "embeddingDims": 512,
   "tables": 1,
-  "inputTokens": 73441,
-  "outputTokens": 7114,
+  "inputTokens": 77286,
+  "outputTokens": 7231,
   "calls": 33,
-  "repaired": 1
+  "repaired": 2
 }

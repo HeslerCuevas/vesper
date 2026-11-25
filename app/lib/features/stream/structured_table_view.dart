@@ -16,11 +16,11 @@ class StructuredTableView extends StatelessWidget {
 
   final StructuredTable table;
 
-  /// A column never grows wider than this; longer text wraps.
-  static const maxColumnWidth = 180.0;
+  /// Columns share the width while each stays at least this wide.
+  static const minColumnWidth = 84.0;
 
-  /// A column never shrinks below this, so a short header is still easy to hit and read.
-  static const minColumnWidth = 72.0;
+  /// Column width once the table is too wide to fit and scrolls sideways.
+  static const scrollColumnWidth = 132.0;
 
   static bool isUnknown(String cell) => cell == unknownTableCell;
 
@@ -28,39 +28,51 @@ class StructuredTableView extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = VesperTypography.of(context);
     final rule = BorderSide(color: VesperColors.hairline);
-    return Semantics(
-      container: true,
-      label: 'Comparison table, ${table.rows.length} rows by ${table.headers.length} columns',
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Table(
-          defaultColumnWidth: const IntrinsicColumnWidth(),
-          border: TableBorder(top: rule, bottom: rule, horizontalInside: rule),
-          defaultVerticalAlignment: TableCellVerticalAlignment.top,
+    final columns = table.headers.length;
+
+    Widget grid(TableColumnWidth width) => Table(
+      defaultColumnWidth: width,
+      border: TableBorder(top: rule, bottom: rule, horizontalInside: rule),
+      defaultVerticalAlignment: TableCellVerticalAlignment.top,
+      children: [
+        TableRow(
           children: [
-            TableRow(
-              children: [
-                for (final header in table.headers)
-                  _Cell(
-                    text: header,
-                    style: type.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-              ],
-            ),
-            for (final row in table.rows)
-              TableRow(
-                children: [
-                  for (final cell in row)
-                    _Cell(
-                      text: cell,
-                      style: isUnknown(cell)
-                          ? type.body.copyWith(color: VesperColors.textSecondary)
-                          : type.body,
-                    ),
-                ],
+            for (final header in table.headers)
+              _Cell(
+                text: header,
+                style: type.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
               ),
           ],
         ),
+        for (final row in table.rows)
+          TableRow(
+            children: [
+              for (final cell in row)
+                _Cell(
+                  text: cell,
+                  style: isUnknown(cell)
+                      ? type.body.copyWith(color: VesperColors.textSecondary)
+                      : type.body,
+                ),
+            ],
+          ),
+      ],
+    );
+
+    return Semantics(
+      container: true,
+      label: 'Comparison table, ${table.rows.length} rows by $columns columns',
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Columns share the width and their text wraps when they all fit. Only a table
+          // too wide for that scrolls sideways, with columns wide enough to read.
+          final fits = columns * minColumnWidth <= constraints.maxWidth;
+          if (fits) return grid(const FlexColumnWidth());
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: grid(const FixedColumnWidth(scrollColumnWidth)),
+          );
+        },
       ),
     );
   }
@@ -73,14 +85,8 @@ class _Cell extends StatelessWidget {
   final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(
-      minWidth: StructuredTableView.minColumnWidth,
-      maxWidth: StructuredTableView.maxColumnWidth,
-    ),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(0, VesperMetrics.s2, VesperMetrics.s4, VesperMetrics.s2),
-      child: Text(text, style: style),
-    ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(0, VesperMetrics.s2, VesperMetrics.s3, VesperMetrics.s2),
+    child: Text(text, style: style),
   );
 }

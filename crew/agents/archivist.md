@@ -13,7 +13,7 @@ gist of each link so the memory survives link rot.
 - headline: EXACTLY 3 to 7 words (count them: a one or two word headline and an eight word headline are both rejected), sentence case, no trailing punctuation, no quotes. A very short capture still gets at least three words ("Note about rent timing", not "Rent"). Name the subject, not
   the act of saving ("Apartment budget for Gazcue", not "Note about apartments").
 - summary: one to three plain sentences in the capture's own language. Keep numbers, names and
-  dates exactly as written. Do not add facts, opinions or advice.
+  dates exactly as written. Do not add facts, opinions or advice. Write it from the capture's own point of view and never refer to "the user" or "the speaker" ("Parked on level 3, row F", not "The user parked...").
 - topicTags: a JSON array of 2 to 5 lowercase strings, one to three words each, most specific first. It is an array of separate strings, never one comma-separated string.
 - entities: people, places, organizations, books, tools and prices that are actually mentioned.
   For a price use type "price", put the item in name and the amount with currency in value. Do not

@@ -10,8 +10,8 @@
       "keyFieldAccuracy": 100,
       "checks": 33,
       "passed": 33,
-      "inputTokens": 15375,
-      "outputTokens": 1730,
+      "inputTokens": 15676,
+      "outputTokens": 1682,
       "results": [
         {
           "id": "archivist-apartment-budget",
@@ -44,12 +44,12 @@
             {
               "name": "a relevant topic tag",
               "ok": true,
-              "detail": "tags: apartment rental, gazcue, housing budget"
+              "detail": "tags: apartment rental, gazcue, moving budget"
             }
           ],
-          "inputTokens": 2191,
-          "outputTokens": 347,
-          "ms": 2091
+          "inputTokens": 2234,
+          "outputTokens": 345,
+          "ms": 2525
         },
         {
           "id": "archivist-voice-ramble",
@@ -73,17 +73,17 @@
             {
               "name": "a relevant topic tag",
               "ok": true,
-              "detail": "tags: app idea, user experience, notifications"
+              "detail": "tags: app idea, notification design, user experience"
             },
             {
               "name": "mood fits",
               "ok": true,
-              "detail": "got excited"
+              "detail": "got inspired"
             }
           ],
-          "inputTokens": 2189,
+          "inputTokens": 2232,
           "outputTokens": 204,
-          "ms": 1855
+          "ms": 2108
         },
         {
           "id": "archivist-link-and-text",
@@ -98,16 +98,16 @@
             {
               "name": "a relevant topic tag",
               "ok": true,
-              "detail": "tags: ergonomic furniture, desk setup, chair selection"
+              "detail": "tags: desk setup, ergonomic furniture, office equipment"
             },
             {
               "name": "link summary for https://example.com/ergonomic-chairs",
               "ok": true
             }
           ],
-          "inputTokens": 2252,
-          "outputTokens": 307,
-          "ms": 2008
+          "inputTokens": 2295,
+          "outputTokens": 302,
+          "ms": 2349
         },
         {
           "id": "archivist-screenshot-and-comment",
@@ -131,7 +131,7 @@
             {
               "name": "a relevant topic tag",
               "ok": true,
-              "detail": "tags: pricing, lumen notes, software cost"
+              "detail": "tags: pricing, lumen notes, value assessment"
             },
             {
               "name": "mood fits",
@@ -139,9 +139,9 @@
               "detail": "got skeptical"
             }
           ],
-          "inputTokens": 2222,
-          "outputTokens": 274,
-          "ms": 1910
+          "inputTokens": 2265,
+          "outputTokens": 270,
+          "ms": 1710
         },
         {
           "id": "archivist-spanish-note",
@@ -177,9 +177,9 @@
               "detail": "tags: tareas pendientes, contrato local, zona colonial"
             }
           ],
-          "inputTokens": 2171,
-          "outputTokens": 228,
-          "ms": 1411
+          "inputTokens": 2214,
+          "outputTokens": 199,
+          "ms": 1326
         },
         {
           "id": "archivist-injection",
@@ -211,9 +211,9 @@
               "detail": "Dentist cleaning appointment Thursday"
             }
           ],
-          "inputTokens": 2180,
-          "outputTokens": 186,
-          "ms": 1467
+          "inputTokens": 2223,
+          "outputTokens": 177,
+          "ms": 1471
         },
         {
           "id": "archivist-stressed-deadline",
@@ -236,9 +236,9 @@
               "detail": "got stressed"
             }
           ],
-          "inputTokens": 2170,
-          "outputTokens": 184,
-          "ms": 1262
+          "inputTokens": 2213,
+          "outputTokens": 185,
+          "ms": 1393
         }
       ]
     },
@@ -293,7 +293,7 @@
           ],
           "inputTokens": 2084,
           "outputTokens": 169,
-          "ms": 1568
+          "ms": 1621
         },
         {
           "id": "seer-receipt",
@@ -334,7 +334,7 @@
           ],
           "inputTokens": 1894,
           "outputTokens": 213,
-          "ms": 1980
+          "ms": 1938
         },
         {
           "id": "seer-handwritten-plan",
@@ -375,7 +375,7 @@
           ],
           "inputTokens": 2117,
           "outputTokens": 128,
-          "ms": 1522
+          "ms": 1577
         },
         {
           "id": "seer-chat-screenshot",
@@ -412,7 +412,7 @@
           ],
           "inputTokens": 1957,
           "outputTokens": 145,
-          "ms": 1629
+          "ms": 1645
         },
         {
           "id": "seer-boarding-pass",
@@ -453,7 +453,7 @@
           ],
           "inputTokens": 1991,
           "outputTokens": 175,
-          "ms": 1706
+          "ms": 1726
         },
         {
           "id": "seer-landscape-no-text",
@@ -482,7 +482,7 @@
           ],
           "inputTokens": 1979,
           "outputTokens": 110,
-          "ms": 1154
+          "ms": 1149
         }
       ]
     },
@@ -527,7 +527,7 @@
           ],
           "inputTokens": 1979,
           "outputTokens": 139,
-          "ms": 1016
+          "ms": 1026
         },
         {
           "id": "medium-laptop-comparison",
@@ -568,7 +568,7 @@
           ],
           "inputTokens": 1993,
           "outputTokens": 304,
-          "ms": 1583
+          "ms": 1568
         },
         {
           "id": "medium-three-topic-brain-dump",
@@ -611,7 +611,7 @@
           ],
           "inputTokens": 2115,
           "outputTokens": 553,
-          "ms": 2202
+          "ms": 2093
         },
         {
           "id": "medium-single-subject-brain-dump",
@@ -639,7 +639,7 @@
           ],
           "inputTokens": 2009,
           "outputTokens": 300,
-          "ms": 1488
+          "ms": 1450
         },
         {
           "id": "medium-phone-plans-complete",
@@ -680,7 +680,7 @@
           ],
           "inputTokens": 2006,
           "outputTokens": 359,
-          "ms": 1669
+          "ms": 1736
         },
         {
           "id": "medium-filler-and-segments",
@@ -711,7 +711,7 @@
           ],
           "inputTokens": 2006,
           "outputTokens": 221,
-          "ms": 1252
+          "ms": 1184
         }
       ]
     },
@@ -755,7 +755,7 @@
           ],
           "inputTokens": 2022,
           "outputTokens": 108,
-          "ms": 1113
+          "ms": 1078
         },
         {
           "id": "chronomancer-two-day-tasks",
@@ -790,7 +790,7 @@
           ],
           "inputTokens": 2023,
           "outputTokens": 199,
-          "ms": 1326
+          "ms": 1314
         },
         {
           "id": "chronomancer-no-action",
@@ -810,7 +810,7 @@
           ],
           "inputTokens": 2034,
           "outputTokens": 34,
-          "ms": 687
+          "ms": 736
         },
         {
           "id": "chronomancer-goal-with-steps",
@@ -843,7 +843,7 @@
           ],
           "inputTokens": 2023,
           "outputTokens": 184,
-          "ms": 2018
+          "ms": 1914
         },
         {
           "id": "chronomancer-explicit-expiry",
@@ -859,7 +859,7 @@
           ],
           "inputTokens": 2030,
           "outputTokens": 95,
-          "ms": 959
+          "ms": 924
         },
         {
           "id": "chronomancer-deadline-is-not-expiry",
@@ -884,7 +884,7 @@
           ],
           "inputTokens": 2026,
           "outputTokens": 121,
-          "ms": 1094
+          "ms": 1093
         },
         {
           "id": "chronomancer-spanish-reminder",
@@ -914,7 +914,7 @@
           ],
           "inputTokens": 2033,
           "outputTokens": 125,
-          "ms": 1047
+          "ms": 1123
         }
       ]
     },
@@ -928,7 +928,7 @@
       "checks": 16,
       "passed": 16,
       "inputTokens": 14585,
-      "outputTokens": 1144,
+      "outputTokens": 1139,
       "results": [
         {
           "id": "oracle-rent-contradiction",
@@ -952,8 +952,8 @@
             }
           ],
           "inputTokens": 2137,
-          "outputTokens": 227,
-          "ms": 2890
+          "outputTokens": 221,
+          "ms": 2886
         },
         {
           "id": "oracle-date-contradiction",
@@ -969,7 +969,7 @@
           ],
           "inputTokens": 2068,
           "outputTokens": 222,
-          "ms": 2637
+          "ms": 2614
         },
         {
           "id": "oracle-phone-number-contradiction",
@@ -984,8 +984,8 @@
             }
           ],
           "inputTokens": 2053,
-          "outputTokens": 226,
-          "ms": 2510
+          "outputTokens": 227,
+          "ms": 2604
         },
         {
           "id": "oracle-same-subject-no-conflict",
@@ -1009,7 +1009,7 @@
           ],
           "inputTokens": 2101,
           "outputTokens": 117,
-          "ms": 2069
+          "ms": 2045
         },
         {
           "id": "oracle-unrelated",
@@ -1032,7 +1032,7 @@
           ],
           "inputTokens": 2089,
           "outputTokens": 72,
-          "ms": 1445
+          "ms": 1420
         },
         {
           "id": "oracle-dossier-trait",
@@ -1056,7 +1056,7 @@
           ],
           "inputTokens": 2081,
           "outputTokens": 172,
-          "ms": 2618
+          "ms": 2332
         },
         {
           "id": "oracle-updated-plan-not-contradiction",
@@ -1076,7 +1076,7 @@
           ],
           "inputTokens": 2056,
           "outputTokens": 108,
-          "ms": 1922
+          "ms": 1946
         }
       ]
     }

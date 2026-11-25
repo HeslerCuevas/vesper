@@ -203,6 +203,24 @@ void main() {
       expect(find.text('Play this part'), findsOneWidget);
       expect(find.byIcon(VesperIcons.play), findsOneWidget);
     });
+    test('a summary that only restates the raw words is not shown twice', () {
+      final raw = ['The whole apartment felt rinsed clean. I opened the window and listened.'];
+      expect(
+        restates(raw, 'The apartment felt rinsed clean. I opened the window and listened.'),
+        isTrue,
+      );
+      expect(
+        restates(raw, 'Wants a quieter place near the park, budget under 900 dollars.'),
+        isFalse,
+      );
+      expect(restates(const [], 'Anything at all.'), isFalse);
+      final card = makeCard(
+        'r',
+        createdAt: created,
+        text: raw.single,
+      ).copyWith(summary: 'The apartment felt rinsed clean. I opened the window and listened.');
+      expect(cardBody(card), raw);
+    });
     test('comboSentence reads naturally', () {
       MemoryCard of(List<Modality> kinds) => makeCard('x', createdAt: created).copyWith(
         rawInputs: [for (final (i, k) in kinds.indexed) RawInput(id: 'x_$i', kind: k, order: i)],

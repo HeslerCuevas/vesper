@@ -53,7 +53,10 @@ List<String> cardBody(MemoryCard card) {
     if (text != null && text.isNotEmpty) paragraphs.add(text);
   }
   final summary = card.summary?.trim();
-  if (summary != null && summary.isNotEmpty && !paragraphs.contains(summary)) {
+  if (summary != null &&
+      summary.isNotEmpty &&
+      !paragraphs.contains(summary) &&
+      !restates(paragraphs, summary)) {
     paragraphs.add(summary);
   }
   final transcript = card.transcriptSegments?.map((s) => s.text.trim()).join(' ').trim();
@@ -61,6 +64,20 @@ List<String> cardBody(MemoryCard card) {
     paragraphs.add(transcript);
   }
   return paragraphs;
+}
+
+/// Whether [summary] only says again what the raw [paragraphs] already say: most of its words are
+/// in them. The drawer then shows the user's own words once instead of twice.
+bool restates(List<String> paragraphs, String summary) {
+  if (paragraphs.isEmpty) return false;
+  Set<String> words(String s) => {
+    for (final w in s.toLowerCase().split(RegExp(r'[^\p{L}\p{N}]+', unicode: true)))
+      if (w.length > 2) w,
+  };
+  final summaryWords = words(summary);
+  if (summaryWords.isEmpty) return false;
+  final rawWords = words(paragraphs.join(' '));
+  return summaryWords.where(rawWords.contains).length / summaryWords.length >= 0.75;
 }
 
 /// True while the card has not been digested yet (it shows the quiet "Divining..." line).

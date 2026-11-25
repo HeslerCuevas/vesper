@@ -102,7 +102,8 @@ void main() {
       final segments = card.transcriptSegments!.reversed.toList();
       final broken = card.copyWith(
         transcriptSegments: segments,
-        embedding: card.embedding!.copyWith(dims: 512),
+        // Claim a size the vector does not have, whatever size the seed's embeddings are.
+        embedding: card.embedding!.copyWith(dims: card.embedding!.dims == 256 ? 512 : 256),
       );
       final v = vault.copyWith(cards: [for (final c in vault.cards) c.id == card.id ? broken : c]);
       expect(codes(v), containsAll(['transcript_order', 'embedding_dims']));

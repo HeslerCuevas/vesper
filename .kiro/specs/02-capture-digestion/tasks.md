@@ -99,6 +99,6 @@ top-level task ends with a commit pushed to `develop`.
   - [x] 9.2 Seed export + `npm run seed`: export the Phase 1 typed Dart seed definitions to JSON (`dart run tool/export_seed_source.dart`), digest that JSON with the crew and write `app/assets/seed/guest_vault.json` with embeddings; bump the seed version. No separate `guest_vault.source.yaml`
     - _Requirements: 11.3_
 
-- [ ] 10. Phase checkpoint
-  - [ ] 10.1 End-to-end on web and Android: text, URL, screenshot, voice, combo and Brain Dump captures digest remotely; airplane mode produces local digests that re-divine later
-  - [ ] 10.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR
+- [x] 10. Phase checkpoint
+  - [x] 10.1 End-to-end on web and Android: text, URL, screenshot, voice, combo and Brain Dump captures digest remotely; airplane mode produces local digests that re-divine later
+  - [x] 10.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR

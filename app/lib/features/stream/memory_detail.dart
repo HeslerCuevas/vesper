@@ -191,7 +191,7 @@ class _VoiceRow extends ConsumerWidget {
           child: Align(
             alignment: Alignment.centerLeft,
             child: WaveformBars(
-              heights: waveformHeights(card.id, count: 36),
+              heights: waveformHeights(card.id, count: 26),
               progress: playing ? playback.progress : 0,
             ),
           ),

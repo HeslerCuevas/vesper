@@ -154,7 +154,14 @@ void main() {
     test('returns a card with its threads, actions and dossiers', () async {
       final r = await s.ok('get_card', {'id': 'card_coffee_new'});
       final card = r['card']! as Map<String, Object?>;
-      expect(card['headline'], 'Evening espresso with Teo was worthwhile');
+      // The crew wrote this headline; the test follows whatever the seed holds.
+      final seeded =
+          (jsonDecode(_seed.readAsStringSync()) as Map<String, dynamic>)['cards'] as List;
+      final expected = seeded.cast<Map<String, dynamic>>().firstWhere(
+        (c) => c['id'] == card['id'],
+      )['headline'];
+      expect(card['headline'], expected);
+      expect(card['headline'], startsWith('Evening espresso with Teo'));
       expect(_rows(r['threads']).single['relationshipType'], 'contradiction');
       expect(_rows(r['dossiers']).map((d) => d['name']), ['Teo Alvarez']);
     });
