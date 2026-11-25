@@ -61,10 +61,14 @@ class CaptureAttachment {
 /// What the capture bar hands to the repository on send: any mix of text, links,
 /// images, files and one voice clip, with no required field (GR-01).
 class CaptureDraft {
-  const CaptureDraft({this.text = '', this.attachments = const []});
+  const CaptureDraft({this.text = '', this.attachments = const [], this.brainDump = false});
 
   final String text;
   final List<CaptureAttachment> attachments;
+
+  /// True when the voice clip is a Brain Dump: a long ramble the crew splits into one
+  /// child card per topic (spec 02 task 8.2).
+  final bool brainDump;
 
   bool get isEmpty => text.trim().isEmpty && attachments.isEmpty;
 }

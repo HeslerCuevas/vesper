@@ -32,6 +32,9 @@ abstract final class VesperIcons {
   static const IconData combo = LucideIcons300.squareStack;
   static const IconData table = LucideIcons300.table;
 
+  /// The subtle "try the failed steps again" mark on a partly digested card.
+  static const IconData retry = LucideIcons300.rotateCw;
+
   /// Pinning keeps a memory crisp. It replaces "archive": nothing in Vesper is
   /// archived away (GR-03).
   static const IconData pin = LucideIcons300.pin;

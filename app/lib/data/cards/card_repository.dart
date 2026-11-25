@@ -8,6 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../db/vesper_database.dart';
+import '../digest/outbox_repository.dart';
 import '../media/media_store.dart';
 import 'capture_draft.dart';
 import 'card_mapper.dart';
@@ -128,6 +129,9 @@ class CardRepository {
               createdAt: createdAt,
             ),
           );
+      if (draft.brainDump && modalities.contains(Modality.audio)) {
+        await OutboxRepository(_db).markBrainDump(cardId);
+      }
     });
     return card;
   }
@@ -268,6 +272,89 @@ class CardRepository {
     if (row == null) return null;
     final raws = await (_db.select(_db.rawInputs)..where((r) => r.cardId.equals(id))).get();
     return CardMapper.fromRows(row, raws);
+  }
+
+  /// Runs [action] in one database transaction (nested calls join it). The digest
+  /// applier uses this so a card, its action items and its Brain Dump children land
+  /// together or not at all.
+  Future<T> transaction<T>(Future<T> Function() action) => _db.transaction(action);
+
+  /// Writes everything *derived* about [card] and leaves its raw inputs alone (GR-04):
+  /// the card row, its search document and, when it has one, its embedding. Unlike
+  /// [upsert] it never deletes or rewrites `raw_inputs`, so a digestion can never touch
+  /// the originals. Does nothing when the card no longer exists.
+  Future<void> writeDerived(MemoryCard card) => _db.transaction(() async {
+    final updated = await (_db.update(
+      _db.cards,
+    )..where((c) => c.id.equals(card.id))).write(CardMapper.toCompanion(card));
+    if (updated == 0) return;
+    await _writeFts(card);
+    final embedding = card.embedding;
+    if (embedding != null) await saveEmbedding(card.id, embedding);
+  });
+
+  /// Stores (or replaces) a card's embedding.
+  Future<void> saveEmbedding(String cardId, Embedding embedding) => _db
+      .into(_db.embeddings)
+      .insertOnConflictUpdate(
+        EmbeddingsCompanion.insert(
+          cardId: cardId,
+          model: embedding.model,
+          dims: embedding.dims,
+          vector: Float32List.fromList(embedding.vector),
+        ),
+      );
+
+  /// The up-to-[limit] stored cards nearest to [query] by cosine similarity, closest
+  /// first (spec 02 task 6.3: the Oracle's neighbors). Only vectors from the same model
+  /// and size are comparable, so a hash-embedding seed card never competes with a Titan
+  /// vector. A card with no positive similarity is not a neighbor.
+  Future<List<NeighborSummary>> nearestNeighbors(
+    Embedding query, {
+    required String excludeId,
+    int limit = 5,
+  }) async {
+    final rows =
+        await (_db.select(_db.embeddings)..where(
+              (e) => e.model.equals(query.model) & e.dims.equals(query.dims) & e.cardId.equals(excludeId).not(),
+            ))
+            .get();
+    final scored = <({String id, double score})>[
+      for (final row in rows)
+        (id: row.cardId, score: HashEmbedding.cosine(query.vector, row.vector.toList())),
+    ].where((s) => s.score > 0).toList()..sort((a, b) => b.score.compareTo(a.score));
+
+    final neighbors = <NeighborSummary>[];
+    for (final hit in scored.take(limit)) {
+      final card = await get(hit.id);
+      if (card == null) continue;
+      neighbors.add(_neighborOf(card));
+    }
+    return neighbors;
+  }
+
+  static NeighborSummary _neighborOf(MemoryCard card) {
+    String clamp(String s, int max) => s.length <= max ? s : s.substring(0, max);
+    final firstText = card.rawInputs.map((r) => r.text).whereType<String>().firstOrNull?.trim();
+    final headline = (card.headline?.trim().isNotEmpty ?? false)
+        ? card.headline!.trim()
+        : (firstText != null && firstText.isNotEmpty ? firstText : 'Untitled');
+    return NeighborSummary(
+      id: card.id,
+      headline: clamp(headline, 200),
+      summary: card.summary == null ? null : clamp(card.summary!, 1000),
+      createdAt: card.createdAt,
+      entities: card.entities.isEmpty
+          ? null
+          : [
+              for (final e in card.entities.take(20))
+                Entity(
+                  type: e.type,
+                  name: clamp(e.name, 200),
+                  value: e.value == null ? null : clamp(e.value!, 200),
+                ),
+            ],
+    );
   }
 
   Future<int> count() async {

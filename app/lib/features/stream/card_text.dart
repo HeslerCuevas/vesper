@@ -66,6 +66,19 @@ List<String> cardBody(MemoryCard card) {
 /// True while the card has not been digested yet (it shows the quiet "Divining..." line).
 bool isDivining(MemoryCard card) => card.digestion.status == DigestionStatus.divining;
 
+/// A finished card whose crew run left steps undone: it shows the subtle retry icon, and
+/// tapping that re-queues only those steps (Requirement 7.4).
+bool hasFailedSteps(MemoryCard card) =>
+    card.digestion.status == DigestionStatus.indexed && card.digestion.failedSteps.isNotEmpty;
+
+/// The drawer's plain sentence about steps that did not finish, or null.
+String? failedStepsSentence(MemoryCard card) {
+  if (!hasFailedSteps(card)) return null;
+  return card.digestion.mode == DigestionMode.local
+      ? 'Kept with a quick local read. The full digestion can run again.'
+      : 'Part of the digestion did not finish. It can run again.';
+}
+
 /// A card made of more than one raw input (text with an image, an image with a voice
 /// note...). Shown as one restrained icon on the card and as a sentence in the drawer.
 bool isCombo(MemoryCard card) => card.rawInputs.length > 1;

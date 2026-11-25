@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper_core/vesper_core.dart';
 
+import '../../app/digest_providers.dart';
 import '../../app/providers.dart';
 import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
@@ -120,6 +121,19 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                 ],
                 if (tableSentence(card) case final table?) ...[
                   Text(table, style: type.caption),
+                  const SizedBox(height: VesperMetrics.s3),
+                ],
+                if (failedStepsSentence(card) case final unfinished?) ...[
+                  Text(unfinished, style: type.caption),
+                  const SizedBox(height: VesperMetrics.s2),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: QuietButton(
+                      label: 'Try again',
+                      icon: VesperIcons.retry,
+                      onPressed: () => ref.read(outboxWorkerProvider).retryFailed(card.id),
+                    ),
+                  ),
                   const SizedBox(height: VesperMetrics.s3),
                 ],
                 for (final paragraph in body) ...[

@@ -2,11 +2,14 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Text;
 import 'package:vesper/app/providers.dart';
+import 'package:vesper/data/cards/capture_draft.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
+import 'package:vesper/data/digest/outbox_repository.dart';
 import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/features/stream/card_text.dart';
 import 'package:vesper/features/stream/divining_line.dart';
+import 'package:vesper/features/stream/retry_mark.dart';
 import 'package:vesper/theme/vesper_colors.dart';
 import 'package:vesper/theme/vesper_icons.dart';
 import 'package:vesper_core/vesper_core.dart';
@@ -166,6 +169,48 @@ void main() {
         'Kept as text, an image and a voice note.',
       );
       expect(comboSentence(of([Modality.image, Modality.image])), 'Kept as 2 images.');
+    });
+  });
+
+  group('Retry mark', () {
+    vesperTest('shows only on a card with unfinished steps and re-queues just those', (
+      tester,
+    ) async {
+      final db = memoryDatabase();
+      final repo = CardRepository(db, MediaStore(db));
+      await tester.runAsync(() async {
+        await storeAll(repo, [
+          makeCard('ok1', createdAt: created, headline: 'All finished', text: 'Fine'),
+        ]);
+        final card = await repo.insertCapture(
+          const CaptureDraft(text: 'Remember to call Maya tomorrow'),
+          now: DateTime.utc(2026, 11, 24, 20, 10),
+          utcOffset: const Duration(hours: -4),
+          id: 'f1',
+        );
+        await repo.upsert(
+          card.copyWith(
+            headline: 'Call Maya',
+            digestion: const Digestion(
+              status: DigestionStatus.indexed,
+              failedSteps: [DigestStep.oracle],
+            ),
+          ),
+        );
+      });
+      await pumpVesper(tester, database: db);
+      await settle(tester);
+
+      expect(find.byType(RetryMark), findsOneWidget, reason: 'only the partly digested card');
+      expect(find.text('Divining...'), findsNothing);
+
+      await tester.tap(find.byType(RetryMark));
+      await settle(tester);
+
+      final job = await tester.runAsync(() => OutboxRepository(db).forCard('f1'));
+      expect(job!.steps, [DigestStep.oracle], reason: 'only the failed step is queued again');
+      expect(find.text('Divining...'), findsOneWidget);
+      expect(find.byType(RetryMark), findsNothing, reason: 'back to quiet Divining...');
     });
   });
 }

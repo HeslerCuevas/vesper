@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app/digest_providers.dart';
 import 'app/providers.dart';
 import 'app/vesper_app.dart';
 import 'data/db/connection.dart';
@@ -37,6 +38,7 @@ Future<void> main() async {
       initialSettingsProvider.overrideWithValue(settings),
       mediaFilesProvider.overrideWithValue(files),
       shaderCacheProvider.overrideWithValue(shaders),
+      outboxEnabledProvider.overrideWithValue(true),
     ],
   );
 
@@ -47,5 +49,9 @@ Future<void> main() async {
   if (vesperPerf) await seedPerfCards(container);
 
   runApp(UncontrolledProviderScope(container: container, child: const VesperApp()));
+
+  // Digestion resumes where a restart left it, and keeps draining in the background.
+  container.read(outboxLifecycleProvider);
+  unawaited(container.read(outboxWorkerProvider).start());
   if (vesperPerf) unawaited(PerfRun(container).start());
 }

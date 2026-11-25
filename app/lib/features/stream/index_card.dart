@@ -15,6 +15,7 @@ import '../../theme/vesper_typography.dart';
 import 'card_text.dart';
 import 'divining_line.dart';
 import 'quiet_timestamp.dart';
+import 'retry_mark.dart';
 import 'waveform_bars.dart';
 
 final _never = ValueNotifier<int>(0);
@@ -127,6 +128,13 @@ class _CardBody extends StatelessWidget {
           ),
         ],
         if (isDivining(card)) ...[const SizedBox(width: VesperMetrics.s3), const DiviningLine()],
+        if (hasFailedSteps(card)) ...[
+          const SizedBox(width: VesperMetrics.s2),
+          RetryMark(
+            cardId: card.id,
+            color: mistedColor(VesperColors.textSecondary, TextRole.secondary, prominence),
+          ),
+        ],
       ],
     );
     // The hairline fades with the mist, to half its strength at the floor.

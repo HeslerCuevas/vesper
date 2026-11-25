@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart' show TextEditingController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vesper_core/vesper_core.dart';
 
+import '../../app/digest_providers.dart';
 import '../../app/providers.dart';
 import '../../data/cards/capture_draft.dart';
 import '../../data/settings/settings_repository.dart';
@@ -317,6 +318,8 @@ class CaptureController extends Notifier<CaptureState> {
       await _persistNow();
       // After the commit: place and weather arrive later and never block the card.
       unawaited(ref.read(contextStamperProvider).stamp(card.id));
+      // The job is already in the outbox; this only tells the worker to look at it now.
+      ref.read(outboxWorkerProvider).wake();
       return card.id;
     } finally {
       _sending = false;

@@ -67,18 +67,18 @@ top-level task ends with a commit pushed to `develop`.
   - [x] 5.7 Conductor test with stubbed Bedrock covering partial failure and skipped steps
     - _Requirements: 7.4, 9.7_
 
-- [ ] 6. Outbox worker and applier
-  - [ ] 6.1 `OutboxWorker` state machine (upload → digest → poll → apply), backoff, resume on restart, concurrency limits
+- [x] 6. Outbox worker and applier
+  - [x] 6.1 `OutboxWorker` state machine (upload → digest → poll → apply), backoff, resume on restart, concurrency limits
     - _Requirements: 7.2_
-  - [ ] 6.2 LocalDigest fallback (30 s unreachable / quota / no API URL), `mode = local`, re-divine eligibility
+  - [x] 6.2 LocalDigest fallback (30 s unreachable / quota / no API URL), `mode = local`, re-divine eligibility
     - _Requirements: 7.3_
-  - [ ] 6.3 Neighbor selection via provisional embed + local cosine top-5. Empty-text guard: for voice-only or image-only captures with no (trimmed) provisional text, skip `/v1/embed` and pass `neighbors: []`
+  - [x] 6.3 Neighbor selection via provisional embed + local cosine top-5. Empty-text guard: for voice-only or image-only captures with no (trimmed) provisional text, skip `/v1/embed` and pass `neighbors: []`
     - _Requirements: 9.6_
-  - [ ] 6.4 `DigestApplier` merge rules (raw inputs untouched, user-touched items kept, Brain Dump children in one transaction)
+  - [x] 6.4 `DigestApplier` merge rules (raw inputs untouched, user-touched items kept, Brain Dump children in one transaction)
     - _Requirements: 2.3, 7.4, 5.2_
-  - [ ] 6.5 Retry icon re-queues only failed steps
+  - [x] 6.5 Retry icon re-queues only failed steps
     - _Requirements: 7.4_
-  - [ ] 6.6 Worker tests with a fake clock and a fake API (offline, flaky, quota, partial failure)
+  - [x] 6.6 Worker tests with a fake clock and a fake API (offline, flaky, quota, partial failure)
     - _Requirements: 7.2, 7.3, 7.4_
 
 - [x] 7. Context stamp
