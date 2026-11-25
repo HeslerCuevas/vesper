@@ -18,11 +18,10 @@ void main() {
       totalSec: 30,
     );
     expect([for (final c in plan) c.title], ['Groceries', 'Work plan', 'Gift ideas']);
-    expect([for (final c in plan) (c.slice.startSec, c.slice.endSec)], [
-      (0.0, 10.0),
-      (10.0, 20.0),
-      (20.0, 30.0),
-    ]);
+    expect(
+      [for (final c in plan) (c.slice.startSec, c.slice.endSec)],
+      [(0.0, 10.0), (10.0, 20.0), (20.0, 30.0)],
+    );
     expect([for (final s in plan[1].segments) s.startSec], [10.0, 15.0]);
   });
 

@@ -67,7 +67,9 @@ class OutboxRepository {
   final VesperDatabase _db;
 
   Future<OutboxJob?> get(String jobId) async {
-    final row = await (_db.select(_db.outboxJobs)..where((j) => j.id.equals(jobId))).getSingleOrNull();
+    final row = await (_db.select(
+      _db.outboxJobs,
+    )..where((j) => j.id.equals(jobId))).getSingleOrNull();
     return row == null ? null : OutboxJob.fromRow(row);
   }
 
@@ -109,20 +111,19 @@ class OutboxRepository {
 
   /// Puts jobs a crash or a restart left `running` back in the queue. Their remote job id
   /// is kept, so the poll resumes instead of starting a second remote job.
-  Future<int> resumeInterrupted() => (_db.update(
-    _db.outboxJobs,
-  )..where((j) => j.state.equals(OutboxState.running))).write(
-    const OutboxJobsCompanion(state: Value(OutboxState.queued)),
-  );
+  Future<int> resumeInterrupted() =>
+      (_db.update(_db.outboxJobs)..where((j) => j.state.equals(OutboxState.running))).write(
+        const OutboxJobsCompanion(state: Value(OutboxState.queued)),
+      );
 
   /// Makes every queued job due now. A re-divine on launch, on app resume and when the
   /// network is back: jobs waiting out a long backoff get another go.
   Future<int> makeDueNow({DateTime? now}) {
     final at = (now ?? clock.now()).toUtc();
     return (_db.update(_db.outboxJobs)..where(
-      (j) =>
-          j.state.equals(OutboxState.queued) & j.nextAt.isBiggerThanValue(_micros(at)),
-    )).write(OutboxJobsCompanion(nextAt: Value(at)));
+          (j) => j.state.equals(OutboxState.queued) & j.nextAt.isBiggerThanValue(_micros(at)),
+        ))
+        .write(OutboxJobsCompanion(nextAt: Value(at)));
   }
 
   Future<void> markRunning(String jobId) => _update(jobId, state: OutboxState.running);

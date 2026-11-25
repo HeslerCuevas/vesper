@@ -144,11 +144,7 @@ class HttpDigestApi implements DigestApi {
     if (jobId is! String || status == null) {
       throw const DigestApiException(DigestApiErrorKind.unreachable, 'Malformed digest response.');
     }
-    return DigestAccepted(
-      jobId: jobId,
-      status: status,
-      deduplicated: body['deduplicated'] == true,
-    );
+    return DigestAccepted(jobId: jobId, status: status, deduplicated: body['deduplicated'] == true);
   }
 
   @override

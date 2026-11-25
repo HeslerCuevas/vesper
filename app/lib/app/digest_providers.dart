@@ -29,10 +29,7 @@ final localDigestProvider = Provider<LocalDigest>(
 );
 
 final digestApplierProvider = Provider<DigestApplier>(
-  (ref) => DigestApplier(
-    db: ref.watch(databaseProvider),
-    cards: ref.watch(cardRepositoryProvider),
-  ),
+  (ref) => DigestApplier(db: ref.watch(databaseProvider), cards: ref.watch(cardRepositoryProvider)),
 );
 
 /// The one outbox worker. Capturing wakes it; `main` starts it.

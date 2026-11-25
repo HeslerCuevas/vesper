@@ -316,7 +316,10 @@ class CardRepository {
   }) async {
     final rows =
         await (_db.select(_db.embeddings)..where(
-              (e) => e.model.equals(query.model) & e.dims.equals(query.dims) & e.cardId.equals(excludeId).not(),
+              (e) =>
+                  e.model.equals(query.model) &
+                  e.dims.equals(query.dims) &
+                  e.cardId.equals(excludeId).not(),
             ))
             .get();
     final scored = <({String id, double score})>[

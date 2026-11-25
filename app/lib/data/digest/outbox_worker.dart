@@ -369,7 +369,11 @@ class OutboxWorker {
           return;
         }
         state.polls++;
-        await outbox.reschedule(job.id, nextAt: now.add(_pollDelay(state.polls)), attempt: job.attempt);
+        await outbox.reschedule(
+          job.id,
+          nextAt: now.add(_pollDelay(state.polls)),
+          attempt: job.attempt,
+        );
 
       case JobStatus.done:
         _polls.remove(job.id);
@@ -418,13 +422,20 @@ class OutboxWorker {
       case DigestApiErrorKind.notFound:
         // The remote job expired (24 h). Start over right away; idempotency makes it safe.
         _polls.remove(job.id);
-        await outbox.reschedule(job.id, nextAt: clock.now(), attempt: job.attempt, clearRemoteJob: true);
+        await outbox.reschedule(
+          job.id,
+          nextAt: clock.now(),
+          attempt: job.attempt,
+          clearRemoteJob: true,
+        );
     }
   }
 
   Future<void> _onQuota(OutboxJob job, Duration? retryAfter) async {
     final now = clock.now();
-    final pause = retryAfter != null && retryAfter > config.quotaPause ? retryAfter : config.quotaPause;
+    final pause = retryAfter != null && retryAfter > config.quotaPause
+        ? retryAfter
+        : config.quotaPause;
     _quotaPausedUntil = now.add(pause);
     await _digestLocally(job, LocalDigestReason.quota);
     await outbox.reschedule(job.id, nextAt: now.add(pause), attempt: 0, clearRemoteJob: true);
@@ -441,7 +452,8 @@ class OutboxWorker {
     final now = clock.now();
     final since = _unreachableSince.putIfAbsent(job.id, () => now);
     final attempts = job.attempt + 1;
-    final giveUp = now.difference(since) >= config.unreachableGrace || attempts >= config.maxFailedAttempts;
+    final giveUp =
+        now.difference(since) >= config.unreachableGrace || attempts >= config.maxFailedAttempts;
 
     if (giveUp) {
       _unreachableSince.remove(job.id);

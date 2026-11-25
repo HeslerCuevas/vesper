@@ -78,11 +78,15 @@ class DigestApplier {
     final edited = card.userEdited;
     final embedding = _usable(result.embedding) ? result.embedding : null;
     final merged = card.copyWith(
-      headline: (edited?.headline ?? false) ? card.headline : _nonBlank(result.headline) ?? card.headline,
+      headline: (edited?.headline ?? false)
+          ? card.headline
+          : _nonBlank(result.headline) ?? card.headline,
       summary: _nonBlank(result.summary) ?? card.summary,
       topicTags: (edited?.tags ?? false)
           ? card.topicTags
-          : (result.topicTags != null && result.topicTags!.isNotEmpty ? result.topicTags! : card.topicTags),
+          : (result.topicTags != null && result.topicTags!.isNotEmpty
+                ? result.topicTags!
+                : card.topicTags),
       entities: result.entities ?? card.entities,
       moodProfile: result.moodProfile ?? card.moodProfile,
       ocrText: result.ocrText ?? card.ocrText,
@@ -161,7 +165,10 @@ class DigestApplier {
         a.updatedAt != a.createdAt;
 
     final kept = existing.where(touched).toList();
-    final replaceable = [for (final a in existing) if (!touched(a)) a.id];
+    final replaceable = [
+      for (final a in existing)
+        if (!touched(a)) a.id,
+    ];
     if (replaceable.isNotEmpty) {
       await (db.delete(db.actionItems)..where((a) => a.id.isIn(replaceable))).go();
     }
@@ -233,7 +240,9 @@ class DigestApplier {
     List<BrainDumpTopic> topics, {
     required DateTime now,
   }) async {
-    final voice = master.rawInputs.where((r) => r.kind == Modality.audio && r.mediaId != null).firstOrNull;
+    final voice = master.rawInputs
+        .where((r) => r.kind == Modality.audio && r.mediaId != null)
+        .firstOrNull;
     if (voice == null) return const [];
 
     final existing = await (db.select(
@@ -287,5 +296,6 @@ class DigestApplier {
 
   static String? _nonBlank(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 
-  static bool _usable(Embedding? e) => e != null && e.vector.isNotEmpty && e.vector.length == e.dims;
+  static bool _usable(Embedding? e) =>
+      e != null && e.vector.isNotEmpty && e.vector.length == e.dims;
 }

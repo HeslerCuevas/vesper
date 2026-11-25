@@ -32,7 +32,8 @@ List<PlannedBrainDumpChild> planBrainDump({
   // points the client may use verbatim, alongside every segment start.
   final words = <TimedWord>[
     for (final t in ordered)
-      if (t.boundarySec.isFinite) TimedWord(text: '', startSec: t.boundarySec, endSec: t.boundarySec),
+      if (t.boundarySec.isFinite)
+        TimedWord(text: '', startSec: t.boundarySec, endSec: t.boundarySec),
     for (final s in segments) TimedWord(text: s.text, startSec: s.startSec, endSec: s.endSec),
   ];
   final slices = snapSlices(

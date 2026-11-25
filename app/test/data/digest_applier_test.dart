@@ -173,7 +173,10 @@ void main() {
     test('an unusable embedding is ignored', () async {
       await capture('Remember to call Maya tomorrow at 8pm');
       await applier.apply(
-        result('c1', embedding: const Embedding(model: 'm', dims: 4, vector: [1, 2])),
+        result(
+          'c1',
+          embedding: const Embedding(model: 'm', dims: 4, vector: [1, 2]),
+        ),
         requestedSteps: allSteps,
       );
       expect(await cards.embeddingFor('c1'), isNull);
@@ -187,9 +190,8 @@ void main() {
   });
 
   group('action items', () {
-    Future<List<ActionItemRow>> items() => (db.select(
-      db.actionItems,
-    )..orderBy([(a) => OrderingTerm.asc(a.id)])).get();
+    Future<List<ActionItemRow>> items() =>
+        (db.select(db.actionItems)..orderBy([(a) => OrderingTerm.asc(a.id)])).get();
 
     test('Chronomancer items replace untouched Scribe items, with dates re-validated', () async {
       await capture('Remember to call Maya tomorrow at 8pm');
@@ -291,7 +293,9 @@ void main() {
         ),
         requestedSteps: allSteps,
       );
-      final steps = await (db.select(db.microSteps)..orderBy([(s) => OrderingTerm.asc(s.ord)])).get();
+      final steps = await (db.select(
+        db.microSteps,
+      )..orderBy([(s) => OrderingTerm.asc(s.ord)])).get();
       expect(steps, hasLength(5));
       expect(steps.first.title, 'a');
       expect(steps.first.minutes, 10);
@@ -388,7 +392,12 @@ void main() {
       return capture(
         '',
         attachments: [
-          CaptureAttachment(media: ref, fileName: 'dump.webm', kind: Modality.audio, durationSec: 30),
+          CaptureAttachment(
+            media: ref,
+            fileName: 'dump.webm',
+            kind: Modality.audio,
+            durationSec: 30,
+          ),
         ],
       );
     }
@@ -409,11 +418,10 @@ void main() {
 
       final kids = await children();
       expect([for (final k in kids) k.headline], ['Groceries', 'Work plan', 'Gift ideas']);
-      expect([for (final k in kids) (k.audioSlice!.startSec, k.audioSlice!.endSec)], [
-        (0.0, 10.0),
-        (10.0, 20.0),
-        (20.0, 30.0),
-      ]);
+      expect(
+        [for (final k in kids) (k.audioSlice!.startSec, k.audioSlice!.endSec)],
+        [(0.0, 10.0), (10.0, 20.0), (20.0, 30.0)],
+      );
       for (final kid in kids) {
         expect(kid.brainDumpParentId, 'c1');
         expect(kid.modalities, [Modality.audio]);
@@ -425,7 +433,10 @@ void main() {
       final after = await read('c1');
       expect(after.rawInputs, before.rawInputs, reason: 'the master audio is untouched');
       expect(after.brainDumpParentId, isNull);
-      expect(await media.read(before.rawInputs.single.mediaId!), Uint8List.fromList(List.filled(64, 9)));
+      expect(
+        await media.read(before.rawInputs.single.mediaId!),
+        Uint8List.fromList(List.filled(64, 9)),
+      );
     });
 
     test('applying twice never duplicates the children', () async {
@@ -442,7 +453,10 @@ void main() {
 
     test('a capture that is not a Brain Dump makes no children', () async {
       await master();
-      await applier.apply(result('c1', transcript: segments, brainDump: topics), requestedSteps: allSteps);
+      await applier.apply(
+        result('c1', transcript: segments, brainDump: topics),
+        requestedSteps: allSteps,
+      );
       expect(await children(), isEmpty);
     });
 
@@ -482,7 +496,12 @@ void main() {
         CaptureDraft(
           text: 'delete this in 2 hours',
           attachments: [
-            CaptureAttachment(media: ref, fileName: 'd.webm', kind: Modality.audio, durationSec: 30),
+            CaptureAttachment(
+              media: ref,
+              fileName: 'd.webm',
+              kind: Modality.audio,
+              durationSec: 30,
+            ),
           ],
         ),
         now: start,
@@ -505,7 +524,10 @@ void main() {
   test('the applier reads the injected clock for the digestion time', () async {
     await capture('Remember to call Maya tomorrow at 8pm');
     final later = DateTime.utc(2026, 11, 24, 21);
-    await withClock(Clock.fixed(later), () => applier.apply(result('c1'), requestedSteps: allSteps));
+    await withClock(
+      Clock.fixed(later),
+      () => applier.apply(result('c1'), requestedSteps: allSteps),
+    );
     expect((await read('c1')).digestion.updatedAt, later);
   });
 }

@@ -34,7 +34,8 @@ abstract final class ChronomancerValidation {
 
     final resolved = _resolve(action, capturedAt, utcOffset);
     if (resolved != null) {
-      final sameDay = due != null && _localDay(due, utcOffset) == _localDay(resolved.instant, utcOffset);
+      final sameDay =
+          due != null && _localDay(due, utcOffset) == _localDay(resolved.instant, utcOffset);
       final modelHasTime = granularity == DueGranularity.time;
       if (!sameDay || (!modelHasTime && resolved.granularity == DueGranularity.time)) {
         due = resolved.instant;
