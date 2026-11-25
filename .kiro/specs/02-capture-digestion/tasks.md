@@ -37,7 +37,7 @@ top-level task ends with a commit pushed to `develop`.
   - [x] 3.4 Benchmark test: submit → card visible in < 50 ms (p95)
     - _Requirements: 2.1, 2.2_
 
-- [ ] 4. Contracts and backend foundation
+- [x] 4. Contracts and backend foundation
   - [x] 4.1 `contracts/` schemas for DigestRequest/DigestResult and agent outputs; fixtures; mirrored zod schemas; contract tests on both sides
     - _Requirements: 9.7, 10.2_
   - [x] 4.2 CDK stack: media bucket (block public, 7-day lifecycle, CORS for `PUT`/`GET`/`HEAD` with `Content-Type` allowed), jobs table (TTL), HTTP API with throttling and CORS, Lambda roles with least privilege (Bedrock `InvokeModel` on both `foundation-model/*` and `inference-profile/*`), Budgets alarm
@@ -48,7 +48,7 @@ top-level task ends with a commit pushed to `develop`.
     - _Requirements: 10.3_
   - [x] 4.5 `embed` (Titan V2, 512-d) and `context` (Open-Meteo + reverse geocode, rounded-coordinate cache) handlers
     - _Requirements: 9.8, 4.2_
-  - [ ] 4.6 First deploy to the user's AWS account (the user runs `cdk deploy` with their own credentials), recording the API URL in `.env.example` docs
+  - [x] 4.6 First deploy to the user's AWS account (the user runs `cdk deploy` with their own credentials), recording the API URL in `.env.example` docs
     - _Requirements: 10.6_
 
 - [x] 5. Séance Crew and Conductor

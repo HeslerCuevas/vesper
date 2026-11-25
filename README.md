@@ -102,6 +102,21 @@ Without `VESPER_API_URL`, the app runs fully offline on the Guest Vault with loc
 digestion. The first launch imports the bundled Guest Vault (28 fictional memories, with
 generated screenshots and voice clips) with no sign-up; Settings has "Reset Guest Vault".
 
+### Deploying the backend
+
+```bash
+cd backend
+npm ci
+npx cdk deploy      # uses your own AWS profile (aws configure / aws sso login)
+```
+
+The stack prints an `ApiUrl` output. Pass it with no trailing slash as
+`--dart-define=VESPER_API_URL=...`. The first deploy of this project produced
+`https://izndlfeedi.execute-api.us-east-1.amazonaws.com` (public, not a secret; it is also the
+default in `.env.example`). A deployed stack can be probed with
+`curl.exe -X POST <ApiUrl>/v1/embed -H "content-type: application/json" -d "{\"text\":\"hello\"}"`.
+`.env` stays git-ignored and holds your own profile and budget address.
+
 Checks, from the repository root:
 
 ```bash
