@@ -1,27 +1,37 @@
 # Guest Vault seed
 
-The bundled Guest Vault (spec 01, Requirement 6) is **authored as typed Dart**, not YAML:
-
-- Source: `packages/vesper_core/tool/seed/guest_vault_source.dart` (content) and
-  `packages/vesper_core/tool/seed/media_writer.dart` (generated PNG and WAV media).
-- Generator: `packages/vesper_core/tool/build_guest_vault.dart`.
-- Output (committed): `app/assets/seed/guest_vault.json` and `app/assets/seed/media/`.
+The bundled Guest Vault (spec 01 Requirement 6, spec 02 Requirement 11.3) has one source of truth,
+the typed Dart definitions, and is digested by the real Seance Crew:
 
 ```
 cd packages/vesper_core
-dart run tool/build_guest_vault.dart
+dart run tool/export_seed_source.dart   # -> crew/seed/guest_vault.source.json + app/assets/seed/media/*
+
+cd backend
+npm run seed                            # -> app/assets/seed/guest_vault.json  (live Bedrock, us-east-1)
 ```
 
-Why Dart instead of the YAML named in the first task text: the models validate every
-field at compile time, the builder computes embeddings, palettes and time offsets, and no
-YAML dependency is needed. The output is deterministic and
-`packages/vesper_core/test/seed/guest_vault_test.dart` fails when the committed files
-differ from what the generator produces, when the JSON stops matching
+- Source: `packages/vesper_core/tool/seed/guest_vault_source.dart` (content, authored relative to
+  `generatedAt`) and `media_writer.dart` (generated PNG and WAV originals). There is no second,
+  hand-kept YAML.
+- `crew/seed/guest_vault.source.json` is generated and committed so `npm run seed` does not need Dart.
+  `last_build.json` records the models, calls and tokens of the last seed run.
+- Needs an AWS profile with Bedrock access in `us-east-1` and costs a few cents.
+
+## What the crew writes, and what stays authored
+
+The crew writes headline, summary, topic tags, entities, mood, link bullets, a Titan V2 embedding
+(512 dimensions) on every card, voice transcripts and the comparison table (Medium). Authored and
+kept as is: card ids and times, raw inputs and media, context stamps, the expiring note, Brain Dump
+slices and their transcript timeline, threads, action items, dossiers and notifications. The demo
+relies on those.
+
+The committed PNGs are generated stand-ins, so image cards use their authored OCR text and
+description as the Seer's reading. The WAVs are synthesized tones, so voice cards use their authored
+transcripts in place of Transcribe.
+
+`SeedImporter` shifts every timestamp by `importTime - generatedAt`, so "today", "3 days ago",
+"3 weeks ago" and "6 months ago" stay true on any date. Bump `seedVersion` in the Dart source
+whenever the content changes. `packages/vesper_core/test/seed/guest_vault_test.dart` fails when the
+authored parts drift from the Dart source, when the JSON stops matching
 `contracts/vault_snapshot.schema.json`, or when a Requirement 6.2 category goes missing.
-
-All time is authored relative to `generatedAt`. `SeedImporter` shifts every timestamp by
-`importTime - generatedAt`, so "today", "3 days ago", "3 weeks ago" and "6 months ago"
-stay true on any date, and the expiring note always has about 8 minutes left.
-
-Spec 02 replaces the hand-written digestion (headlines, tags, moods, 256-d hashed
-bag-of-words embeddings) with Séance Crew output. The JSON format does not change.

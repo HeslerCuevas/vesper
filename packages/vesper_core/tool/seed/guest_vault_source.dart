@@ -17,7 +17,7 @@ final DateTime generatedAt = DateTime.utc(2026, 11, 23, 22);
 
 /// The seed schema version. Bump it when the content changes so an existing vault is
 /// offered the new seed.
-const int seedVersion = 1;
+const int seedVersion = 2;
 
 /// UTC-4 (Santo Domingo), the stamp's local clock.
 const int _offsetMinutes = -240;

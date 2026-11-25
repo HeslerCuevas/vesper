@@ -31,15 +31,45 @@ void main() {
       expect(result.errors.map((e) => '${e.instancePath}: ${e.message}'), isEmpty);
     });
 
-    test('is exactly what the generator produces (rerun tool/build_guest_vault.dart)', () {
+    test('keeps everything the crew does not write exactly as authored', () {
+      // `npm run seed` replaces only derived fields. Authored content, demo state and the
+      // generated media must still match the typed Dart definitions.
       final bundle = buildGuestVault();
-      final fresh = jsonDecode(jsonEncode(bundle.snapshot.toJson()));
-      expect(const DeepCollectionEquality().equals(fresh, raw), isTrue);
+      final fresh = jsonDecode(jsonEncode(bundle.snapshot.toJson())) as Map<String, dynamic>;
+      const eq = DeepCollectionEquality();
+      expect(raw['seedVersion'], fresh['seedVersion']);
+      expect(raw['generatedAt'], fresh['generatedAt']);
+      for (final key in ['threads', 'actionItems', 'dossiers', 'notifications', 'media']) {
+        expect(eq.equals(raw[key], fresh[key]), isTrue, reason: key);
+      }
+      final authored = [
+        'id',
+        'createdAt',
+        'lastInteractedAt',
+        'isPinned',
+        'rawInputs',
+        'modalities',
+        'contextStamp',
+        'expiresAt',
+        'brainDumpParentId',
+        'audioSlice',
+      ];
+      final committed = (raw['cards'] as List).cast<Map<String, dynamic>>();
+      final expected = (fresh['cards'] as List).cast<Map<String, dynamic>>();
+      expect(committed.map((c) => c['id']), expected.map((c) => c['id']));
+      for (var i = 0; i < committed.length; i++) {
+        for (final key in authored) {
+          expect(
+            eq.equals(committed[i][key], expected[i][key]),
+            isTrue,
+            reason: '${committed[i]['id']}.$key',
+          );
+        }
+      }
       for (final MapEntry(key: path, value: bytes) in bundle.media.entries) {
         expect(File('${_seedDir.path}/$path').readAsBytesSync(), bytes, reason: path);
       }
     });
-
     test('round-trips through the models', () {
       expect(const DeepCollectionEquality().equals(vault.toJson(), raw), isTrue);
     });
@@ -185,17 +215,19 @@ void main() {
   });
 
   group('integrity', () {
-    test('every card is fully digested with a 256-d embedding', () {
+    test('every card is digested by the crew with a 512-d Titan V2 embedding', () {
       for (final c in vault.cards) {
         expect(c.digestion.status, DigestionStatus.indexed, reason: c.id);
+        expect(c.digestion.mode, DigestionMode.remote, reason: c.id);
         expect(c.headline, isNotEmpty, reason: c.id);
-        expect(c.topicTags, isNotEmpty, reason: c.id);
+        expect(c.headline!.split(RegExp(r'\s+')).length, inInclusiveRange(3, 7), reason: c.id);
+        expect(c.topicTags, hasLength(inInclusiveRange(2, 5)), reason: c.id);
         expect(c.moodProfile, isNotNull, reason: c.id);
-        expect(c.embedding!.dims, 256);
-        expect(c.embedding!.vector, hasLength(256));
+        expect(c.embedding!.model, 'amazon.titan-embed-text-v2:0', reason: c.id);
+        expect(c.embedding!.dims, 512, reason: c.id);
+        expect(c.embedding!.vector, hasLength(512), reason: c.id);
       }
     });
-
     test('threads have no self links and no duplicate pairs, and point at real cards', () {
       final ids = {for (final c in vault.cards) c.id};
       final pairs = <String>{};

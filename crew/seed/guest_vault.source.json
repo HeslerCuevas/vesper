@@ -1,0 +1,2184 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-11-23T22:00:00.000Z",
+  "seedVersion": 2,
+  "cards": [
+    {
+      "id": "card_rain",
+      "createdAt": "2026-11-23T21:35:00.000Z",
+      "lastInteractedAt": "2026-11-23T21:35:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_rain_text",
+          "kind": "text",
+          "order": 0,
+          "text": "The whole apartment felt rinsed clean. I opened the window and listened to the gutters for a while."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-23T21:35:09.000Z"
+      },
+      "headline": "The room after rain",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "rain",
+        "tempC": 27.0,
+        "dayOfWeek": "mon",
+        "timeOfDay": "17:35",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "rain",
+        "apartment",
+        "quiet"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2375,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2375,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2375,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2375,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2375,0.0,0.0,-0.2375,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2375,0.0,0.0,0.0,0.0,0.0,-0.2375,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4021,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2375,0.0,0.0,0.0,0.0,0.2375,0.0,0.0,0.0,0.0,-0.4021,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2375,0.0,0.0,0.2375,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_begin",
+      "createdAt": "2026-11-23T19:50:00.000Z",
+      "lastInteractedAt": "2026-11-23T19:50:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_begin_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Start with one page before opening the day. Keep the first thought unedited."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-23T19:50:09.000Z"
+      },
+      "headline": "A softer way to begin",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "partly_cloudy",
+        "tempC": 29.0,
+        "dayOfWeek": "mon",
+        "timeOfDay": "15:50",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "reflective",
+        "tags": [
+          "calm"
+        ]
+      },
+      "topicTags": [
+        "morning",
+        "writing",
+        "routine"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2774,0.0,0.0,-0.2774,0.0,0.2774,0.0,0.0,0.0,0.0,-0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2774,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2774,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_walk",
+      "createdAt": "2026-11-23T18:18:00.000Z",
+      "lastInteractedAt": "2026-11-23T18:18:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_walk_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_walk",
+          "mime": "audio/wav",
+          "durationSec": 12.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-23T18:18:09.000Z"
+      },
+      "headline": "Walk home by the river",
+      "summary": "A short recording from the walk home, with the last light between the trees.",
+      "transcriptSegments": [
+        {
+          "text": "Walking home along the river.",
+          "startSec": 0.6,
+          "endSec": 3.4
+        },
+        {
+          "text": "The last light is catching the tops of the trees.",
+          "startSec": 4.2,
+          "endSec": 8.0
+        },
+        {
+          "text": "Remind me to ask Marisol about the print fair.",
+          "startSec": 8.8,
+          "endSec": 11.6
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 28.0,
+        "dayOfWeek": "mon",
+        "timeOfDay": "14:18",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "walk",
+        "river",
+        "evening"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Marisol Vega"
+        },
+        {
+          "type": "place",
+          "name": "the river path"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.363,0.363,0.173,0.0,0.0,0.0,0.0,0.0,0.0,-0.2929,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1199,0.0,0.0,0.0,-0.173,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2929,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.173,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.173,0.0,0.0,0.173,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.173,0.0,0.0,0.0,-0.173,0.0,0.173,0.0,0.0,0.0,0.363,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3459,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.173,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.173,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_parking",
+      "createdAt": "2026-11-23T21:58:00.000Z",
+      "lastInteractedAt": "2026-11-23T21:58:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_parking_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Parked on level 3, row F. I only need to remember it for ten minutes."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-23T21:58:09.000Z"
+      },
+      "headline": "Parking: level 3, row F",
+      "summary": "A parking spot, kept for ten minutes. It will fade away on its own.",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 29.0,
+        "dayOfWeek": "mon",
+        "timeOfDay": "17:58",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "urgent",
+        "tags": []
+      },
+      "topicTags": [
+        "parking",
+        "temporary"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1966,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3329,0.0,0.0,0.0,0.0,-0.1966,0.0,0.1966,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4126,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3329,0.0,-0.1966,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1966,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1966,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3329,0.0,0.0,0.0,0.0,-0.1966,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1966,0.3329,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1966,0.0,0.0,0.0,0.0,0.1966,0.0,0.0,0.0]
+      },
+      "expiresAt": "2026-11-23T22:08:00.000Z",
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_mockups",
+      "createdAt": "2026-11-23T16:55:00.000Z",
+      "lastInteractedAt": "2026-11-23T16:55:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_mockups_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Marisol sent the revised mockups. Review the checkout flow by tomorrow evening and send her comments."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-23T16:55:09.000Z"
+      },
+      "headline": "Review Marisol's mockups",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "cloudy",
+        "tempC": 28.0,
+        "dayOfWeek": "mon",
+        "timeOfDay": "12:55",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "urgent",
+        "tags": [
+          "stressed"
+        ]
+      },
+      "topicTags": [
+        "work",
+        "design",
+        "deadline"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Marisol Vega"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3718,0.0,-0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2196,0.0,0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2196,0.0,0.0,0.0,0.0,-0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2196,0.0,0.0,0.0,0.0,0.0,0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2196,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4392,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3718,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_cup",
+      "createdAt": "2026-11-20T13:00:00.000Z",
+      "lastInteractedAt": "2026-11-20T13:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_cup_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Found it on the back shelf, still carrying the quiet warmth of breakfast."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T13:00:09.000Z"
+      },
+      "headline": "The blue cup",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 30.0,
+        "dayOfWeek": "fri",
+        "timeOfDay": "09:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "home",
+        "kitchen",
+        "quiet"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4547,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2685,0.0,0.0,0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2685,0.0,0.0,0.0,0.2685,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_link_sleep",
+      "createdAt": "2026-11-20T16:00:00.000Z",
+      "lastInteractedAt": "2026-11-20T16:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_link_sleep_url",
+          "kind": "url",
+          "order": 0,
+          "sourceUrl": "https://slowreader.example/the-case-for-boring-mornings"
+        }
+      ],
+      "modalities": [
+        "url"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T16:00:09.000Z"
+      },
+      "headline": "The case for boring mornings",
+      "summary": "An essay arguing that a predictable first hour protects attention all day.",
+      "linkArchives": [
+        {
+          "url": "https://slowreader.example/the-case-for-boring-mornings",
+          "title": "The case for boring mornings",
+          "snapshotText": "Most advice about mornings is about doing more. This essay argues for doing less, in the same order, every day. A boring first hour leaves attention fresh for what matters. Keep the phone out of reach, write one page by hand, and let the day start slowly.",
+          "bullets": [
+            "Do the same few things in the same order each morning",
+            "Keep the phone out of reach for the first hour",
+            "One handwritten page beats any app"
+          ]
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "fri",
+        "timeOfDay": "12:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "curious",
+        "tags": []
+      },
+      "topicTags": [
+        "morning",
+        "attention",
+        "routine"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,-0.1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1443,-0.2444,0.0,-0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1443,0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1443,0.0,0.0,0.0,0.0,0.0,-0.3887,0.0,0.1443,0.0,0.0,0.0,0.0,-0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2444,0.1443,-0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1443,0.0,-0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1443,0.0,-0.1443,0.0,0.0,0.2444,0.0,0.0,0.0,-0.1443,0.3029,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2444,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1443,-0.1443,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3029,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_flight",
+      "createdAt": "2026-11-20T19:00:00.000Z",
+      "lastInteractedAt": "2026-11-20T19:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_flight_img",
+          "kind": "image",
+          "order": 0,
+          "mediaId": "media_img_flight",
+          "mime": "image/png",
+          "fileName": "boarding-pass.png"
+        }
+      ],
+      "modalities": [
+        "image"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T19:00:09.000Z"
+      },
+      "headline": "Boarding pass to Lisbon",
+      "summary": "Flight VQ 218 leaves early on Saturday: gate 14, boarding at 6:15.",
+      "ocrText": "BOARDING PASS Flight VQ 218 Santo Domingo to Lisbon Gate 14 Boarding 06:15 Departs 06:45 Seat 22C Passenger T. Alvarez",
+      "visualDescription": "A boarding pass: a navy background with a white ticket card, a teal header band and a dark barcode block.",
+      "visualMetadata": {
+        "dominantColors": [
+          "warm white",
+          "deep navy",
+          "teal",
+          "slate grey"
+        ],
+        "hexPalette": [
+          "#F4F1EA",
+          "#1B2A41",
+          "#2A9D8F",
+          "#8D99AE"
+        ],
+        "paletteShares": [
+          0.481,
+          0.356,
+          0.116,
+          0.047
+        ],
+        "layoutTags": [
+          "boarding pass",
+          "ticket",
+          "barcode"
+        ]
+      },
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "fri",
+        "timeOfDay": "15:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "excited",
+        "tags": []
+      },
+      "topicTags": [
+        "travel",
+        "flight",
+        "lisbon"
+      ],
+      "entities": [
+        {
+          "type": "place",
+          "name": "Lisbon"
+        },
+        {
+          "type": "other",
+          "name": "Flight VQ 218"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2818,0.0,0.0,0.0,0.1664,0.0,0.2818,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3493,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1664,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1664,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1664,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3329,0.0,0.0,0.0,0.1664,0.0,0.0,0.0,0.0,0.0,-0.2818,0.0,0.0,0.0,0.0,0.0,0.0,0.3493,0.0,0.0,0.0,0.0,0.0,0.1664,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1664,0.1664,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3971,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1664,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_standup",
+      "createdAt": "2026-11-20T18:00:00.000Z",
+      "lastInteractedAt": "2026-11-20T18:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_standup_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_standup",
+          "mime": "audio/wav",
+          "durationSec": 18.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T18:00:09.000Z"
+      },
+      "headline": "Standup notes",
+      "summary": "Marisol is waiting on the icon set, the expense report is due Wednesday.",
+      "transcriptSegments": [
+        {
+          "text": "Marisol is blocked on the icon set until Thursday.",
+          "startSec": 0.8,
+          "endSec": 5.6
+        },
+        {
+          "text": "I need to submit the expense report by Wednesday.",
+          "startSec": 6.6,
+          "endSec": 11.4
+        },
+        {
+          "text": "Teo offered to pair with me on the search screen.",
+          "startSec": 12.4,
+          "endSec": 17.0
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "cloudy",
+        "tempC": 28.0,
+        "dayOfWeek": "fri",
+        "timeOfDay": "14:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "curious",
+        "tags": []
+      },
+      "topicTags": [
+        "work",
+        "standup",
+        "deadline"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Marisol Vega"
+        },
+        {
+          "type": "person",
+          "name": "Teo Alvarez"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,-0.273,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1613,-0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.273,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.273,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1613,-0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1613,0.0,-0.1613,0.0,0.1613,0.0,0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1613,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.273,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4343,0.0,0.0,0.0,-0.273,0.0,0.1613,0.0,0.0,0.273,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_apartments",
+      "createdAt": "2026-11-20T15:00:00.000Z",
+      "lastInteractedAt": "2026-11-20T15:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_apartments_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_apartments",
+          "mime": "audio/wav",
+          "durationSec": 12.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T15:00:09.000Z"
+      },
+      "headline": "Three apartments compared",
+      "summary": "A spoken comparison of rent, light and commute for three places.",
+      "transcriptSegments": [
+        {
+          "text": "Lantern Row is the cheapest and gets morning light.",
+          "startSec": 0.6,
+          "endSec": 4.2
+        },
+        {
+          "text": "Calle Luna costs more but I could walk to work.",
+          "startSec": 4.8,
+          "endSec": 8.4
+        },
+        {
+          "text": "Mercado Alto is dark and far away.",
+          "startSec": 9.0,
+          "endSec": 11.6
+        }
+      ],
+      "structuredTable": {
+        "headers": [
+          "Place",
+          "Rent",
+          "Light",
+          "Commute"
+        ],
+        "rows": [
+          [
+            "Lantern Row",
+            "$620",
+            "Morning sun",
+            "25 min"
+          ],
+          [
+            "Calle Luna",
+            "$780",
+            "Bright",
+            "Walkable"
+          ],
+          [
+            "Mercado Alto",
+            "$540",
+            "Dark",
+            "50 min"
+          ]
+        ]
+      },
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 30.0,
+        "dayOfWeek": "fri",
+        "timeOfDay": "11:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "reflective",
+        "tags": []
+      },
+      "topicTags": [
+        "apartments",
+        "housing",
+        "comparison"
+      ],
+      "entities": [
+        {
+          "type": "place",
+          "name": "Lantern Row"
+        },
+        {
+          "type": "place",
+          "name": "Calle Luna"
+        },
+        {
+          "type": "place",
+          "name": "Mercado Alto"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1783,0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3018,0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3018,-0.1783,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1783,0.0,0.0,0.0,0.0,0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1783,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1783,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.3018,0.0,0.0,-0.3018,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1783,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_dump",
+      "createdAt": "2026-11-20T21:00:00.000Z",
+      "lastInteractedAt": "2026-11-20T21:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_dump_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_dump",
+          "mime": "audio/wav",
+          "durationSec": 36.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T21:00:09.000Z"
+      },
+      "headline": "Brain dump on the way home",
+      "summary": "Three loose thoughts from one recording: the dentist, a gift and a shelf.",
+      "transcriptSegments": [
+        {
+          "text": "Okay, brain dump. First, call the dentist.",
+          "startSec": 1.0,
+          "endSec": 5.5
+        },
+        {
+          "text": "Move the cleaning to the afternoon if they can.",
+          "startSec": 6.0,
+          "endSec": 10.8
+        },
+        {
+          "text": "Gift idea for Teo, a field notebook with grid paper.",
+          "startSec": 12.0,
+          "endSec": 16.2
+        },
+        {
+          "text": "He mentioned he keeps losing his sketches.",
+          "startSec": 16.8,
+          "endSec": 22.0
+        },
+        {
+          "text": "And the hallway shelf needs two new brackets.",
+          "startSec": 24.0,
+          "endSec": 28.4
+        },
+        {
+          "text": "Measure before buying anything, last time I guessed.",
+          "startSec": 29.2,
+          "endSec": 35.0
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "fri",
+        "timeOfDay": "17:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "brain dump",
+        "errands"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.1304,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1304,0.0,0.2608,-0.1304,0.0,0.0,0.1304,0.0,-0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,-0.1304,0.0,0.0,-0.1304,0.0,-0.2208,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2737,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,-0.1304,-0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2608,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1304,0.0,0.1304,0.0,-0.1304,0.3512,0.0,0.0,-0.1304,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2208,0.0,0.0,0.0,0.2737,0.0,0.0,0.0,-0.1304,0.0,0.0,0.0,0.0,0.1304,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_dump_dentist",
+      "createdAt": "2026-11-20T21:00:41.000Z",
+      "lastInteractedAt": "2026-11-20T21:00:41.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_dump_dentist_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_dump",
+          "mime": "audio/wav",
+          "durationSec": 36.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T21:00:50.000Z"
+      },
+      "headline": "Call the dentist",
+      "summary": "Call the dentist and move the cleaning to the afternoon.",
+      "transcriptSegments": [
+        {
+          "text": "Okay, brain dump. First, call the dentist.",
+          "startSec": 1.0,
+          "endSec": 5.5
+        },
+        {
+          "text": "Move the cleaning to the afternoon if they can.",
+          "startSec": 6.0,
+          "endSec": 10.8
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "fri",
+        "timeOfDay": "17:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "health",
+        "errands"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.35,0.0,0.0,0.35,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2067,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2067,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2067,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2067,0.0,0.0,-0.35,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4338,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2067,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4338,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2067,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": "card_dump",
+      "audioSlice": {
+        "startSec": 0.9,
+        "endSec": 11.4
+      }
+    },
+    {
+      "id": "card_dump_gift",
+      "createdAt": "2026-11-20T21:00:42.000Z",
+      "lastInteractedAt": "2026-11-20T21:00:42.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_dump_gift_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_dump",
+          "mime": "audio/wav",
+          "durationSec": 36.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T21:00:51.000Z"
+      },
+      "headline": "A field notebook for Teo",
+      "summary": "Gift idea for Teo: a field notebook with grid paper, since he keeps losing sketches.",
+      "transcriptSegments": [
+        {
+          "text": "Gift idea for Teo, a field notebook with grid paper.",
+          "startSec": 12.0,
+          "endSec": 16.2
+        },
+        {
+          "text": "He mentioned he keeps losing his sketches.",
+          "startSec": 16.8,
+          "endSec": 22.0
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "fri",
+        "timeOfDay": "17:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "gift",
+        "friends"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Teo Alvarez"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2753,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3413,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2753,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3413,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2753,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2753,0.0,0.0,0.1626,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2753,0.0,0.0,0.0,0.0,-0.1626,0.0,0.0,0.0,0.0,0.0,0.0,0.2753,0.0,0.0,0.0,0.0,0.0,-0.3413,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3413,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1626,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": "card_dump",
+      "audioSlice": {
+        "startSec": 11.8,
+        "endSec": 22.4
+      }
+    },
+    {
+      "id": "card_dump_shelf",
+      "createdAt": "2026-11-20T21:00:43.000Z",
+      "lastInteractedAt": "2026-11-20T21:00:43.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_dump_shelf_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_dump",
+          "mime": "audio/wav",
+          "durationSec": 36.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-20T21:00:52.000Z"
+      },
+      "headline": "Hallway shelf brackets",
+      "summary": "The hallway shelf needs two new brackets. Measure before buying.",
+      "transcriptSegments": [
+        {
+          "text": "And the hallway shelf needs two new brackets.",
+          "startSec": 24.0,
+          "endSec": 28.4
+        },
+        {
+          "text": "Measure before buying anything, last time I guessed.",
+          "startSec": 29.2,
+          "endSec": 35.0
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "fri",
+        "timeOfDay": "17:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "home",
+        "repairs"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.3623,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2923,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1727,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2923,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2923,0.0,0.0,0.0,0.0,-0.3623,0.0,0.1727,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1727,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3623,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2923,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2923,0.0,0.0,0.0,-0.1727,0.1727,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1727,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": "card_dump",
+      "audioSlice": {
+        "startSec": 23.8,
+        "endSec": 35.4
+      }
+    },
+    {
+      "id": "card_coffee_old",
+      "createdAt": "2026-11-02T19:00:00.000Z",
+      "lastInteractedAt": "2026-11-02T19:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_coffee_old_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Decided: no more coffee after 3 pm. Sleep has been better all week."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-02T19:00:09.000Z"
+      },
+      "headline": "No more late coffee",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 29.0,
+        "dayOfWeek": "mon",
+        "timeOfDay": "15:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "reflective",
+        "tags": [
+          "calm"
+        ]
+      },
+      "topicTags": [
+        "coffee",
+        "sleep",
+        "habits"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4215,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2489,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2489,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2489,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2489,0.0,0.0,0.0,0.0,-0.2489,0.0,0.5224,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2489,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4215,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_marisol_tip",
+      "createdAt": "2026-11-01T17:00:00.000Z",
+      "lastInteractedAt": "2026-11-01T17:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_marisol_tip_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Marisol's tip for stuck drafts: write the first version badly on purpose, then fix it in the morning."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-01T17:00:09.000Z"
+      },
+      "headline": "A tip for stuck drafts",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "cloudy",
+        "tempC": 27.0,
+        "dayOfWeek": "sun",
+        "timeOfDay": "13:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "inspired",
+        "tags": []
+      },
+      "topicTags": [
+        "writing",
+        "advice",
+        "drafts"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Marisol Vega"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2228,0.0,0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4677,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3773,0.3773,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2228,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_goal",
+      "createdAt": "2026-11-03T18:00:00.000Z",
+      "lastInteractedAt": "2026-11-03T18:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_goal_text",
+          "kind": "text",
+          "order": 0,
+          "text": "I want to finish the short story draft before the end of the year."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-03T18:00:09.000Z"
+      },
+      "headline": "Finish the short story",
+      "summary": "A goal: finish the short story draft before the year ends.",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 29.0,
+        "dayOfWeek": "tue",
+        "timeOfDay": "14:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "inspired",
+        "tags": [
+          "curious"
+        ]
+      },
+      "topicTags": [
+        "writing",
+        "goal",
+        "story"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3093,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1827,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3093,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1827,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3093,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3093,0.0,0.0,0.0,0.0,0.0,0.3833,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1827,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1827,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4359,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3833,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_link_tomato",
+      "createdAt": "2026-11-04T14:00:00.000Z",
+      "lastInteractedAt": "2026-11-04T14:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_link_tomato_url",
+          "kind": "url",
+          "order": 0,
+          "sourceUrl": "https://kitchenledger.example/slow-roasted-tomatoes"
+        }
+      ],
+      "modalities": [
+        "url"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-04T14:00:09.000Z"
+      },
+      "headline": "Slow-roasted tomatoes",
+      "summary": "A recipe: roast halved tomatoes for three hours at a low heat.",
+      "linkArchives": [
+        {
+          "url": "https://kitchenledger.example/slow-roasted-tomatoes",
+          "title": "Slow-roasted tomatoes",
+          "snapshotText": "Halve ripe tomatoes, lay them cut side up, add salt, thyme and olive oil. Roast at 120 degrees for three hours until they collapse and darken. They keep a week in the fridge under oil.",
+          "bullets": [
+            "Roast at 120 degrees for about three hours",
+            "Salt, thyme and olive oil are enough",
+            "Keeps a week in the fridge under oil"
+          ]
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "wed",
+        "timeOfDay": "10:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "curious",
+        "tags": []
+      },
+      "topicTags": [
+        "recipe",
+        "cooking",
+        "tomatoes"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1069,0.0,0.0,0.0,0.0,0.0,0.0,0.2612,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1543,0.0,0.0,-0.1543,0.0,0.0,0.1543,0.0,0.0,0.0,-0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1543,0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1543,0.0,0.0,0.0,0.0,0.0,0.0,-0.2612,0.0,0.0,0.0,-0.1543,0.0,0.0,0.0,0.0,-0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4154,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1543,-0.1543,0.0,0.2612,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1543,0.0,0.0,0.0,0.0,0.3681,0.0,0.0,0.0,0.1543,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_receipt",
+      "createdAt": "2026-11-02T13:00:00.000Z",
+      "lastInteractedAt": "2026-11-02T13:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_receipt_img",
+          "kind": "image",
+          "order": 0,
+          "mediaId": "media_img_receipt",
+          "mime": "image/png",
+          "fileName": "framing-receipt.png"
+        },
+        {
+          "id": "card_receipt_text",
+          "kind": "text",
+          "order": 1,
+          "text": "Pick the frame up by next Sunday"
+        }
+      ],
+      "modalities": [
+        "image",
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-02T13:00:09.000Z"
+      },
+      "headline": "Framing shop receipt",
+      "summary": "An oak frame for the print, ready for pickup by next Sunday.",
+      "ocrText": "Hartwell Framing Frame 40x50 oak $86.00 Glass $7.40 Total $93.40 Ready in 2 weeks Pickup Sunday",
+      "visualDescription": "A cream paper receipt on a sand background with an amber total bar and rows of dark text.",
+      "visualMetadata": {
+        "dominantColors": [
+          "cream",
+          "pale sand",
+          "charcoal",
+          "amber"
+        ],
+        "hexPalette": [
+          "#F6F1E7",
+          "#E8E4D4",
+          "#3B3A36",
+          "#B5651D"
+        ],
+        "paletteShares": [
+          0.591,
+          0.31,
+          0.064,
+          0.035
+        ],
+        "layoutTags": [
+          "receipt",
+          "portrait",
+          "list"
+        ]
+      },
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "mon",
+        "timeOfDay": "09:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "framing",
+        "receipt",
+        "errands"
+      ],
+      "entities": [
+        {
+          "type": "organization",
+          "name": "Hartwell Framing"
+        },
+        {
+          "type": "price",
+          "name": "Total",
+          "value": "$93.40"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2801,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2801,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2801,0.0,0.0,-0.1654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3471,0.0,0.0,-0.1654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1654,0.0,0.0,0.0,-0.1654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1654,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3471,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3471,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2801,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2801,0.0,0.0,0.0,-0.1654,0.0,0.0,0.0,0.0,0.1654,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_rent",
+      "createdAt": "2026-11-14T20:00:00.000Z",
+      "lastInteractedAt": "2026-11-14T20:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_rent_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Rent is due on the first. Transfer it on the 28th so it clears in time."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-14T20:00:09.000Z"
+      },
+      "headline": "Rent reminder",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "drizzle",
+        "tempC": 26.0,
+        "dayOfWeek": "sat",
+        "timeOfDay": "16:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "stressed",
+        "tags": []
+      },
+      "topicTags": [
+        "rent",
+        "money",
+        "deadline"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2731,0.0,0.0,-0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.5732,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2731,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_harbor",
+      "createdAt": "2026-05-25T16:00:00.000Z",
+      "lastInteractedAt": "2026-05-25T16:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_harbor_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Salt on the railings and a boy selling figs from a blue crate."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-05-25T16:00:09.000Z"
+      },
+      "headline": "The harbor in August",
+      "contextStamp": {
+        "locationName": "Lisbon",
+        "weatherCondition": "clear",
+        "tempC": 31.0,
+        "dayOfWeek": "mon",
+        "timeOfDay": "12:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "harbor",
+        "summer",
+        "memory"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2788,0.0,0.0,0.0,0.0,0.0,0.0,-0.2788,0.0,0.0,0.0,0.0,0.2788,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2788,0.0,0.0,0.0,0.0,0.2788,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2788,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2788,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2788,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2788,0.0,0.0,0.0,0.0,0.0,-0.472,0.0,-0.2788,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_idea",
+      "createdAt": "2026-05-22T17:00:00.000Z",
+      "lastInteractedAt": "2026-05-22T17:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_idea_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_idea",
+          "mime": "audio/wav",
+          "durationSec": 14.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-05-22T17:00:09.000Z"
+      },
+      "headline": "Idea for a quiet app",
+      "summary": "An app that asks for one sentence, with no folders and no titles.",
+      "transcriptSegments": [
+        {
+          "text": "What if an app only asked you for one sentence.",
+          "startSec": 0.6,
+          "endSec": 4.4
+        },
+        {
+          "text": "No folders, no titles, nothing to organize.",
+          "startSec": 5.2,
+          "endSec": 9.0
+        },
+        {
+          "text": "It would just remember, and let old things fade.",
+          "startSec": 9.8,
+          "endSec": 13.4
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "partly_cloudy",
+        "tempC": 29.0,
+        "dayOfWeek": "fri",
+        "timeOfDay": "13:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "inspired",
+        "tags": []
+      },
+      "topicTags": [
+        "idea",
+        "product",
+        "memory"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2944,0.0,0.0,0.0,0.0,-0.1739,0.0,0.0,0.0,-0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.5388,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2944,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2944,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1739,0.0,0.0,0.0,0.0,0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1739,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2944,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1739,0.0,0.0,-0.1739,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_books",
+      "createdAt": "2026-05-29T19:00:00.000Z",
+      "lastInteractedAt": "2026-05-29T19:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_books_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Books for the winter: The Orchard Year, Slow Rivers, and a book of letters Marisol lent me."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-05-29T19:00:09.000Z"
+      },
+      "headline": "Books for the winter",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 30.0,
+        "dayOfWeek": "fri",
+        "timeOfDay": "15:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "curious",
+        "tags": []
+      },
+      "topicTags": [
+        "books",
+        "reading",
+        "winter"
+      ],
+      "entities": [
+        {
+          "type": "book",
+          "name": "The Orchard Year"
+        },
+        {
+          "type": "book",
+          "name": "Slow Rivers"
+        },
+        {
+          "type": "person",
+          "name": "Marisol Vega"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4973,0.0,0.0,0.0,0.0,-0.4973,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.237,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.237,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.237,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.237,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.237,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.237,0.0,0.0,0.0,0.237,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.237,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.237,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_print_fair",
+      "createdAt": "2026-05-17T18:00:00.000Z",
+      "lastInteractedAt": "2026-05-17T18:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_print_fair_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Met Marisol at the print fair. She makes linocut calendars, and we traded a postcard for a small poster."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-05-17T18:00:09.000Z"
+      },
+      "headline": "Met Marisol at the print fair",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 30.0,
+        "dayOfWeek": "sun",
+        "timeOfDay": "14:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "excited",
+        "tags": []
+      },
+      "topicTags": [
+        "print fair",
+        "art",
+        "people"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Marisol Vega"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.2061,0.0,0.0,-0.2061,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2061,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.349,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4325,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2061,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.349,0.0,0.0,0.0,-0.4325,0.0,-0.2061,0.0,0.2061,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2061,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2061,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2061,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_trail",
+      "createdAt": "2026-05-31T15:00:00.000Z",
+      "lastInteractedAt": "2026-05-31T15:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_trail_img",
+          "kind": "image",
+          "order": 0,
+          "mediaId": "media_img_trail",
+          "mime": "image/png",
+          "fileName": "trail-map.png"
+        }
+      ],
+      "modalities": [
+        "image"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-05-31T15:00:09.000Z"
+      },
+      "headline": "Cascada trail loop",
+      "summary": "A 6 km loop with water at the halfway point.",
+      "ocrText": "Cascada Trail loop 6.2 km Start at the lower gate Water at km 3",
+      "visualDescription": "A trail map: green hills on a sand background, a blue lake and a red route looping between two markers.",
+      "visualMetadata": {
+        "dominantColors": [
+          "sage",
+          "moss green",
+          "pale sand",
+          "lake blue"
+        ],
+        "hexPalette": [
+          "#8FAF7A",
+          "#5B7F4F",
+          "#E8E4D4",
+          "#4F7CAC"
+        ],
+        "paletteShares": [
+          0.41,
+          0.333,
+          0.198,
+          0.042
+        ],
+        "layoutTags": [
+          "map",
+          "trail",
+          "landscape"
+        ]
+      },
+      "contextStamp": {
+        "locationName": "Jarabacoa",
+        "dayOfWeek": "sun",
+        "timeOfDay": "11:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "excited",
+        "tags": []
+      },
+      "topicTags": [
+        "hiking",
+        "trail",
+        "map"
+      ],
+      "entities": [
+        {
+          "type": "place",
+          "name": "Cascada Trail"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3648,0.0,0.0,0.0,0.0,0.0,0.0,0.3648,0.0,0.2155,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2155,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4522,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.4522,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2155,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2155,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2155,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2155,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2155,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_link_clock",
+      "createdAt": "2026-05-07T20:00:00.000Z",
+      "lastInteractedAt": "2026-05-07T20:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_link_clock_url",
+          "kind": "url",
+          "order": 0,
+          "sourceUrl": "https://clockhistory.example/the-postal-clock"
+        }
+      ],
+      "modalities": [
+        "url"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-05-07T20:00:09.000Z"
+      },
+      "headline": "The history of the postal clock",
+      "summary": "How a town clock decided when the last letters left for the coast.",
+      "linkArchives": [
+        {
+          "url": "https://clockhistory.example/the-postal-clock",
+          "title": "The postal clock",
+          "snapshotText": "Before timetables, one clock in the town square set the hour the mail left. Clerks wound it by hand each evening, and a missed minute meant letters waited a day.",
+          "bullets": [
+            "One clock set the departure of the evening mail",
+            "It was wound by hand every evening",
+            "A missed minute meant a day of waiting"
+          ]
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "thu",
+        "timeOfDay": "16:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "curious",
+        "tags": []
+      },
+      "topicTags": [
+        "history",
+        "clocks",
+        "letters"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,-0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,-0.171,0.0,0.0,0.0,0.0,0.0,0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.171,0.0,0.0,0.0,0.0,0.0,0.171,0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.2895,0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3588,0.0,0.0,0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,0.1878,0.0,0.0,0.0,0.0,0.0,0.2895,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,0.0,-0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2895,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.171,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.171,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_worth",
+      "createdAt": "2026-08-15T18:00:00.000Z",
+      "lastInteractedAt": "2026-10-24T22:00:00.000Z",
+      "isPinned": true,
+      "rawInputs": [
+        {
+          "id": "card_worth_text",
+          "kind": "text",
+          "order": 0,
+          "text": "A sentence for a hard day: you do not have to finish a thing to have begun it."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-08-15T18:00:09.000Z"
+      },
+      "headline": "Worth rereading",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "sat",
+        "timeOfDay": "14:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "reflective",
+        "tags": [
+          "calm"
+        ]
+      },
+      "topicTags": [
+        "encouragement",
+        "keep"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3162,0.0,0.0,0.0,0.0,-0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3162,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3162,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_coffee_new",
+      "createdAt": "2026-11-21T17:00:00.000Z",
+      "lastInteractedAt": "2026-11-21T17:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_coffee_new_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Evening espresso with Teo was worth it. I think coffee after 3 pm is fine if I keep it small."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-21T17:00:09.000Z"
+      },
+      "headline": "Evening espresso with Teo",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 28.0,
+        "dayOfWeek": "sat",
+        "timeOfDay": "13:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "funny",
+        "tags": [
+          "calm"
+        ]
+      },
+      "topicTags": [
+        "coffee",
+        "friends",
+        "habits"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Teo Alvarez"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3837,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2266,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2266,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2266,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2266,0.0,0.0,0.0,0.0,0.2266,0.0,0.3837,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2266,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2266,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3837,0.0,0.0,0.0,0.0,0.0,0.2266,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3837,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    }
+  ],
+  "threads": [
+    {
+      "id": "thread_coffee",
+      "sourceCardId": "card_coffee_new",
+      "targetCardId": "card_coffee_old",
+      "relationshipType": "contradiction",
+      "explanation": "Three weeks ago you decided to stop coffee after 3 pm. Now you think it is fine.",
+      "confidenceScore": 0.88,
+      "createdAt": "2026-11-21T17:03:00.000Z",
+      "quotes": {
+        "sourceSpan": "coffee after 3 pm is fine",
+        "targetSpan": "no more coffee after 3 pm"
+      }
+    },
+    {
+      "id": "thread_marisol_design",
+      "sourceCardId": "card_mockups",
+      "targetCardId": "card_standup",
+      "relationshipType": "semantic_link",
+      "explanation": "Both are about Marisol's design work this week.",
+      "confidenceScore": 0.74,
+      "createdAt": "2026-11-23T16:58:00.000Z"
+    },
+    {
+      "id": "thread_mornings",
+      "sourceCardId": "card_begin",
+      "targetCardId": "card_link_sleep",
+      "relationshipType": "semantic_link",
+      "explanation": "Both are about starting the day slowly.",
+      "confidenceScore": 0.7,
+      "createdAt": "2026-11-23T19:53:00.000Z"
+    },
+    {
+      "id": "thread_drafts",
+      "sourceCardId": "card_goal",
+      "targetCardId": "card_marisol_tip",
+      "relationshipType": "semantic_link",
+      "explanation": "Marisol's advice on drafts fits the short story goal.",
+      "confidenceScore": 0.8,
+      "createdAt": "2026-11-03T18:03:00.000Z"
+    },
+    {
+      "id": "thread_quiet",
+      "sourceCardId": "card_begin",
+      "targetCardId": "card_idea",
+      "relationshipType": "semantic_link",
+      "explanation": "Both want a gentler, less organized way to keep things.",
+      "confidenceScore": 0.66,
+      "createdAt": "2026-11-23T19:53:00.000Z"
+    },
+    {
+      "id": "thread_blue",
+      "sourceCardId": "card_cup",
+      "targetCardId": "card_harbor",
+      "relationshipType": "serendipity",
+      "explanation": "A blue vessel, six months apart: a cup at home and a crate at the harbor.",
+      "confidenceScore": 0.55,
+      "createdAt": "2026-11-20T13:03:00.000Z"
+    }
+  ],
+  "actionItems": [
+    {
+      "id": "task_mockups",
+      "sourceCardId": "card_mockups",
+      "title": "Review the checkout mockups",
+      "contextSnippet": "Review the checkout flow by tomorrow evening and send her comments.",
+      "dueDate": "2026-11-24T22:00:00.000Z",
+      "dueGranularity": "time",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-23T16:56:00.000Z",
+      "updatedAt": "2026-11-23T16:56:00.000Z"
+    },
+    {
+      "id": "task_expense",
+      "sourceCardId": "card_standup",
+      "title": "Submit the expense report",
+      "contextSnippet": "I need to submit the expense report by Wednesday.",
+      "dueDate": "2026-11-25T22:00:00.000Z",
+      "dueGranularity": "day",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-20T18:01:00.000Z",
+      "updatedAt": "2026-11-20T18:01:00.000Z"
+    },
+    {
+      "id": "task_dentist",
+      "sourceCardId": "card_dump_dentist",
+      "title": "Call the dentist",
+      "contextSnippet": "Call the dentist and move the cleaning to the afternoon.",
+      "dueDate": "2026-11-25T04:00:00.000Z",
+      "dueGranularity": "day",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-20T21:01:41.000Z",
+      "updatedAt": "2026-11-20T21:01:41.000Z"
+    },
+    {
+      "id": "task_flight",
+      "sourceCardId": "card_flight",
+      "title": "Be at gate 14 for flight VQ 218",
+      "contextSnippet": "Boarding at 6:15, departs 6:45.",
+      "dueDate": "2026-11-28T10:45:00.000Z",
+      "dueGranularity": "time",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-20T19:01:00.000Z",
+      "updatedAt": "2026-11-20T19:01:00.000Z"
+    },
+    {
+      "id": "task_rent",
+      "sourceCardId": "card_rent",
+      "title": "Transfer the rent",
+      "contextSnippet": "Transfer it on the 28th so it clears in time.",
+      "dueDate": "2026-11-28T22:00:00.000Z",
+      "dueGranularity": "day",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-14T20:01:00.000Z",
+      "updatedAt": "2026-11-14T20:01:00.000Z"
+    },
+    {
+      "id": "task_frame",
+      "sourceCardId": "card_receipt",
+      "title": "Pick up the frame",
+      "contextSnippet": "Pick the frame up by next Sunday.",
+      "dueDate": "2026-11-29T22:00:00.000Z",
+      "dueGranularity": "day",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-02T13:01:00.000Z",
+      "updatedAt": "2026-11-02T13:01:00.000Z"
+    },
+    {
+      "id": "task_gift",
+      "sourceCardId": "card_dump_gift",
+      "title": "Buy a field notebook for Teo",
+      "contextSnippet": "Gift idea for Teo: a field notebook with grid paper.",
+      "dueDate": null,
+      "status": "completed",
+      "completedAt": "2026-11-22T19:00:00.000Z",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-20T21:01:42.000Z",
+      "updatedAt": "2026-11-22T19:00:00.000Z"
+    },
+    {
+      "id": "task_story",
+      "sourceCardId": "card_goal",
+      "title": "Finish the short story draft",
+      "contextSnippet": "I want to finish the short story draft before the end of the year.",
+      "dueDate": "2026-12-30T22:00:00.000Z",
+      "dueGranularity": "day",
+      "status": "open",
+      "isGoal": true,
+      "microSteps": [
+        {
+          "id": "step_story_1",
+          "title": "Reread the last page you wrote",
+          "estimatedMinutes": 10,
+          "scheduledSlot": "2026-11-24T13:00:00.000Z",
+          "completed": false
+        },
+        {
+          "id": "step_story_2",
+          "title": "List the three scenes still missing",
+          "estimatedMinutes": 10,
+          "scheduledSlot": "2026-11-24T13:30:00.000Z",
+          "completed": false
+        },
+        {
+          "id": "step_story_3",
+          "title": "Write two rough sentences of the next scene",
+          "estimatedMinutes": 10,
+          "scheduledSlot": "2026-11-25T13:00:00.000Z",
+          "completed": false
+        },
+        {
+          "id": "step_story_4",
+          "title": "Name the ending in one line",
+          "estimatedMinutes": 10,
+          "scheduledSlot": "2026-11-25T13:30:00.000Z",
+          "completed": false
+        }
+      ],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-03T18:01:00.000Z",
+      "updatedAt": "2026-11-03T18:01:00.000Z"
+    }
+  ],
+  "dossiers": [
+    {
+      "id": "dossier_marisol",
+      "name": "Marisol Vega",
+      "aliases": [
+        "Marisol"
+      ],
+      "aggregatedTraits": [
+        {
+          "text": "Makes linocut calendars",
+          "sourceCardId": "card_print_fair"
+        },
+        {
+          "text": "Advises writing the first draft badly on purpose",
+          "sourceCardId": "card_marisol_tip"
+        },
+        {
+          "text": "Lends books",
+          "sourceCardId": "card_books"
+        },
+        {
+          "text": "Waiting on the icon set until Thursday",
+          "sourceCardId": "card_standup"
+        }
+      ],
+      "mentionedInCardIds": [
+        "card_walk",
+        "card_mockups",
+        "card_standup",
+        "card_marisol_tip",
+        "card_books",
+        "card_print_fair"
+      ],
+      "openActionItemIds": [
+        "task_mockups"
+      ],
+      "lastUpdatedAt": "2026-11-23T16:55:00.000Z"
+    },
+    {
+      "id": "dossier_teo",
+      "name": "Teo Alvarez",
+      "aliases": [
+        "Teo"
+      ],
+      "aggregatedTraits": [
+        {
+          "text": "Keeps losing his sketches",
+          "sourceCardId": "card_dump_gift"
+        },
+        {
+          "text": "Offered to pair on the search screen",
+          "sourceCardId": "card_standup"
+        }
+      ],
+      "mentionedInCardIds": [
+        "card_standup",
+        "card_dump_gift",
+        "card_coffee_new"
+      ],
+      "openActionItemIds": [],
+      "lastUpdatedAt": "2026-11-21T17:00:00.000Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "note_mockups",
+      "type": "deadline",
+      "title": "Marisol's mockups are due this evening",
+      "contextLine": "You wrote: review the checkout flow and send her comments.",
+      "sourceCardId": "card_mockups",
+      "scheduledFor": "2026-11-24T18:00:00.000Z",
+      "read": false,
+      "dedupeKey": "deadline:task_mockups:1"
+    },
+    {
+      "id": "note_parking",
+      "type": "expiry_warning",
+      "title": "Parking: level 3, row F is about to fade",
+      "contextLine": "You asked to keep it for ten minutes.",
+      "sourceCardId": "card_parking",
+      "scheduledFor": "2026-11-23T22:05:00.000Z",
+      "read": false,
+      "dedupeKey": "expiry:card_parking"
+    },
+    {
+      "id": "note_harbor",
+      "type": "serendipity",
+      "title": "From August: the harbor",
+      "contextLine": "A blue crate, a blue cup. Six months apart.",
+      "sourceCardId": "card_harbor",
+      "relatedCardIds": [
+        "card_cup"
+      ],
+      "scheduledFor": "2026-11-24T12:00:00.000Z",
+      "read": false,
+      "dedupeKey": "serendipity:card_harbor:card_cup"
+    }
+  ],
+  "media": [
+    {
+      "id": "media_audio_walk",
+      "mime": "audio/wav",
+      "path": "media/walk-home.wav",
+      "durationSec": 12.0
+    },
+    {
+      "id": "media_audio_standup",
+      "mime": "audio/wav",
+      "path": "media/standup.wav",
+      "durationSec": 18.0
+    },
+    {
+      "id": "media_audio_apartments",
+      "mime": "audio/wav",
+      "path": "media/apartments.wav",
+      "durationSec": 12.0
+    },
+    {
+      "id": "media_audio_dump",
+      "mime": "audio/wav",
+      "path": "media/brain-dump.wav",
+      "durationSec": 36.0
+    },
+    {
+      "id": "media_audio_idea",
+      "mime": "audio/wav",
+      "path": "media/quiet-app-idea.wav",
+      "durationSec": 14.0
+    },
+    {
+      "id": "media_img_flight",
+      "mime": "image/png",
+      "path": "media/boarding-pass.png",
+      "width": 720,
+      "height": 420
+    },
+    {
+      "id": "media_img_receipt",
+      "mime": "image/png",
+      "path": "media/framing-receipt.png",
+      "width": 600,
+      "height": 800
+    },
+    {
+      "id": "media_img_trail",
+      "mime": "image/png",
+      "path": "media/trail-map.png",
+      "width": 720,
+      "height": 480
+    }
+  ]
+}

@@ -3,15 +3,23 @@ import 'dart:io';
 
 import 'seed/guest_vault_source.dart';
 
-/// Builds the bundled Guest Vault: `app/assets/seed/guest_vault.json` plus its media.
+/// Exports the typed Phase 1 seed definitions as the crew's input (spec 02 task 9.2).
 ///
 ///     cd packages/vesper_core
-///     dart run tool/build_guest_vault.dart
+///     dart run tool/export_seed_source.dart
 ///
-/// The output is deterministic, so rerunning it produces no diff unless the source
-/// changed. `test/seed/guest_vault_test.dart` fails when the committed files are stale.
+/// Writes two things, both deterministic:
+///
+/// - `crew/seed/guest_vault.source.json`: the authored vault (cards, raw inputs, context
+///   stamps, threads, actions, dossiers) with the hand-written digestion. `npm run seed`
+///   digests it with the Seance Crew. It is generated, never edited by hand.
+/// - `app/assets/seed/media/*`: the generated PNG and WAV originals.
+///
+/// `app/assets/seed/guest_vault.json` is NOT written here. It is the crew's output, written
+/// by `npm run seed` from the file above.
 void main(List<String> args) {
-  final out = Directory(args.isNotEmpty ? args.first : '../../app/assets/seed');
+  final sourceOut = File(args.isNotEmpty ? args.first : '../../crew/seed/guest_vault.source.json');
+  final assets = Directory(args.length > 1 ? args[1] : '../../app/assets/seed');
   final bundle = buildGuestVault();
 
   final map = jsonDecode(jsonEncode(bundle.snapshot.toJson())) as Map<String, dynamic>;
@@ -30,17 +38,18 @@ void main(List<String> args) {
     text = text.replaceFirst('"@@VECTOR_$i@@"', vectors[i]);
   }
 
-  out.createSync(recursive: true);
-  File('${out.path}/guest_vault.json').writeAsStringSync('$text\n');
+  sourceOut
+    ..createSync(recursive: true)
+    ..writeAsStringSync('$text\n');
   var bytes = 0;
   for (final MapEntry(key: path, value: data) in bundle.media.entries) {
-    final file = File('${out.path}/$path')..createSync(recursive: true);
+    final file = File('${assets.path}/$path')..createSync(recursive: true);
     file.writeAsBytesSync(data);
     bytes += data.length;
   }
   stdout.writeln(
     'Wrote ${bundle.snapshot.cards.length} cards, ${bundle.snapshot.threads.length} threads, '
     '${bundle.snapshot.actionItems.length} actions and ${bundle.media.length} media files '
-    '(${(bytes / 1024).round()} KiB) to ${out.path}',
+    '(${(bytes / 1024).round()} KiB): source to ${sourceOut.path}, media to ${assets.path}',
   );
 }

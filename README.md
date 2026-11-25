@@ -126,7 +126,7 @@ cd tools/vesper_vault_mcp && dart test                            # the vesper-v
 ```
 
 Rebuild the seed after editing `packages/vesper_core/tool/seed/` with
-`cd packages/vesper_core && dart run tool/build_guest_vault.dart` (see `crew/seed/README.md`).
+`cd packages/vesper_core && dart run tool/export_seed_source.dart`, then `npm run seed` in `backend/` (see `crew/seed/README.md`).
 Web build and the real-browser screenshots in `docs/evidence/phase1/`:
 `cd app && flutter build web --release --wasm && dart ../tool/perf/web_shots.dart build/web ../docs/evidence/phase1`.
 The scroll benchmark is described in `docs/evidence/phase1/PERF.md`.

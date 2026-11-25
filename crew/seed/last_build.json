@@ -1,0 +1,12 @@
+{
+  "seedVersion": 2,
+  "embedModel": "amazon.titan-embed-text-v2:0",
+  "textModel": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+  "cards": 28,
+  "embeddingDims": 512,
+  "tables": 1,
+  "inputTokens": 73441,
+  "outputTokens": 7114,
+  "calls": 33,
+  "repaired": 1
+}

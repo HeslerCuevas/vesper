@@ -88,7 +88,7 @@ void main() {
       expect(r['permanent'], 27);
       expect(r['brainDumpChildren'], 3);
       expect((r['cardsByModality']! as Map)['audio'], greaterThanOrEqualTo(7));
-      expect(r['seedVersion'], 1);
+      expect(r['seedVersion'], 2);
     });
   });
 
@@ -154,7 +154,7 @@ void main() {
     test('returns a card with its threads, actions and dossiers', () async {
       final r = await s.ok('get_card', {'id': 'card_coffee_new'});
       final card = r['card']! as Map<String, Object?>;
-      expect(card['headline'], 'Evening espresso with Teo');
+      expect(card['headline'], 'Evening espresso with Teo was worthwhile');
       expect(_rows(r['threads']).single['relationshipType'], 'contradiction');
       expect(_rows(r['dossiers']).map((d) => d['name']), ['Teo Alvarez']);
     });
@@ -167,7 +167,7 @@ void main() {
       final full =
           (await s.ok('get_card', {'id': 'card_rain', 'includeEmbedding': true}))['card']!
               as Map<String, Object?>;
-      expect(((full['embedding']! as Map)['vector']! as List), hasLength(256));
+      expect(((full['embedding']! as Map)['vector']! as List), hasLength(512));
     });
 
     test('lists the children of a Brain Dump', () async {

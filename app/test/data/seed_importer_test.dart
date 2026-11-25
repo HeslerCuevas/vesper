@@ -63,7 +63,7 @@ void main() {
       expect(await h.count('embeddings'), result.cards);
       // The Brain Dump children share the master's audio, which is stored once.
       expect(await h.count('media'), 8);
-      expect(await h.settings.get(SettingKeys.seedVersion), '1');
+      expect(await h.settings.get(SettingKeys.seedVersion), '2');
     });
 
     test('stores the original media bytes unmodified (GR-04)', () async {
@@ -245,7 +245,11 @@ void main() {
 
       final restored = (await h.cards.get('card_cup'))!;
       expect(restored.isPinned, isFalse);
-      expect(restored.headline, 'The blue cup');
+      // Back to what the crew wrote for the seed, not the title the user typed.
+      final seeded = (jsonDecode(_seedJson()) as Map<String, dynamic>)['cards'] as List<dynamic>;
+      final seedCup = seeded.cast<Map<String, dynamic>>().firstWhere((c) => c['id'] == 'card_cup');
+      expect(restored.headline, seedCup['headline']);
+      expect(restored.headline, isNot('My cup'));
       // Fresh ages from the moment of the reset.
       expect(later.difference(restored.createdAt), const Duration(days: 3, hours: 9));
       // The user's own memory is exactly as it was.
