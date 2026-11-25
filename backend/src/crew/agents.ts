@@ -47,9 +47,34 @@ export interface CaptureMeta {
   durationSec?: number;
 }
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const;
+
+/** The weekday of the capture in the user's own timezone, so models never count weekdays by hand. */
+export function localWeekday(meta: Pick<CaptureMeta, 'capturedAt' | 'utcOffsetMinutes'>): string | undefined {
+  const at = Date.parse(meta.capturedAt);
+  if (!Number.isFinite(at)) return undefined;
+  return WEEKDAYS[new Date(at + meta.utcOffsetMinutes * 60_000).getUTCDay()];
+}
+
+/** The next 14 local days as "Wed 2026-11-25", so a relative date is a lookup and not arithmetic. */
+export function upcomingDays(meta: Pick<CaptureMeta, 'capturedAt' | 'utcOffsetMinutes'>, count = 14): string | undefined {
+  const at = Date.parse(meta.capturedAt);
+  if (!Number.isFinite(at)) return undefined;
+  const days: string[] = [];
+  for (let i = 1; i <= count; i++) {
+    const d = new Date(at + meta.utcOffsetMinutes * 60_000 + i * 86_400_000);
+    days.push(`${WEEKDAYS[d.getUTCDay()]!.slice(0, 3)} ${d.toISOString().slice(0, 10)}`);
+  }
+  return days.join(', ');
+}
+
 function metaBlock(meta: CaptureMeta): string {
+  const weekday = localWeekday(meta);
+  const calendar = upcomingDays(meta);
   const lines = [
     `capturedAt: ${meta.capturedAt}`,
+    ...(weekday ? [`localWeekday: ${weekday}`] : []),
+    ...(calendar ? [`nextDays: ${calendar}`] : []),
     `timezone: ${meta.timezone ?? 'unknown'}`,
     `utcOffsetMinutes: ${meta.utcOffsetMinutes}`,
     `modalities: ${meta.modalities.join(', ')}`,

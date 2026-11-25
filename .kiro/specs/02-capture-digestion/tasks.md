@@ -94,7 +94,7 @@ top-level task ends with a commit pushed to `develop`.
     - _Requirements: 6.1, 6.2, 6.3_
 
 - [ ] 9. Evals and crew-digested Guest Vault
-  - [ ] 9.1 Golden fixtures (≥ 6 per agent) and `npm run eval` with a committed report
+  - [x] 9.1 Golden fixtures (≥ 6 per agent) and `npm run eval` with a committed report
     - _Requirements: 11.1, 11.2_
   - [ ] 9.2 Seed export + `npm run seed`: export the Phase 1 typed Dart seed definitions to JSON (`dart run tool/export_seed_source.dart`), digest that JSON with the crew and write `app/assets/seed/guest_vault.json` with embeddings; bump the seed version. No separate `guest_vault.source.yaml`
     - _Requirements: 11.3_

@@ -5,6 +5,10 @@
   "description": "Vesper AWS backend: CDK stack, Lambda handlers and the Seance Conductor (spec 02).",
   "scripts": {
     "gen:crew": "node scripts/gen-crew.mjs",
+    "preeval": "npm run gen:crew",
+    "eval": "tsx ../crew/evals/run.ts",
+    "preseed": "npm run gen:crew",
+    "seed": "tsx ../crew/seed/build.ts",
     "pretest": "npm run gen:crew",
     "test": "vitest run",
     "test:contract": "vitest run test/contract",

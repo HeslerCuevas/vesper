@@ -1,0 +1,56 @@
+[
+  {
+    "id": "medium-plain-reminder",
+    "description": "A short note with filler words and no comparison",
+    "meta": { "capturedAt": "2026-11-24T16:10:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["audio"], "brainDump": false, "durationSec": 14 },
+    "input": {
+      "transcriptLines": "[0.4] um so remind me that uh the landlord wants the keys back\n[4.8] by the end of the month and i need to um photograph the walls first\n[10.2] before i hand them over"
+    },
+    "expect": { "table": null, "noFiller": true, "brainDumpTopics": null }
+  },
+  {
+    "id": "medium-laptop-comparison",
+    "description": "Two laptops compared, one battery value never said",
+    "meta": { "capturedAt": "2026-11-24T16:10:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["audio"], "brainDump": false, "durationSec": 24 },
+    "input": {
+      "transcriptLines": "[0.5] okay comparing two laptops the aero and the slate\n[4.6] the aero costs twelve hundred dollars and has about ten hours of battery\n[11.9] the slate is cheaper it is nine hundred dollars\n[17.3] but i have no idea about its battery"
+    },
+    "expect": { "table": { "cols": 3, "rows": 2, "minUnknown": 1 }, "brainDumpTopics": null }
+  },
+  {
+    "id": "medium-three-topic-brain-dump",
+    "description": "A Brain Dump that moves through three subjects",
+    "meta": { "capturedAt": "2026-11-24T17:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["audio"], "brainDump": true, "durationSec": 96 },
+    "input": {
+      "transcriptLines": "[0.6] first the trip to montreal i need to book the flights for the twelfth\n[7.9] and find a hotel near the old port something quiet with a window\n[16.5] also check if my passport is still valid it expires in march i think\n[26.0] okay different thing the groceries this week\n[31.4] we need oat milk bread eggs and some tomatoes for the sauce\n[40.8] oh and coffee beans the dark roast we ran out\n[50.2] third thing an app idea what if a notebook only showed one page at a time\n[58.7] no menus no folders just the page you wrote last and it slowly fades\n[69.3] like memories do and maybe you can pin the ones that matter\n[80.1] i should sketch that tonight before i forget"
+    },
+    "expect": { "table": null, "brainDumpTopics": { "min": 3, "max": 3, "boundaries": [{ "sec": 0, "tol": 4 }, { "sec": 26, "tol": 4 }, { "sec": 50, "tol": 4 }] } }
+  },
+  {
+    "id": "medium-single-subject-brain-dump",
+    "description": "A Brain Dump that never changes subject",
+    "meta": { "capturedAt": "2026-11-24T17:30:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["audio"], "brainDump": true, "durationSec": 40 },
+    "input": {
+      "transcriptLines": "[0.5] the kitchen renovation needs a plan the cabinets are the biggest cost\n[8.2] i want white cabinets with a wood countertop and a deep sink\n[17.0] the contractor said six weeks and i should order the cabinets first\n[27.4] so ordering the cabinets is step one then the plumbing"
+    },
+    "expect": { "table": null, "brainDumpTopics": { "min": 1, "max": 1 } }
+  },
+  {
+    "id": "medium-phone-plans-complete",
+    "description": "Three phone plans on two attributes, every value spoken",
+    "meta": { "capturedAt": "2026-11-23T12:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["audio"], "brainDump": false, "durationSec": 31 },
+    "input": {
+      "transcriptLines": "[0.4] phone plans let me compare them\n[3.6] claro is thirty dollars with twenty gigabytes\n[10.1] altice is twenty five dollars with ten gigabytes\n[17.2] and viva is twenty dollars with five gigabytes\n[24.5] so claro has the most data but costs the most"
+    },
+    "expect": { "table": { "cols": 3, "rows": 3, "maxUnknown": 0 }, "brainDumpTopics": null }
+  },
+  {
+    "id": "medium-filler-and-segments",
+    "description": "A long single thought, heavy filler, time order must hold",
+    "meta": { "capturedAt": "2026-11-23T08:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["audio"], "brainDump": false, "durationSec": 33 },
+    "input": {
+      "transcriptLines": "[0.3] uh so yesterday i talked to daniel from the bank um\n[6.1] he said the mortgage papers will arrive uh thursday\n[12.7] and that he prefers email um over phone calls\n[19.4] i should uh read the papers carefully before signing\n[26.8] especially the part about the interest rate"
+    },
+    "expect": { "table": null, "noFiller": true, "brainDumpTopics": null }
+  }
+]

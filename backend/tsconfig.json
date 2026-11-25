@@ -15,6 +15,6 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["bin", "lib", "src", "test", "scripts", "vitest.config.mts"],
+  "include": ["bin", "lib", "src", "test", "scripts", "vitest.config.mts", "../crew/evals", "../crew/seed"],
   "exclude": ["node_modules", "cdk.out"]
 }

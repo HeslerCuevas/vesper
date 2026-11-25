@@ -1,0 +1,68 @@
+[
+  {
+    "id": "seer-pricing-page",
+    "description": "A pricing page with three plans",
+    "meta": { "capturedAt": "2026-11-21T20:15:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["image"] },
+    "input": { "images": ["seer/01-pricing.png"] },
+    "expect": {
+      "ocrContains": ["Lumen Notes", "$12", "$29", "Team"],
+      "descriptionAny": ["pricing", "plans", "price"],
+      "layoutTagsAny": ["screenshot", "pricing", "pricing table", "web page", "table"]
+    }
+  },
+  {
+    "id": "seer-receipt",
+    "description": "A printed receipt with totals",
+    "meta": { "capturedAt": "2026-11-20T15:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["image"] },
+    "input": { "images": ["seer/02-receipt.png"] },
+    "expect": {
+      "ocrContains": ["NORTH SHORE FRAMING", "$48.00", "$12.50", "71.39"],
+      "descriptionAny": ["receipt"],
+      "layoutTagsAny": ["receipt", "document", "text"]
+    }
+  },
+  {
+    "id": "seer-handwritten-plan",
+    "description": "A handwritten launch plan",
+    "meta": { "capturedAt": "2026-11-19T09:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["image"] },
+    "input": { "images": ["seer/03-whiteboard.png"] },
+    "expect": {
+      "ocrContains": ["Launch plan", "Beta invites", "Fix login", "Press kit"],
+      "descriptionAny": ["plan", "list", "handwritten", "notes", "whiteboard"],
+      "layoutTagsAny": ["handwriting", "list", "notes", "whiteboard", "handwritten"]
+    }
+  },
+  {
+    "id": "seer-chat-screenshot",
+    "description": "A chat conversation about Friday plans",
+    "meta": { "capturedAt": "2026-11-24T10:45:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["image"] },
+    "input": { "images": ["seer/04-chat.png"] },
+    "expect": {
+      "ocrContains": ["Friday", "7pm", "Cafe Bohio"],
+      "descriptionAny": ["chat", "message", "conversation"],
+      "layoutTagsAny": ["chat", "screenshot", "messaging", "conversation"]
+    }
+  },
+  {
+    "id": "seer-boarding-pass",
+    "description": "A boarding pass with gate and seat",
+    "meta": { "capturedAt": "2026-11-18T13:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["image"] },
+    "input": { "images": ["seer/05-boarding-pass.png"], "caption": "Mi vuelo a Montreal" },
+    "expect": {
+      "ocrContains": ["AC1235", "B7", "14A", "SDQ"],
+      "descriptionAny": ["boarding", "pase", "vuelo", "flight"],
+      "layoutTagsAny": ["boarding pass", "pase de abordar", "ticket", "documento", "travel"]
+    }
+  },
+  {
+    "id": "seer-landscape-no-text",
+    "description": "An illustration with no text at all",
+    "meta": { "capturedAt": "2026-11-17T18:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["image"] },
+    "input": { "images": ["seer/06-landscape.png"] },
+    "expect": {
+      "ocrEmpty": true,
+      "descriptionAny": ["sun", "sky", "hill", "landscape"],
+      "layoutTagsAny": ["illustration", "landscape", "graphic", "drawing", "scenery", "outdoor"]
+    }
+  }
+]

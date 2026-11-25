@@ -1,0 +1,104 @@
+[
+  {
+    "id": "oracle-rent-contradiction",
+    "description": "Same apartment, a different rent",
+    "meta": { "capturedAt": "2026-11-24T16:10:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": {
+      "headline": "Gazcue apartment booked",
+      "summary": "Booked the Gazcue apartment. Rent is $850 a month and the deposit is one month.",
+      "text": "Booked the Gazcue apartment. Rent is $850 a month and the deposit is one month.",
+      "neighbors": [
+        { "id": "n1", "headline": "Gazcue apartment costs", "summary": "Apartment in Gazcue: rent is $650 a month with two months of deposit.", "createdAt": "2026-11-10T12:00:00Z" },
+        { "id": "n2", "headline": "Grocery list", "summary": "Oat milk, bread, eggs.", "createdAt": "2026-11-22T12:00:00Z" }
+      ]
+    },
+    "expect": { "contradiction": "n1", "threadsInclude": ["n1"], "threadsExclude": ["n2"] }
+  },
+  {
+    "id": "oracle-date-contradiction",
+    "description": "The same offsite on a different date",
+    "meta": { "capturedAt": "2026-11-24T10:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": {
+      "headline": "Team offsite date",
+      "summary": "The team offsite is on March 14th in Jarabacoa.",
+      "text": "The team offsite is on March 14th in Jarabacoa.",
+      "neighbors": [
+        { "id": "n3", "headline": "Offsite planning", "summary": "The team offsite is on March 21st in Jarabacoa.", "createdAt": "2026-11-12T09:00:00Z" }
+      ]
+    },
+    "expect": { "contradiction": "n3" }
+  },
+  {
+    "id": "oracle-phone-number-contradiction",
+    "description": "A person's phone number written two ways",
+    "meta": { "capturedAt": "2026-11-24T11:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": {
+      "headline": "Maya phone number",
+      "summary": "Maya's phone number is 809-555-0142.",
+      "text": "Maya's phone number is 809-555-0142.",
+      "neighbors": [
+        { "id": "n4", "headline": "Maya contact", "summary": "Maya's phone number: 809-555-0199.", "createdAt": "2026-10-30T09:00:00Z" }
+      ]
+    },
+    "expect": { "contradiction": "n4" }
+  },
+  {
+    "id": "oracle-same-subject-no-conflict",
+    "description": "Follow-up on a trip: a thread, not a contradiction",
+    "meta": { "capturedAt": "2026-11-24T12:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": {
+      "headline": "Montreal flights booked",
+      "summary": "Booked flights to Montreal for the 12th, window seat.",
+      "text": "Booked flights to Montreal for the 12th, window seat.",
+      "neighbors": [
+        { "id": "n5", "headline": "Montreal trip", "summary": "Montreal trip: need to look at flights and a hotel near the Old Port.", "createdAt": "2026-11-05T09:00:00Z" },
+        { "id": "n6", "headline": "Shopping", "summary": "Buy oat milk and bread.", "createdAt": "2026-11-23T09:00:00Z" }
+      ]
+    },
+    "expect": { "contradiction": null, "threadsInclude": ["n5"], "threadsExclude": ["n6"] }
+  },
+  {
+    "id": "oracle-unrelated",
+    "description": "A new idea with unrelated neighbors",
+    "meta": { "capturedAt": "2026-11-24T19:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": {
+      "headline": "Walks into short stories",
+      "summary": "Idea for an app that turns walks into short stories.",
+      "text": "Idea: an app that turns walks into short stories.",
+      "neighbors": [
+        { "id": "n7", "headline": "Dentist appointment", "summary": "Dentist on Monday morning.", "createdAt": "2026-11-20T09:00:00Z" },
+        { "id": "n8", "headline": "Electric bill", "summary": "Electric bill is due Friday.", "createdAt": "2026-11-21T09:00:00Z" }
+      ]
+    },
+    "expect": { "contradiction": null, "threadsInclude": [], "threadsExclude": ["n7", "n8"] }
+  },
+  {
+    "id": "oracle-dossier-trait",
+    "description": "A lasting fact about a named person, with a related neighbor",
+    "meta": { "capturedAt": "2026-11-24T15:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": {
+      "headline": "Call with Daniel at the bank",
+      "summary": "Talked with Daniel from the bank. He promised to send the mortgage papers by Thursday and prefers email over calls.",
+      "text": "Talked with Daniel from the bank. He promised to send the mortgage papers by Thursday and prefers email over calls.",
+      "entities": [{ "name": "Daniel", "type": "person" }],
+      "neighbors": [
+        { "id": "n9", "headline": "Mortgage options", "summary": "Mortgage options summary from three banks.", "createdAt": "2026-11-15T09:00:00Z" }
+      ]
+    },
+    "expect": { "contradiction": null, "threadsInclude": ["n9"], "traitPersons": ["Daniel"] }
+  },
+  {
+    "id": "oracle-updated-plan-not-contradiction",
+    "description": "A rescheduled dinner is an update, not a conflict",
+    "meta": { "capturedAt": "2026-11-24T13:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": {
+      "headline": "Dinner with Ana moved",
+      "summary": "Moved the dinner with Ana to Saturday at 8.",
+      "text": "Moved the dinner with Ana to Saturday at 8.",
+      "neighbors": [
+        { "id": "n10", "headline": "Dinner with Ana", "summary": "Dinner with Ana on Friday at 8, reserve a table.", "createdAt": "2026-11-18T09:00:00Z" }
+      ]
+    },
+    "expect": { "contradiction": null, "threadsInclude": ["n10"] }
+  }
+]

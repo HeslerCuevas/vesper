@@ -1,0 +1,57 @@
+[
+  {
+    "id": "chronomancer-call-tomorrow-8pm",
+    "description": "One task with a clock time",
+    "meta": { "capturedAt": "2026-11-24T16:10:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": { "text": "Remind me to call Maya tomorrow at 8pm about the lease." },
+    "expect": { "actions": [{ "titleAny": ["call", "maya"], "due": ["2026-11-25T20:00:00-04:00"], "granularity": "time" }], "expiry": null }
+  },
+  {
+    "id": "chronomancer-two-day-tasks",
+    "description": "Two tasks with day-only dates",
+    "meta": { "capturedAt": "2026-11-24T16:10:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": { "text": "Pay the electricity bill by Friday and book the dentist for next Monday morning." },
+    "expect": {
+      "actions": [
+        { "titleAny": ["electricity", "bill"], "due": ["2026-11-27T09:00:00-04:00"] },
+        { "titleAny": ["dentist"], "due": ["2026-11-30T09:00:00-04:00"] }
+      ],
+      "expiry": null
+    }
+  },
+  {
+    "id": "chronomancer-no-action",
+    "description": "A statement of fact must produce no tasks",
+    "meta": { "capturedAt": "2026-11-24T10:20:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": { "text": "The coffee at Casa Quemada was great today. Oat flat white, very smooth, and the room was quiet." },
+    "expect": { "actionCount": 0, "expiry": null }
+  },
+  {
+    "id": "chronomancer-goal-with-steps",
+    "description": "A big aim becomes a goal with micro steps and no date",
+    "meta": { "capturedAt": "2026-11-24T21:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": { "text": "I want to learn Spanish properly this year. I need a plan for it." },
+    "expect": { "actions": [{ "titleAny": ["spanish"], "due": [null], "isGoal": true }], "expiry": null }
+  },
+  {
+    "id": "chronomancer-explicit-expiry",
+    "description": "The user asks for the memory to disappear in two hours",
+    "meta": { "capturedAt": "2026-11-24T16:10:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": { "text": "Wifi password for the cafe is 7H2-quartz. Delete this in 2 hours." },
+    "expect": { "expiry": "2026-11-24T18:10:00-04:00" }
+  },
+  {
+    "id": "chronomancer-deadline-is-not-expiry",
+    "description": "A task deadline must never become an expiry",
+    "meta": { "capturedAt": "2026-11-24T09:00:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": { "text": "Tax filing deadline is December 15th, I need to gather my receipts before then." },
+    "expect": { "actions": [{ "titleAny": ["receipt"], "due": [null, "2026-12-15T09:00:00-04:00"] }], "expiry": null }
+  },
+  {
+    "id": "chronomancer-spanish-reminder",
+    "description": "A Spanish reminder with a relative date",
+    "meta": { "capturedAt": "2026-11-24T16:10:00-04:00", "timezone": "America/Santo_Domingo", "utcOffsetMinutes": -240, "modalities": ["text"] },
+    "input": { "text": "Recordar llamar a Maya mañana a las 8 de la noche para hablar del contrato." },
+    "expect": { "actions": [{ "titleAny": ["llamar", "maya"], "due": ["2026-11-25T20:00:00-04:00"], "granularity": "time" }], "expiry": null }
+  }
+]

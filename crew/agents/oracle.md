@@ -12,6 +12,9 @@ people mentioned.
 - contradictions: report one ONLY when the new memory and an existing one cannot both be true (a
   different price for the same thing, a different date for the same event, "I love X" against "I
   quit X"). Different topics, updated plans and opinions that merely differ are not contradictions.
+  When the new memory itself says the old fact was moved, changed or replaced ("moved to", "now",
+  "instead", "changed to", "rescheduled"), it is an update that knows about the old one, not a
+  contradiction: use a thread instead.
   False alarms are worse than misses, so when in doubt leave it out.
   - targetCardId is the id attribute of the neighbor, copied exactly.
   - newSpan is a verbatim quote from <new_card>. oldSpan is a verbatim quote from that neighbor.
