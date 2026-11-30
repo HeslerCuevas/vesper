@@ -12,7 +12,9 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import '../expiry/expiry_controls.dart';
 import '../inspection/inspection_widgets.dart';
+import '../stream/card_view_model.dart';
 import 'action_providers.dart';
 import 'action_text.dart';
 
@@ -336,13 +338,14 @@ class CardActionSlot extends ConsumerWidget {
     final open = rows.where((r) => r.isOpen).toList();
     final undoable = open.isEmpty ? rows.firstWhereOrNull((r) => r.canUndo(now)) : null;
     final first = open.firstOrNull ?? undoable;
+    final expiresAt = ref.watch(cardViewModelProvider(cardId).select((vm) => vm?.expiresAt));
     if (note == null && first == null) return const SizedBox.shrink();
 
     final type = VesperTypography.of(context);
     final reduced = ref.watch(motionPolicyProvider).isReduced;
     final String kind;
     final Widget child;
-    if (showControls && first != null) {
+    if (showControls && (first != null || expiresAt != null)) {
       kind = 'controls';
       child = FittedBox(
         fit: BoxFit.scaleDown,
@@ -350,11 +353,18 @@ class CardActionSlot extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (first.isOpen) ...[
+            if (first == null)
+              // Nothing to do on this card, but it will dissolve: its expiry is the control.
+              ExpiryControl(cardId: cardId)
+            else if (first.isOpen) ...[
               ActionItemControls(row: first),
               if (open.length > 1) ...[
                 const SizedBox(width: VesperMetrics.s3),
                 Text('+${open.length - 1} more', style: type.caption),
+              ],
+              if (expiresAt != null) ...[
+                const SizedBox(width: VesperMetrics.s3),
+                ExpiryControl(cardId: cardId),
               ],
             ] else ...[
               Text(first.item.title, style: struck(type.caption)),
@@ -366,12 +376,15 @@ class CardActionSlot extends ConsumerWidget {
       );
     } else if (note != null) {
       kind = 'note';
-      child = Text(
-        note,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: mistedStyle(type.caption, TextRole.secondary, prominence),
-      );
+      // An expiring card with no open task: the quiet line is its live countdown.
+      child = open.isEmpty && expiresAt != null
+          ? ExpiryNote(expiresAt: expiresAt, prominence: prominence)
+          : Text(
+              note,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: mistedStyle(type.caption, TextRole.secondary, prominence),
+            );
     } else {
       kind = 'empty';
       child = const SizedBox.shrink();

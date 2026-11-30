@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/stream/digestion_watcher.dart';
 import '../fx/ambient_clock.dart';
+import '../fx/ash_stage.dart';
 import '../theme/vesper_theme.dart';
 import 'breakpoints.dart';
 import 'motion.dart';
@@ -24,7 +25,16 @@ class VesperApp extends ConsumerWidget {
       routerConfig: ref.watch(routerProvider),
       builder: (context, child) => BreakpointScope.fromConstraints(
         child: PlatformMotionBridge(
-          child: AmbientClockScope(child: ShortcutsScope(child: child ?? const SizedBox.shrink())),
+          child: AmbientClockScope(
+            child: Stack(
+              fit: StackFit.passthrough,
+              children: [
+                ShortcutsScope(child: child ?? const SizedBox.shrink()),
+                // Cards that expire turn to ash here, above everything else.
+                const Positioned.fill(child: AshStage()),
+              ],
+            ),
+          ),
         ),
       ),
     );

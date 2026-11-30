@@ -5,6 +5,7 @@ import 'package:vesper_core/vesper_core.dart';
 import '../../app/breakpoints.dart';
 import '../../app/motion.dart';
 import '../../app/providers.dart';
+import '../../fx/ash_stage.dart';
 import '../../fx/ember_wash.dart';
 import '../../fx/lantern.dart';
 import '../../fx/mist_text.dart';
@@ -14,6 +15,7 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
+import '../triage/card_menu.dart';
 import 'card_bodies.dart';
 import 'card_view_model.dart';
 import 'divining_line.dart';
@@ -64,36 +66,39 @@ class IndexCard extends ConsumerWidget {
     final decayed = model.prominenceAt(now);
     final urgency = ref.watch(urgencyProvider(cardId));
 
-    return ReadingBand(
-      builder: (context, inBand) => ListenableBuilder(
-        listenable: lantern ?? _never,
-        builder: (context, _) {
-          final pressLit = lantern?.pressedCardId == cardId;
-          return Pressable(
-            onTap: onTap,
-            onLongPress: lantern == null ? null : () => lantern.pressCard(cardId),
-            radius: VesperMetrics.radiusCard,
-            semanticLabel: '${model.title}. ${quietTimestamp(model.createdAt, now: now)}',
-            selected: selected,
-            builder: (context, state) {
-              final lit = state.hovered || state.focused || selected || inBand || pressLit;
-              return TweenAnimationBuilder<double>(
-                tween: Tween<double>(end: lit ? 1.0 : decayed),
-                duration: reduced ? Duration.zero : VesperMetrics.micro,
-                curve: VesperMetrics.microCurve,
-                builder: (context, prominence, _) => _CardBody(
-                  model: model,
-                  now: now,
-                  prominence: prominence,
-                  urgency: urgency,
-                  raised: state.hovered || selected,
-                  showControls: state.hovered || state.focused,
-                  fillHeight: fillHeight,
-                ),
-              );
-            },
-          );
-        },
+    return DissolveTarget(
+      cardId: cardId,
+      child: ReadingBand(
+        builder: (context, inBand) => ListenableBuilder(
+          listenable: lantern ?? _never,
+          builder: (context, _) {
+            final pressLit = lantern?.pressedCardId == cardId;
+            return Pressable(
+              onTap: onTap,
+              onLongPress: lantern == null ? null : () => lantern.pressCard(cardId),
+              radius: VesperMetrics.radiusCard,
+              semanticLabel: '${model.title}. ${quietTimestamp(model.createdAt, now: now)}',
+              selected: selected,
+              builder: (context, state) {
+                final lit = state.hovered || state.focused || selected || inBand || pressLit;
+                return TweenAnimationBuilder<double>(
+                  tween: Tween<double>(end: lit ? 1.0 : decayed),
+                  duration: reduced ? Duration.zero : VesperMetrics.micro,
+                  curve: VesperMetrics.microCurve,
+                  builder: (context, prominence, _) => _CardBody(
+                    model: model,
+                    now: now,
+                    prominence: prominence,
+                    urgency: urgency,
+                    raised: state.hovered || selected,
+                    showControls: state.hovered || state.focused,
+                    fillHeight: fillHeight,
+                  ),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
@@ -234,6 +239,13 @@ class _CardBody extends StatelessWidget {
               ),
             ),
           ),
+          // The quiet menu shows on hover and focus only, like the other controls.
+          if (showControls)
+            Positioned(
+              top: VesperMetrics.s2,
+              right: VesperMetrics.s2,
+              child: CardMenuButton(cardId: model.id),
+            ),
         ],
       ),
     );

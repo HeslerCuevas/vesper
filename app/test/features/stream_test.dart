@@ -75,10 +75,17 @@ Future<VesperDatabase> _pumpStream(
   List<MemoryCard>? cards,
   TestScreen screen = TestScreen.desktop,
   double scale = 1.0,
+
+  /// Unpins every card, so the grid tests see one plain stream (the Pinned lane has its own
+  /// tests in 	riage_test.dart).
+  bool flat = false,
 }) async {
   final db = memoryDatabase();
   final repo = CardRepository(db, MediaStore(db));
-  await tester.runAsync(() => storeAll(repo, cards ?? _cards()));
+  final shown = cards ?? _cards();
+  await tester.runAsync(
+    () => storeAll(repo, flat ? [for (final c in shown) c.copyWith(isPinned: false)] : shown),
+  );
   await pumpVesper(tester, screen: screen, textScale: scale, database: db);
   for (var i = 0; i < 3; i++) {
     await _settle(tester);
@@ -109,7 +116,7 @@ void main() {
     for (final scale in [1.0, 1.3]) {
       for (final screen in TestScreen.values) {
         stream('${screen.label} at ${scale}x: no overflow, right columns', (tester) async {
-          await _pumpStream(tester, screen: screen, scale: scale);
+          await _pumpStream(tester, flat: true, screen: screen, scale: scale);
           await _openAll(tester);
           expect(tester.takeException(), isNull);
 
@@ -129,7 +136,7 @@ void main() {
     }
 
     stream('cards of one row share a height on desktop', (tester) async {
-      await _pumpStream(tester);
+      await _pumpStream(tester, flat: true);
       await _openAll(tester);
       final cards = find.byType(IndexCard);
       expect(tester.getSize(cards.at(0)).height, tester.getSize(cards.at(1)).height);
@@ -137,7 +144,7 @@ void main() {
     });
 
     stream('the gap is 20 dp on desktop and 16 dp on phones', (tester) async {
-      await _pumpStream(tester);
+      await _pumpStream(tester, flat: true);
       await _openAll(tester);
       final cards = find.byType(IndexCard);
       final a = tester.getRect(cards.at(0));
@@ -148,7 +155,7 @@ void main() {
     });
 
     stream('phones use a 16 dp gap', (tester) async {
-      await _pumpStream(tester, screen: TestScreen.phone);
+      await _pumpStream(tester, flat: true, screen: TestScreen.phone);
       await _openAll(tester);
       final cards = find.byType(IndexCard);
       final a = tester.getRect(cards.at(0));
@@ -216,7 +223,7 @@ void main() {
       expect(_inCards('The blue cup'), findsOneWidget);
       expect(_inCards('Voice note'), findsOneWidget);
 
-      await tester.tap(find.text('Pinned'));
+      await tester.tap(find.descendant(of: find.byType(StreamTabs), matching: find.text('Pinned')));
       await _settle(tester);
       expect(find.byType(IndexCard), findsOneWidget);
       expect(_inCards('The blue cup'), findsOneWidget);

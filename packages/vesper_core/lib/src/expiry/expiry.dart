@@ -16,6 +16,32 @@ abstract final class ExpiryPolicy {
     return !expiresAt.isAfter(now ?? clock.now());
   }
 
+  /// The cards of [cards] that are due at [now], soonest expiry first (ties by id, so the
+  /// order is stable). A permanent card is never in the list.
+  static List<MemoryCard> due(Iterable<MemoryCard> cards, {DateTime? now}) {
+    final at = now ?? clock.now();
+    return [
+      for (final card in cards)
+        if (dueForDissolve(card, now: at)) card,
+    ]..sort((a, b) {
+      final byTime = a.expiresAt!.compareTo(b.expiresAt!);
+      return byTime != 0 ? byTime : a.id.compareTo(b.id);
+    });
+  }
+
+  /// The soonest `expiresAt` strictly after [now], or `null` when nothing is waiting. The
+  /// sweeper sleeps until this instant.
+  static DateTime? nextDeadline(Iterable<MemoryCard> cards, {DateTime? now}) {
+    final at = now ?? clock.now();
+    DateTime? soonest;
+    for (final card in cards) {
+      final expiresAt = card.expiresAt;
+      if (expiresAt == null || !expiresAt.isAfter(at)) continue;
+      if (soonest == null || expiresAt.isBefore(soonest)) soonest = expiresAt;
+    }
+    return soonest;
+  }
+
   /// Time left before dissolving, `Duration.zero` once due, `null` if permanent.
   static Duration? remaining(MemoryCard card, {DateTime? now}) {
     final expiresAt = card.expiresAt;

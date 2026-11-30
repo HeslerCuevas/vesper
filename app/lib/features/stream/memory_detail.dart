@@ -10,6 +10,7 @@ import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
+import '../expiry/expiry_controls.dart';
 import '../inspection/connection_slots.dart';
 import '../inspection/derived_section.dart';
 import '../inspection/inspection_widgets.dart';
@@ -156,6 +157,7 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                   Wrap(
                     spacing: VesperMetrics.s2,
                     runSpacing: VesperMetrics.s2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: _editing
                         ? [
                             QuietButton(label: 'Save', onPressed: () => _save(card)),
@@ -170,6 +172,8 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                               icon: VesperIcons.edit,
                               onPressed: () => _startEdit(card),
                             ),
+                            // When it dissolves, and the presets 2h, 24h, 7d and Never.
+                            ExpiryControl(cardId: card.id),
                           ],
                   ),
                   const SizedBox(height: VesperMetrics.s5),

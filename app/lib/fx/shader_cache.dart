@@ -54,4 +54,5 @@ class ShaderCache {
 /// Asset paths of the app's shaders.
 abstract final class VesperShaders {
   static const mist = 'shaders/mist.frag';
+  static const ash = 'shaders/ash.frag';
 }

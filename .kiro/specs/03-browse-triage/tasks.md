@@ -44,24 +44,24 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
   - [x] 4.2 Wire chips to `ActionItemReducer` commands (implemented in spec 05 task 1; stub the interface first)
     - _Requirements: 3.2_
 
-- [ ] 5. Urgency and Cursed Embers
-  - [ ] 5.1 `vesper_core.urgencyFor` + `formatCountdown` with properties (monotone in time, bounds, maximum intensity under 2 h)
+- [x] 5. Urgency and Cursed Embers
+  - [x] 5.1 `vesper_core.urgencyFor` + `formatCountdown` with properties (monotone in time, bounds, maximum intensity under 2 h)
     - _Requirements: 5.2, 5.3_
-  - [ ] 5.2 `EmberWash` painter on the ambient clock (inside the card, no border or glow), plus the reduced-motion static state
+  - [x] 5.2 `EmberWash` painter on the ambient clock (inside the card, no border or glow), plus the reduced-motion static state
     - _Requirements: 5.1, 5.4, 5.5_
 
-- [ ] 6. Smart Expiry and Ash Dissolve
-  - [ ] 6.1 Expiry chip + presets (`2h`, `24h`, `7d`, "Never") and `ExpiringLane` with live countdowns
+- [x] 6. Smart Expiry and Ash Dissolve
+  - [x] 6.1 Expiry chip + presets (`2h`, `24h`, `7d`, "Never") and `ExpiringLane` with live countdowns
     - _Requirements: 4.1, 4.2, 4.3, 4.7_
-  - [ ] 6.2 `ExpirySweeper` (start/resume/next-deadline timer, idempotent, only via `deleteExpiredCard`)
+  - [x] 6.2 `ExpirySweeper` (start/resume/next-deadline timer, idempotent, only via `deleteExpiredCard`)
     - _Requirements: 4.4, 4.5_
-  - [ ] 6.3 PBT **P3 (stateful)** against the in-memory repository: permanent cards never deleted, expired ones exactly once, no dangling dependents
+  - [x] 6.3 PBT **P3 (stateful)** against the in-memory repository: permanent cards never deleted, expired ones exactly once, no dangling dependents
     - _Requirements: 4.5_
-  - [ ] 6.4 `AshDissolveOverlay` (snapshot, 220-particle pool, `ash.frag` + fallback, 1,200 ms) and the reduced-motion fade
+  - [x] 6.4 `AshDissolveOverlay` (snapshot, 220-particle pool, `ash.frag` + fallback, 1,200 ms) and the reduced-motion fade
     - _Requirements: 4.4_
-  - [ ] 6.5 Crackle sound hook + heavy haptic on dissolve
+  - [x] 6.5 Crackle sound hook + heavy haptic on dissolve
     - _Requirements: 4.6_
-  - [ ] 6.6 Evidence: GIF of the ember breathing and the ash dissolve at 1280×720
+  - [x] 6.6 Evidence: GIF of the ember breathing and the ash dissolve at 1280×720
     - _Requirements: 4.4, 5.1_
 
 - [ ] 7. Pin and triage gestures

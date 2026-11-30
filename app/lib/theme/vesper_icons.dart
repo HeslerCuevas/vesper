@@ -55,4 +55,19 @@ abstract final class VesperIcons {
   /// Pinning keeps a memory crisp. It replaces "archive": nothing in Vesper is
   /// archived away (GR-03).
   static const IconData pin = LucideIcons300.pin;
+  static const IconData unpin = LucideIcons300.pinOff;
+
+  /// Smart Expiry: a memory that dissolves by itself (spec 03, task 6).
+  static const IconData expiry = LucideIcons300.hourglass;
+
+  /// The card's quiet menu, shown on hover and focus only.
+  static const IconData more = LucideIcons300.ellipsis;
+
+  /// Lane headers fold and unfold.
+  static const IconData laneOpen = LucideIcons300.chevronDown;
+  static const IconData laneClosed = LucideIcons300.chevronRight;
+
+  /// Swipe-left tray (spec 03, task 7.2).
+  static const IconData done = LucideIcons300.check;
+  static const IconData snooze = LucideIcons300.alarmClock;
 }

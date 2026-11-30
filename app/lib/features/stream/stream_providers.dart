@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show immutable;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vesper_core/vesper_core.dart';
 
@@ -35,12 +36,99 @@ List<MemoryCard> cardsForTab(List<MemoryCard> cards, StreamTab tab, DateTime now
   return selected.toList()..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 }
 
-/// The cards of the selected tab.
-final visibleCardsProvider = Provider<AsyncValue<List<MemoryCard>>>((ref) {
+/// A lane above the stream: cards that sit near the top for a reason (spec 03, 6.1 and 7.1).
+enum StreamLane {
+  expiring('Expiring'),
+  pinned('Pinned');
+
+  const StreamLane(this.label);
+
+  final String label;
+}
+
+/// The cards of the selected tab, split into the lanes that float above the stream and the
+/// rest, in the order they appear on screen.
+@immutable
+class StreamLanes {
+  const StreamLanes({this.expiring = const [], this.pinned = const [], this.rest = const []});
+
+  /// Cards with an expiry, soonest first. Shown on Today and All memories.
+  final List<MemoryCard> expiring;
+
+  /// Pinned cards that do not expire, newest first. Shown on All memories; the Pinned tab
+  /// lists them itself.
+  final List<MemoryCard> pinned;
+
+  /// Everything else, newest first.
+  final List<MemoryCard> rest;
+
+  /// Every card in on-screen order: the arrow keys step through this.
+  List<MemoryCard> get ordered => [...expiring, ...pinned, ...rest];
+
+  List<MemoryCard> of(StreamLane lane) => switch (lane) {
+    StreamLane.expiring => expiring,
+    StreamLane.pinned => pinned,
+  };
+}
+
+/// Splits [cards] for [tab] into lanes and the rest. Pure, so it can be tested without a UI.
+///
+/// - **Expiring** floats on Today and All memories: every card with an expiresAt, soonest
+///   first, whatever its age. A pinned card that expires stays here (pinning never cancels
+///   an expiry).
+/// - **Pinned** floats on All memories: pinned cards without an expiry, newest first. The
+///   Pinned tab shows every pinned card in the stream itself, with no lanes.
+/// - A card is in exactly one place.
+StreamLanes lanesFor(List<MemoryCard> cards, StreamTab tab, DateTime now) {
+  final inTab = cardsForTab(cards, tab, now);
+  if (tab == StreamTab.pinned) return StreamLanes(rest: inTab);
+
+  final expiring = cards.where((c) => c.expiresAt != null).toList()
+    ..sort((a, b) {
+      final byTime = a.expiresAt!.compareTo(b.expiresAt!);
+      return byTime != 0 ? byTime : a.id.compareTo(b.id);
+    });
+  final pinned = tab == StreamTab.all
+      ? (cards.where((c) => c.isPinned && c.expiresAt == null).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+      : <MemoryCard>[];
+  final taken = {
+    for (final c in [...expiring, ...pinned]) c.id,
+  };
+  return StreamLanes(
+    expiring: expiring,
+    pinned: pinned,
+    rest: [
+      for (final c in inTab)
+        if (!taken.contains(c.id)) c,
+    ],
+  );
+}
+
+/// The lanes and stream of the selected tab.
+final streamLanesProvider = Provider<AsyncValue<StreamLanes>>((ref) {
   final tab = ref.watch(streamTabProvider);
   final now = ref.watch(nowProvider);
-  return ref.watch(allCardsProvider).whenData((cards) => cardsForTab(cards, tab, now));
+  return ref.watch(allCardsProvider).whenData((cards) => lanesFor(cards, tab, now));
 });
+
+/// The cards of the selected tab in on-screen order: expiring, pinned, then the rest.
+final visibleCardsProvider = Provider<AsyncValue<List<MemoryCard>>>(
+  (ref) => ref.watch(streamLanesProvider).whenData((lanes) => lanes.ordered),
+);
+
+/// Which lanes the user has folded away. Lanes start open; this is only for the session.
+class LaneCollapseController extends Notifier<Set<StreamLane>> {
+  @override
+  Set<StreamLane> build() => const {};
+
+  void toggle(StreamLane lane) =>
+      state = state.contains(lane) ? ({...state}..remove(lane)) : {...state, lane};
+}
+
+final laneCollapseProvider = NotifierProvider<LaneCollapseController, Set<StreamLane>>(
+  LaneCollapseController.new,
+);
 
 /// One card, re-emitted when it changes.
 final cardProvider = StreamProvider.family<MemoryCard?, String>(

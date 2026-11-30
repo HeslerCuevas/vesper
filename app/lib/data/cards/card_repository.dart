@@ -419,6 +419,40 @@ class CardRepository {
     _db.cards,
   )..where((c) => c.id.equals(id))).write(CardsCompanion(expiresAt: Value(expiresAt?.toUtc())));
 
+  /// The cards whose expiry is at or before [at], soonest first (ties by id): what the
+  /// `ExpirySweeper` dissolves. Reads only; deleting stays with [deleteExpiredCard].
+  Future<List<({String id, DateTime expiresAt})>> expiredAsOf(DateTime at) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT id, expires_at FROM cards WHERE expires_at IS NOT NULL AND expires_at <= ? '
+          'ORDER BY expires_at, id',
+          variables: [Variable.withInt(at.toUtc().microsecondsSinceEpoch)],
+          readsFrom: {_db.cards},
+        )
+        .get();
+    return [
+      for (final row in rows)
+        (
+          id: row.read<String>('id'),
+          expiresAt: DateTime.fromMicrosecondsSinceEpoch(row.read<int>('expires_at'), isUtc: true),
+        ),
+    ];
+  }
+
+  /// The soonest expiry strictly after [now], or null when no card is waiting. The sweeper
+  /// sleeps until then.
+  Future<DateTime?> nextExpiryAfter(DateTime now) async {
+    final row = await _db
+        .customSelect(
+          'SELECT MIN(expires_at) AS next FROM cards WHERE expires_at > ?',
+          variables: [Variable.withInt(now.toUtc().microsecondsSinceEpoch)],
+          readsFrom: {_db.cards},
+        )
+        .getSingle();
+    final micros = row.read<int?>('next');
+    return micros == null ? null : DateTime.fromMicrosecondsSinceEpoch(micros, isUtc: true);
+  }
+
   /// THE single card-deletion path (GR-03). Deletes an expired card together with
   /// its raw inputs, threads, embedding, action items, micro-steps, notifications,
   /// dossier mentions (all via ON DELETE CASCADE), its search document and any

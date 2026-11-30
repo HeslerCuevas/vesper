@@ -9,6 +9,7 @@ import 'app/vesper_app.dart';
 import 'data/db/connection.dart';
 import 'data/media/media_files.dart';
 import 'data/settings/settings_repository.dart';
+import 'features/expiry/expiry_providers.dart';
 import 'fx/mist_veil.dart';
 import 'fx/shader_cache.dart';
 import 'perf/perf_harness.dart';
@@ -31,6 +32,7 @@ Future<void> main() async {
   // fallback painter and the failure is logged once.
   final shaders = ShaderCache();
   await shaders.preload(VesperShaders.mist);
+  await shaders.preload(VesperShaders.ash);
 
   final container = ProviderContainer(
     overrides: [
@@ -53,5 +55,10 @@ Future<void> main() async {
   // Digestion resumes where a restart left it, and keeps draining in the background.
   container.read(outboxLifecycleProvider);
   unawaited(container.read(outboxWorkerProvider).start());
+
+  // Smart Expiry: dissolve what expired while the app was closed, then keep a timer aimed
+  // at the next expiry. Coming back to the foreground sweeps again.
+  container.read(expirySweeperLifecycleProvider);
+  unawaited(container.read(expirySweeperProvider).start());
   if (vesperPerf) unawaited(PerfRun(container).start());
 }

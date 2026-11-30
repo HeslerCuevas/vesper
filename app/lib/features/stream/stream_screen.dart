@@ -13,9 +13,29 @@ import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
 import '../inspection/inspection_actions.dart';
 import 'index_card.dart';
+import 'lane_header.dart';
 import 'quiet_timestamp.dart';
 import 'stream_chrome.dart';
 import 'stream_providers.dart';
+
+/// One row of the stream: a lane header or up to p.columns cards.
+sealed class _StreamItem {
+  const _StreamItem();
+}
+
+class _LaneItem extends _StreamItem {
+  const _LaneItem(this.lane, this.count, this.folded);
+
+  final StreamLane lane;
+  final int count;
+  final bool folded;
+}
+
+class _RowItem extends _StreamItem {
+  const _RowItem(this.ids);
+
+  final List<String> ids;
+}
 
 /// The memory stream: hero, three tabs, the index cards and the capture surface.
 ///
@@ -44,6 +64,8 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
     final bp = Breakpoint.of(context);
     final type = VesperTypography.of(context);
     final cards = ref.watch(visibleCardsProvider);
+    final lanes = ref.watch(streamLanesProvider).value ?? const StreamLanes();
+    final folded = ref.watch(laneCollapseProvider);
     final tab = ref.watch(streamTabProvider);
     final now = ref.watch(nowProvider);
     final selectedId = ref.watch(selectedCardIdProvider);
@@ -53,7 +75,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
 
     // On desktop the drawer opens on the newest memory once, so the first sight of the
     // stream already shows a memory being read. Esc then closes it for good.
-    final list = cards.value ?? const <MemoryCard>[];
+    final list = lanes.ordered;
     if (bp.hasSidebar && !_autoSelected && selectedId == null && list.isNotEmpty) {
       _autoSelected = true;
       // Prefer the newest permanent memory: a note that is about to fade away is the
@@ -71,7 +93,23 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
         SliverPadding pad(Widget sliver, {double top = 0, double bottom = 0}) =>
             SliverPadding(padding: EdgeInsets.fromLTRB(side, top, side, bottom), sliver: sliver);
 
-        final rowCount = (list.length / bp.columns).ceil();
+        // Lanes first (Expiring, Pinned), each with a header that folds it, then the stream.
+        // Every row is a list of card ids, so the grid stays lazy.
+        final items = <_StreamItem>[];
+        void addRows(List<MemoryCard> group) {
+          for (var i = 0; i < group.length; i += bp.columns) {
+            items.add(_RowItem([for (final c in group.skip(i).take(bp.columns)) c.id]));
+          }
+        }
+
+        for (final lane in StreamLane.values) {
+          final group = lanes.of(lane);
+          if (group.isEmpty) continue;
+          final isFolded = folded.contains(lane);
+          items.add(_LaneItem(lane, group.length, isFolded));
+          if (!isFolded) addRows(group);
+        }
+        addRows(lanes.rest);
         final scroll = LanternLayer(
           child: CustomScrollView(
             primary: true,
@@ -148,28 +186,35 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
               else
                 pad(
                   SliverList.builder(
-                    itemCount: rowCount,
-                    itemBuilder: (context, row) {
-                      final start = row * bp.columns;
-                      Widget cardAt(int i) => IndexCard(
-                        key: ValueKey(list[i].id),
-                        cardId: list[i].id,
-                        selected: bp.hasSidebar && list[i].id == selectedId,
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      if (item is _LaneItem) {
+                        return LaneHeader(
+                          lane: item.lane,
+                          count: item.count,
+                          folded: item.folded,
+                          onToggle: () => ref.read(laneCollapseProvider.notifier).toggle(item.lane),
+                        );
+                      }
+                      final ids = (item as _RowItem).ids;
+                      Widget cardAt(String id) => IndexCard(
+                        key: ValueKey(id),
+                        cardId: id,
+                        selected: bp.hasSidebar && id == selectedId,
                         fillHeight: bp.columns > 1,
-                        onTap: () => ref.read(inspectionActionsProvider).open(context, list[i].id),
+                        onTap: () => ref.read(inspectionActionsProvider).open(context, id),
                       );
                       if (bp.columns == 1) {
                         return Padding(
                           padding: EdgeInsets.only(bottom: gap),
-                          child: cardAt(start),
+                          child: cardAt(ids.single),
                         );
                       }
                       final cells = <Widget>[
                         for (var c = 0; c < bp.columns; c++)
                           Expanded(
-                            child: start + c < list.length
-                                ? cardAt(start + c)
-                                : const SizedBox.shrink(),
+                            child: c < ids.length ? cardAt(ids[c]) : const SizedBox.shrink(),
                           ),
                       ];
                       return Padding(

@@ -77,6 +77,7 @@ flutter:
   # Fragment shaders, compiled at build time. Each has a non-shader fallback painter.
   shaders:
     - shaders/mist.frag
+    - shaders/ash.frag
 
   # Font licenses are registered with LicenseRegistry at startup.
   assets:
