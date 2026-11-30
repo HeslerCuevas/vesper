@@ -13,6 +13,7 @@ import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
 import '../inspection/inspection_actions.dart';
+import '../search/answer_card.dart';
 import '../search/search_area.dart';
 import '../search/search_controller.dart';
 import '../search/search_results.dart';
@@ -160,6 +161,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                         ),
                       const SearchArea(),
                       if (searching) const SearchSummaryLine(),
+                      if (searching) const AnswerCardSection(),
                       if (!searching) ...[
                         Semantics(
                           header: true,

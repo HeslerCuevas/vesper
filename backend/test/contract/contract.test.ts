@@ -24,6 +24,8 @@ import {
   digestResult,
   embedRequest,
   embedResponse,
+  synthesizeRequest,
+  synthesizeResponse,
   uploadRequest,
   uploadResponse,
 } from '../../src/contracts';
@@ -47,6 +49,8 @@ const zodMirrors: Record<string, ZodType> = {
   upload_response: uploadResponse,
   embed_request: embedRequest,
   embed_response: embedResponse,
+  synthesize_request: synthesizeRequest,
+  synthesize_response: synthesizeResponse,
   context_request: contextRequest,
   context_response: contextResponse,
   digest_accepted: digestAccepted,

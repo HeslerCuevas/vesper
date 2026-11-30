@@ -1,0 +1,14 @@
+{
+  "bullets": [
+    {
+      "text": "Carlos asked for the apartment deposit to be paid by bank transfer before the 5th.",
+      "refs": []
+    },
+    {
+      "text": "The lease describes the deposit as two months of rent, refundable.",
+      "refs": [
+        2
+      ]
+    }
+  ]
+}

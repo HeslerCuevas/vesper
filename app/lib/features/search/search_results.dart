@@ -11,6 +11,7 @@ import '../stream/card_view_model.dart';
 import '../stream/index_card.dart';
 import 'card_highlight.dart';
 import 'search_controller.dart';
+import 'search_pulse.dart';
 
 /// One search result: an Index Card that knows why it matched.
 class SearchResultCard extends ConsumerWidget {
@@ -30,6 +31,9 @@ class SearchResultCard extends ConsumerWidget {
     final card = ref.watch(cardByIdProvider(result.cardId));
     if (card == null) return const SizedBox.shrink();
     final plan = ref.watch(searchControllerProvider.select((s) => s.plan));
+    final pulsing = ref.watch(
+      searchPulseProvider.select((p) => p != null && p.lit && p.cardId == result.cardId),
+    );
     // The slot tells the Planchette and the Astral Threads where this card is.
     return ResultSlot(
       cardId: result.cardId,
@@ -39,6 +43,7 @@ class SearchResultCard extends ConsumerWidget {
         selected: selected,
         fillHeight: fillHeight,
         highlight: CardHighlight.of(result, plan, card),
+        pulsing: pulsing,
         onTap: () => ref.read(inspectionActionsProvider).open(context, result.cardId),
       ),
     );

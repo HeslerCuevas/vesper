@@ -6,7 +6,7 @@ AWS CDK (TypeScript) stack, Lambda handlers and the Seance Conductor for spec 02
 bin/vesper.ts            CDK app (loads the repo-root .env, checks the crew bundle is fresh)
 lib/vesper-stack.ts      bucket, jobs table, HTTP API, 6 Lambdas, IAM, Budgets
 lib/deploy-config.ts     .env -> stack configuration
-src/handlers/            uploads, digest-start, digest-status, embed, context, conductor
+src/handlers/            uploads, digest-start, digest-status, embed, synthesize, context, conductor
 src/conductor/           the crew DAG runner
 src/crew/                Bedrock Converse wrapper, prompt assembly, generated prompt bundle
 src/lib/                 quota, jobs, SSRF-safe fetch, readability, palette, image, Transcribe
@@ -69,3 +69,21 @@ aws ssm put-parameter --name /vesper/quota-salt --type SecureString --value $sal
 - The Conductor never fails a job because one step failed. It fails the job only when every step
   that ran failed.
 - PDF links are stored as links without a text snapshot (no PDF text extraction yet).
+- `POST /v1/synthesize` (spec 04 requirement 6) answers a question from 1..12 result cards with 1..6
+  cited bullets. Request: `{question, now, timezone, cards: [{ref, id, headline, summary?, snippets,
+  createdAt}]}` (unique refs 1..12 and unique ids, at most 3 snippets of 400 characters).
+  Response: `{bullets: [{text, refs}]}`.
+  - Sonnet (`SONNET_MODEL_ID`) answers through the forced tool `emit_synthesizer` (2..6 bullets).
+    The prompt is a typed constant in `src/crew/synthesis.ts`, not a `crew/agents/*.md` file,
+    because the synthesizer is not a digestion step. Card text and the question are untrusted data:
+    they sit inside delimited blocks and any of our own tags inside them are defanged.
+  - The server never trusts the model: it keeps only refs that were sent, drops bullets left
+    without a ref or text, de-duplicates refs, trims text and caps the list at 6. It can therefore
+    return fewer than 2 bullets (one is valid, for example "the cards do not answer this").
+  - When no bullet survives, or the model keeps returning invalid output, the route answers
+    `502 synthesis_unavailable`. Throttling, timeouts and other Bedrock failures answer
+    `502 upstream_unavailable`. The client hides the answer card on any 502.
+  - Counts one unit of the per-IP `synth` quota (`VESPER_QUOTA_SYNTH_PER_DAY`, default 30).
+  - The Lambda timeout is 25 s (API Gateway cuts at 29 s) and it may call Bedrock at most 3 times
+    on throttling plus one repair call. Its IAM role allows only `bedrock:InvokeModel` on the
+    configured Sonnet inference profile and its foundation model.

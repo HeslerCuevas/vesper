@@ -1,7 +1,7 @@
 // Zod mirrors of the HTTP envelope contracts in contracts/ (uploads, embed, context,
-// digest acceptance, errors).
+// digest acceptance, synthesis, errors).
 import { z } from 'zod';
-import { embedding, httpUrl, id, weatherCondition } from './common';
+import { dateTime, embedding, httpUrl, id, weatherCondition } from './common';
 import { jobStatus } from './digest';
 
 export const UPLOAD_KINDS = ['image', 'file', 'audio'] as const;
@@ -44,6 +44,56 @@ export const embedResponse = z
   .strict();
 export type EmbedResponse = z.infer<typeof embedResponse>;
 
+export const MAX_SYNTHESIS_CARDS = 12;
+export const MAX_ANSWER_BULLETS = 6;
+
+export const synthesisCard = z
+  .object({
+    ref: z.number().int().min(1).max(MAX_SYNTHESIS_CARDS),
+    id,
+    headline: z.string().max(200),
+    summary: z.string().max(1000).optional(),
+    snippets: z.array(z.string().max(400)).max(3),
+    createdAt: dateTime,
+  })
+  .strict();
+export type SynthesisCard = z.infer<typeof synthesisCard>;
+
+// Uniqueness of refs and ids cannot be expressed in JSON Schema, so only zod enforces it.
+export const synthesizeRequest = z
+  .object({
+    question: z.string().min(1).max(500),
+    now: dateTime,
+    timezone: z.string().min(1).max(64),
+    cards: z.array(synthesisCard).min(1).max(MAX_SYNTHESIS_CARDS),
+  })
+  .strict()
+  .refine((r) => new Set(r.cards.map((c) => c.ref)).size === r.cards.length, {
+    path: ['cards'],
+    message: 'refs must be unique',
+  })
+  .refine((r) => new Set(r.cards.map((c) => c.id)).size === r.cards.length, {
+    path: ['cards'],
+    message: 'ids must be unique',
+  });
+export type SynthesizeRequest = z.infer<typeof synthesizeRequest>;
+
+export const answerBullet = z
+  .object({
+    text: z.string().min(1).max(400),
+    refs: z
+      .array(z.number().int().min(1).max(MAX_SYNTHESIS_CARDS))
+      .min(1)
+      .max(MAX_SYNTHESIS_CARDS)
+      .refine((a) => new Set(a).size === a.length, 'refs must be unique'),
+  })
+  .strict();
+export type AnswerBullet = z.infer<typeof answerBullet>;
+
+export const synthesizeResponse = z
+  .object({ bullets: z.array(answerBullet).min(1).max(MAX_ANSWER_BULLETS) })
+  .strict();
+export type SynthesizeResponse = z.infer<typeof synthesizeResponse>;
 export const contextRequest = z
   .object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
   .strict();
@@ -68,6 +118,7 @@ export const API_ERROR_CODES = [
   'not_found',
   'quota_exhausted',
   'upstream_unavailable',
+  'synthesis_unavailable',
   'internal',
 ] as const;
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

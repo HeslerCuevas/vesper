@@ -25,6 +25,12 @@ class ResultRectRegistry extends ChangeNotifier {
 
   bool contains(String cardId) => _boxes.containsKey(cardId);
 
+  /// The render box of [cardId] while it is on screen and laid out, else null.
+  RenderBox? boxOf(String cardId) {
+    final box = _boxes[cardId];
+    return box != null && box.attached && box.hasSize ? box : null;
+  }
+
   void register(String cardId, RenderBox box) {
     if (identical(_boxes[cardId], box)) return;
     _boxes[cardId] = box;

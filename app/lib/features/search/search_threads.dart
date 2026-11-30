@@ -1,15 +1,24 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesper_core/vesper_core.dart';
 
 import '../../app/providers.dart';
 import '../../fx/astral_threads_overlay.dart';
 import '../../fx/planchette_overlay.dart';
+import 'answer_controller.dart';
 import 'search_controller.dart';
 
-/// Pairs of cards an answer cites together (spec 04, task 5). Empty until an answer is shown.
-/// Drawn in terracotta.
-final coCitedThreadsProvider = Provider<List<AstralThread>>((ref) => const []);
+/// Pairs of cards the answer cites together in one bullet (spec 04, task 5). Empty until an answer
+/// is shown. Drawn in terracotta.
+final coCitedThreadsProvider = Provider<List<AstralThread>>((ref) {
+  final answer = ref.watch(answerControllerProvider);
+  if (answer.status != AnswerStatus.ready) return const [];
+  return [
+    for (final (a, b) in Citations.coCitedPairs(answer.bullets, answer.cardIdOf))
+      AstralThread(a, b, cited: true),
+  ];
+});
 
 /// The threads to draw between the current results: every Memory Thread whose two cards are
 /// both results, and every pair the answer cites together (Requirement 7.2).

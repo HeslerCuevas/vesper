@@ -53,6 +53,7 @@ class IndexCard extends ConsumerWidget {
     this.selected = false,
     this.fillHeight = false,
     this.highlight,
+    this.pulsing = false,
     super.key,
   });
 
@@ -70,6 +71,9 @@ class IndexCard extends ConsumerWidget {
   /// card does not show, the snippet around it. A search hit renders at full clarity, whatever its
   /// decay (the lantern effect, Requirement 7.3).
   final CardHighlight? highlight;
+
+  /// An answer's citation just sent the reader here: the card steps up to the raised surface.
+  final bool pulsing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -117,7 +121,7 @@ class IndexCard extends ConsumerWidget {
                         now: now,
                         prominence: prominence,
                         urgency: urgency,
-                        raised: state.hovered || selected,
+                        raised: state.hovered || selected || pulsing,
                         showControls: state.hovered || state.focused,
                         fillHeight: fillHeight,
                         highlight: highlight,

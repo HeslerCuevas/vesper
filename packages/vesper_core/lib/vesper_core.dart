@@ -40,6 +40,7 @@ export 'src/search/rank_fusion.dart';
 export 'src/search/structured_scoring.dart';
 export 'src/slicing/brain_dump.dart';
 export 'src/slicing/brain_dump_plan.dart';
+export 'src/synthesis/synthesis.dart';
 export 'src/urgency/urgency.dart';
 export 'src/vault/vault_invariants.dart';
 export 'src/vault/vault_rebase.dart';

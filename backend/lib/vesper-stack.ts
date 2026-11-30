@@ -177,6 +177,23 @@ export class VesperStack extends Stack {
     embed.addToRolePolicy(bedrockPolicy);
     embed.addToRolePolicy(readsSalt);
 
+    // Synthesis only needs Sonnet: allow that inference profile and its underlying foundation
+    // model (the profile id minus its region prefix, in any region the profile fans out to).
+    const sonnetFoundationId = config.sonnetModelId.replace(/^[a-z]+(?:-[a-z]+)?\.(?=anthropic\.)/, '');
+    const sonnetPolicy = new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel'],
+      resources: [
+        `arn:aws:bedrock:*::foundation-model/${sonnetFoundationId}`,
+        `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/${config.sonnetModelId}`,
+      ],
+    });
+    // 25 s keeps the Lambda under API Gateway's 29 s integration limit, so a slow model surfaces
+    // as a typed error and not as a gateway 503.
+    const synthesize = makeFn('SynthesizeFn', 'synthesize', { timeout: Duration.seconds(25) });
+    this.jobsTable.grantReadWriteData(synthesize);
+    synthesize.addToRolePolicy(sonnetPolicy);
+    synthesize.addToRolePolicy(readsSalt);
+
     const context = makeFn('ContextFn', 'context', { timeout: Duration.seconds(15) });
     this.jobsTable.grantReadWriteData(context);
     context.addToRolePolicy(readsSalt);
@@ -209,6 +226,7 @@ export class VesperStack extends Stack {
     route(apigw.HttpMethod.POST, '/v1/digest', digestStart);
     route(apigw.HttpMethod.GET, '/v1/digest/{jobId}', digestStatus);
     route(apigw.HttpMethod.POST, '/v1/embed', embed);
+    route(apigw.HttpMethod.POST, '/v1/synthesize', synthesize);
     route(apigw.HttpMethod.POST, '/v1/context', context);
 
     // --- Cost guardrail -------------------------------------------------------------------
