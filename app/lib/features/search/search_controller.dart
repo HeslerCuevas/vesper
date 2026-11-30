@@ -117,6 +117,11 @@ class SearchState {
   /// How long the first (lexical and structured) results took, for the latency benchmark.
   final Duration? firstResultsAfter;
 
+  /// Vibes and colors the user picked (the Filters toggle counts them).
+  int get pickedFilterCount => vibes.length + swatches.length;
+
+  bool get hasPickedFilter => pickedFilterCount > 0;
+
   /// Whether search is in use: the stream gives way to results.
   bool get active => query.trim().isNotEmpty || vibes.isNotEmpty || swatches.isNotEmpty;
 
@@ -158,6 +163,19 @@ const colorSwatchNames = <String>[
   'black',
   'white',
 ];
+
+/// Whether the user opened the Filters toggle. The vibe and color rows also show on their own
+/// while one of their filters is picked, so an active filter is never hidden.
+class FiltersOpenNotifier extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void toggle() => state = !state;
+
+  void close() => state = false;
+}
+
+final filtersOpenProvider = NotifierProvider<FiltersOpenNotifier, bool>(FiltersOpenNotifier.new);
 
 // -------------------------------------------------------------- controller
 

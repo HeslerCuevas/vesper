@@ -37,7 +37,8 @@ class _SearchAreaState extends ConsumerState<SearchArea> {
   @override
   Widget build(BuildContext context) {
     final active = ref.watch(searchControllerProvider.select((s) => s.active));
-    final show = _focus.hasFocus || active;
+    final filtersOpen = ref.watch(filtersOpenProvider);
+    final show = _focus.hasFocus || active || filtersOpen;
     return AnimatedSize(
       duration: VesperMetrics.standard,
       curve: VesperMetrics.standardCurve,

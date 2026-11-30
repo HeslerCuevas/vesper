@@ -71,6 +71,9 @@ abstract final class VesperIcons {
   static const IconData done = LucideIcons300.check;
   static const IconData snooze = LucideIcons300.alarmClock;
 
+  /// The compact toggle beside the search field that folds the vibe and color rows away.
+  static const IconData filters = LucideIcons300.slidersHorizontal;
+
   // Search filters (spec 04, task 2.4): one quiet outline glyph per kind of filter.
   static const IconData filterTime = LucideIcons300.calendarDays;
   static const IconData filterPerson = LucideIcons300.user;

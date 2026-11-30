@@ -119,8 +119,9 @@ class VibeChip extends StatelessWidget {
   }
 }
 
-/// One of the twelve color swatches (Requirement 4.3): a small round chip of the color, with a
-/// light ring when picked.
+/// One of the twelve color swatches (Requirement 4.3): a small round dot of a muted archival
+/// pigment inside a 1 dp warm-stone ring, with a brighter 2 dp ring when picked. The dot is
+/// only a picture of the color; the search matches on the lexicon color, not on this pigment.
 class ColorSwatchChip extends StatelessWidget {
   const ColorSwatchChip({
     required this.name,
@@ -136,8 +137,7 @@ class ColorSwatchChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final entry = ColorQuery.named(name);
-    final color = entry == null ? null : swatchColor(entry.hex);
+    final color = mutedSwatchColor(name);
     return Pressable(
       onTap: onTap,
       selected: selected,
@@ -146,7 +146,9 @@ class ColorSwatchChip extends StatelessWidget {
       builder: (context, state) => SizedBox.square(
         dimension: 32,
         child: Center(
-          // The ring is a filled disc behind the color, so no colored border is drawn.
+          // The ring is a filled disc behind the dot, so no colored border is drawn. At rest it is
+          // warm stone (`mist`) at about half strength; hover lifts it, and a pick makes it 2 dp
+          // alabaster.
           child: AnimatedContainer(
             duration: VesperMetrics.micro,
             width: 24,
@@ -156,7 +158,7 @@ class ColorSwatchChip extends StatelessWidget {
               shape: BoxShape.circle,
               color: selected
                   ? VesperColors.textPrimary
-                  : (state.hovered ? VesperColors.textSecondary : VesperColors.hairline),
+                  : VesperColors.mist.withValues(alpha: state.hovered ? 0.85 : 0.5),
             ),
             child: DecoratedBox(
               decoration: BoxDecoration(shape: BoxShape.circle, color: color ?? VesperColors.mist),
@@ -180,6 +182,7 @@ class SearchFiltersPanel extends ConsumerWidget {
     final controller = ref.read(searchControllerProvider.notifier);
     final compact = Breakpoint.of(context).isCompact;
     final filters = state.query.trim().isEmpty ? const <QueryFilter>[] : state.plan.filters;
+    final showPickers = ref.watch(filtersOpenProvider) || state.hasPickedFilter;
 
     Widget row(List<Widget> children) => compact
         ? SingleChildScrollView(
@@ -208,27 +211,87 @@ class SearchFiltersPanel extends ConsumerWidget {
                 InterpretedChip(filter: f, onRemove: () => controller.removeFilter(f.key)),
             ],
           ),
-          const SizedBox(height: VesperMetrics.s3),
+          if (showPickers) const SizedBox(height: VesperMetrics.s3),
         ],
-        row([
-          for (final v in Vibe.values)
-            VibeChip(
-              vibe: v,
-              count: counts[v] ?? 0,
-              selected: state.vibes.contains(v),
-              onTap: () => controller.toggleVibe(v),
-            ),
-        ]),
-        const SizedBox(height: VesperMetrics.s2),
-        row([
-          for (final name in colorSwatchNames)
-            ColorSwatchChip(
-              name: name,
-              selected: state.swatches.contains(name),
-              onTap: () => controller.toggleSwatch(name),
-            ),
-        ]),
+        if (showPickers) ...[
+          row([
+            for (final v in Vibe.values)
+              VibeChip(
+                vibe: v,
+                count: counts[v] ?? 0,
+                selected: state.vibes.contains(v),
+                onTap: () => controller.toggleVibe(v),
+              ),
+          ]),
+          const SizedBox(height: VesperMetrics.s2),
+          row([
+            for (final name in colorSwatchNames)
+              ColorSwatchChip(
+                name: name,
+                selected: state.swatches.contains(name),
+                onTap: () => controller.toggleSwatch(name),
+              ),
+          ]),
+        ],
       ],
+    );
+  }
+}
+
+/// The small "Filters" button beside the search field. It folds the vibe chips and the color
+/// swatches in and out, so a plain text search stays uncluttered. While a vibe or a color is
+/// picked those rows stay open, and a quiet terracotta dot says how many are picked.
+class FiltersToggle extends ConsumerWidget {
+  const FiltersToggle({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final type = VesperTypography.of(context);
+    final open = ref.watch(filtersOpenProvider);
+    final picked = ref.watch(searchControllerProvider.select((s) => s.pickedFilterCount));
+    final expanded = open || picked > 0;
+    return Pressable(
+      onTap: ref.read(filtersOpenProvider.notifier).toggle,
+      selected: expanded,
+      semanticLabel: picked > 0 ? 'Filters, $picked picked' : 'Filters',
+      builder: (context, state) => SizedBox(
+        height: VesperMetrics.searchHeight,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: expanded || state.hovered ? VesperColors.elevated : VesperColors.canvas,
+            borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
+            border: Border.all(color: VesperColors.hairline),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: VesperMetrics.s3),
+            // The Pressable already names the button, so its inner text is not read twice.
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    VesperIcons.filters,
+                    size: VesperMetrics.iconSmall,
+                    color: expanded ? VesperColors.textPrimary : VesperColors.textSecondary,
+                  ),
+                  const SizedBox(width: VesperMetrics.s2),
+                  Text(
+                    'Filters',
+                    style: type.label.copyWith(
+                      fontSize: 13,
+                      color: expanded ? VesperColors.textPrimary : VesperColors.textSecondary,
+                    ),
+                  ),
+                  if (picked > 0) ...[
+                    const SizedBox(width: VesperMetrics.s2),
+                    Text('$picked', style: type.caption.copyWith(color: VesperColors.accentText)),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

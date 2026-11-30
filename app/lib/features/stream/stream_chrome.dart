@@ -16,6 +16,7 @@ import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../search/search_controller.dart';
+import '../search/search_filters.dart';
 import 'stream_providers.dart';
 
 /// A 32 dp outline icon button with a 48 dp touch target. [filled] is the terracotta
@@ -233,6 +234,8 @@ class WideTopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Row(
     children: [
       const Expanded(child: SearchField()),
+      const SizedBox(width: VesperMetrics.s2),
+      const FiltersToggle(),
       const SizedBox(width: VesperMetrics.s4),
       CaptureButton(onPressed: ref.read(captureFocusNodeProvider).requestFocus),
     ],

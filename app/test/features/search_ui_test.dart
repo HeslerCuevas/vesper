@@ -13,6 +13,7 @@ import 'package:vesper/features/search/search_filters.dart';
 import 'package:vesper/features/search/search_results.dart';
 import 'package:vesper/features/stream/index_card.dart';
 import 'package:vesper/features/stream/stream_chrome.dart';
+import 'package:vesper/theme/swatch_color.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
@@ -220,26 +221,47 @@ void main() {
   });
 
   group('vibe chips and color swatches (Requirements 3.2 and 4.3)', () {
-    search('focusing the field shows ten vibe chips with counts and twelve swatches', (
-      tester,
-    ) async {
+    Future<void> openFilters(WidgetTester tester) async {
+      await tester.tap(find.bySemanticsLabel('Filters'));
+      await _settle(tester);
+    }
+
+    search('the vibes and colors stay folded behind a Filters button', (tester) async {
       await _pump(tester);
+      expect(find.bySemanticsLabel('Filters'), findsOneWidget);
+      expect(find.byType(VibeChip), findsNothing);
+      expect(find.byType(ColorSwatchChip), findsNothing);
+
       await tester.tap(
         find.descendant(of: find.byType(SearchField), matching: find.byType(TextField)),
       );
       await _settle(tester);
+      expect(find.byType(VibeChip), findsNothing, reason: 'focusing the field is not enough');
+
+      await _type(tester, 'pricing');
+      expect(find.byType(SearchResultCard), findsOneWidget);
+      expect(find.byType(VibeChip), findsNothing, reason: 'a plain text search stays clean');
+      expect(find.byType(ColorSwatchChip), findsNothing);
+    });
+
+    search('the Filters button shows ten vibe chips with counts and twelve swatches', (
+      tester,
+    ) async {
+      await _pump(tester);
+      await openFilters(tester);
       expect(find.byType(VibeChip), findsNWidgets(10));
       expect(find.byType(ColorSwatchChip), findsNWidgets(12));
       expect(find.bySemanticsLabel('Inspired, 1 memory'), findsOneWidget);
       expect(find.bySemanticsLabel('Stressed, 0 memories'), findsOneWidget);
+
+      await openFilters(tester);
+      expect(find.byType(VibeChip), findsNothing, reason: 'a second tap folds them away');
+      expect(find.byType(ColorSwatchChip), findsNothing);
     });
 
     search('a vibe chip filters, and a second tap lifts the filter', (tester) async {
       await _pump(tester);
-      await tester.tap(
-        find.descendant(of: find.byType(SearchField), matching: find.byType(TextField)),
-      );
-      await _settle(tester);
+      await openFilters(tester);
       await tester.tap(find.bySemanticsLabel('Calm, 1 memory'));
       await _settle(tester);
       expect(find.byType(SearchResultCard), findsOneWidget);
@@ -251,18 +273,45 @@ void main() {
       expect(find.byType(IndexCard), findsOneWidget);
     });
 
+    search('a picked vibe keeps the rows open even when the button is folded', (tester) async {
+      await _pump(tester);
+      _container(tester).read(searchControllerProvider.notifier).toggleVibe(Vibe.calm);
+      await _settle(tester);
+      expect(_container(tester).read(filtersOpenProvider), isFalse);
+      expect(find.byType(VibeChip), findsNWidgets(10));
+      expect(find.byType(ColorSwatchChip), findsNWidgets(12));
+      expect(find.bySemanticsLabel('Filters, 1 picked'), findsOneWidget);
+    });
+
     search('swatches have names for assistive technology', (tester) async {
       await _pump(tester);
-      await tester.tap(
-        find.descendant(of: find.byType(SearchField), matching: find.byType(TextField)),
-      );
-      await _settle(tester);
+      await openFilters(tester);
       for (final name in colorSwatchNames) {
         expect(find.bySemanticsLabel('Color: $name'), findsOneWidget, reason: name);
       }
     });
-  });
 
+    search('swatch dots are muted pigments but still search by the lexicon color', (tester) async {
+      for (final name in colorSwatchNames) {
+        expect(mutedSwatchColor(name), isNotNull, reason: name);
+      }
+      // No harsh primaries: none of the four named in the polish brief is a dot color.
+      final dots = {for (final n in colorSwatchNames) mutedSwatchColor(n)!.toARGB32()};
+      expect(dots, hasLength(12));
+      for (final raw in [0xFFFF0000, 0xFFFFFF00, 0xFF0000FF, 0xFFFFFFFF]) {
+        expect(dots, isNot(contains(raw)));
+      }
+      // The search keeps matching on the lexicon target, not on the pigment.
+      for (final name in colorSwatchNames) {
+        final entry = ColorQuery.named(name)!;
+        expect(
+          ColorQuery.target(name)!.lab,
+          Lab.fromRgb((entry.rgb >> 16) & 0xFF, (entry.rgb >> 8) & 0xFF, entry.rgb & 0xFF),
+          reason: '$name still targets its lexicon color, not the dot pigment',
+        );
+      }
+    });
+  });
   group('the "/" shortcut (focus-safe)', () {
     search('"/" focuses search when focus is not in a text field', (tester) async {
       await _pump(tester);

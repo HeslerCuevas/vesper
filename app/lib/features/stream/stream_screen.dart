@@ -16,6 +16,7 @@ import '../inspection/inspection_actions.dart';
 import '../search/answer_card.dart';
 import '../search/search_area.dart';
 import '../search/search_controller.dart';
+import '../search/search_filters.dart';
 import '../search/search_results.dart';
 import '../search/search_threads.dart';
 import 'index_card.dart';
@@ -147,7 +148,13 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                           child: (_searchOpen || searching)
                               ? const Padding(
                                   padding: EdgeInsets.only(top: VesperMetrics.s2),
-                                  child: SearchField(showShortcut: false),
+                                  child: Row(
+                                    children: [
+                                      Expanded(child: SearchField(showShortcut: false)),
+                                      SizedBox(width: VesperMetrics.s2),
+                                      FiltersToggle(),
+                                    ],
+                                  ),
                                 )
                               : const SizedBox(width: double.infinity),
                         ),
