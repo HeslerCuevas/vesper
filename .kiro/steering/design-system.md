@@ -139,8 +139,11 @@ backgrounds and transitions, never over text (GR-05), and all use only the palet
 3. **Cursed Embers and Ash Dissolve** (urgency). **No border and no outer glow.** A
    quiet terracotta wash rises from the card's bottom edge *inside* the card (alpha
    0.04 to 0.10, breathing every 6 s calm, every 2.4 s urgent), and the countdown is
-   `accentText`. Urgency is carried by rhythm and intensity, not hue. Ash particles are
-   `mist` and `textSecondary` dots rising from the card.
+   `accentText`. Urgency is carried by rhythm and intensity, not hue. The Ash Dissolve
+   erodes the card from its bottom edge up along one smooth wave: a 1 to 2 dp terracotta
+   hairline (pulled toward the ash) on the receding edge only, a soft fringe of charred
+   stone `ash` (`#6E6862`) behind it, and a light dusting of tiny stone slivers and a few
+   terracotta sparks born on that edge. No fire, no glow, no confetti over the whole card.
 4. **Phantom Double-Exposure** (contradiction). A small corner badge drawn twice with a
    2 dp offset in `mist` (a doubled outline, no chroma). On hover or tap the earlier
    card drifts in beside the current one as an `elevated` ghost with a hairline,

@@ -48,6 +48,10 @@ abstract final class VesperPalette {
   /// Warm stone tint of the Mists of Forgetfulness and the quiet waveform bars.
   static const int mist = 0xFF8F877B;
 
+  /// Charred warm stone: what a card is as it turns to ash, and the slivers that rise from
+  /// the receding edge. A decorative fill only, never behind or in front of text.
+  static const int ash = 0xFF6E6862;
+
   static const List<int> surfaces = [canvas, surface, elevated];
 }
 

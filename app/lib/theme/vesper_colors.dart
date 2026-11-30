@@ -19,6 +19,7 @@ abstract final class VesperColors {
   static const accentFill = Color(VesperPalette.accentFill);
   static const onAccentFill = Color(VesperPalette.onAccentFill);
   static const mist = Color(VesperPalette.mist);
+  static const ash = Color(VesperPalette.ash);
 
   /// The hairline at [strength] of its normal alpha (1 = unchanged). Misted cards fade
   /// their border with this; it is still the hairline, never a second color.

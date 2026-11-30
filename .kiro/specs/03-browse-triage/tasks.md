@@ -57,7 +57,7 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
     - _Requirements: 4.4, 4.5_
   - [x] 6.3 PBT **P3 (stateful)** against the in-memory repository: permanent cards never deleted, expired ones exactly once, no dangling dependents
     - _Requirements: 4.5_
-  - [x] 6.4 `AshDissolveOverlay` (snapshot, 220-particle pool, `ash.frag` + fallback, 1,200 ms) and the reduced-motion fade
+  - [x] 6.4 `AshDissolveOverlay` (snapshot, wave-front ash pool of 132, `ash.frag` + canvas fallback, slot collapse, 1,200 ms) and the reduced-motion fade
     - _Requirements: 4.4_
   - [x] 6.5 Crackle sound hook + heavy haptic on dissolve
     - _Requirements: 4.6_

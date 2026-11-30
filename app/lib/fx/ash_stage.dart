@@ -1,10 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, visibleForTesting;
+    show TargetPlatform, ValueListenable, ValueNotifier, defaultTargetPlatform, visibleForTesting;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,15 +22,14 @@ import 'shader_cache.dart';
 /// Cards that can be dissolved register themselves with a [DissolveTarget]. When the
 /// `ExpirySweeper` asks for a visible card, the controller:
 ///
-/// 1. takes a snapshot of the card with `RenderRepaintBoundary.toImage` (at most 1.5x), and
-///    reads its pixels to color the particles;
+/// 1. takes a snapshot of the card with `RenderRepaintBoundary.toImage` (at most 1.5x);
 /// 2. hides the card and hands an [AshEvent] to the [AshStage], which plays it for 1,200 ms
 ///    (a 200 ms fade under reduced motion);
 /// 3. completes, and keeps the card hidden until the sweeper has deleted it.
 ///
 /// Every step is guarded. A snapshot that fails or hangs (the engine never answers under a
 /// widget test's fake clock) becomes a flat fading card; a shader that did not compile
-/// becomes a fading image with particles. The animation never blocks the deletion: the
+/// becomes the same wipe drawn with canvas calls. The animation never blocks the deletion: the
 /// sweeper stops waiting after 1.5 s, and the controller stops waiting for the overlay a
 /// little after the animation's own length.
 class AshStageController extends ChangeNotifier implements DissolveStage {
@@ -60,12 +58,17 @@ class AshStageController extends ChangeNotifier implements DissolveStage {
   final Map<String, GlobalKey> _targets = {};
   final Set<String> _hidden = {};
   final Map<String, Future<void>> _playing = {};
+  final Map<String, ValueNotifier<double>> _collapses = {};
+  static final ValueNotifier<double> _whole = ValueNotifier<double>(0);
   final List<AshEvent> _events = [];
 
   /// The dissolves playing now, for the [AshStage].
   List<AshEvent> get events => List.unmodifiable(_events);
 
   bool isHidden(String cardId) => _hidden.contains(cardId);
+
+  /// How much of the slot of [cardId] has closed, 0 (whole) to 1 (gone). Only a card that is\n  /// dissolving, or has dissolved and is waiting to be deleted, has any.
+  ValueListenable<double> collapseOf(String cardId) => _collapses[cardId] ?? _whole;
 
   /// The shared `ash.frag`, or null while it loads or after it failed to compile.
   ui.FragmentShader? get shader => shaders.shader(VesperShaders.ash);
@@ -110,16 +113,9 @@ class AshStageController extends ChangeNotifier implements DissolveStage {
       unawaited(shaders.preload(VesperShaders.ash));
 
       final image = await _snapshot(box, View.maybeOf(context)?.devicePixelRatio ?? 1);
-      // The particles take their colors from the card, which a fade does not need.
-      final pixels = (image == null || reduced) ? null : await _readPixels(image);
 
-      event = AshEvent(
-        cardId: cardId,
-        rect: rect,
-        image: image,
-        pixels: pixels,
-        seed: cardId.hashCode,
-      );
+      event = AshEvent(cardId: cardId, rect: rect, image: image, seed: cardId.hashCode);
+      _collapses[cardId] = event.collapse;
       // Hide the card only now that its picture has been taken.
       _hidden.add(cardId);
       _events.add(event);
@@ -168,17 +164,6 @@ class AshStageController extends ChangeNotifier implements DissolveStage {
     }
   }
 
-  Future<Uint8List?> _readPixels(ui.Image image) async {
-    try {
-      final data = await image
-          .toByteData(format: ui.ImageByteFormat.rawStraightRgba)
-          .timeout(snapshotTimeout);
-      return data?.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
-    } on Object {
-      return null;
-    }
-  }
-
   /// The overlay finished playing [event].
   void finished(AshEvent event) {
     if (!event.done.isCompleted) event.done.complete();
@@ -186,7 +171,9 @@ class AshStageController extends ChangeNotifier implements DissolveStage {
 
   @override
   void release(String cardId) {
-    if (_hidden.remove(cardId)) notifyListeners();
+    final hidden = _hidden.remove(cardId);
+    final collapsed = _collapses.remove(cardId) != null;
+    if (hidden || collapsed) notifyListeners();
   }
 
   @override
@@ -309,12 +296,73 @@ class _DissolveTargetState extends ConsumerState<DissolveTarget> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _controller,
     child: RepaintBoundary(key: _boundary, child: widget.child),
-    builder: (context, child) => Visibility(
-      visible: !_controller.isHidden(widget.cardId),
-      maintainState: true,
-      maintainAnimation: true,
-      maintainSize: true,
-      child: child!,
+    builder: (context, child) => ValueListenableBuilder<double>(
+      valueListenable: _controller.collapseOf(widget.cardId),
+      builder: (context, collapse, _) => SlotCollapse(
+        collapse: collapse,
+        child: Visibility(
+          visible: !_controller.isHidden(widget.cardId),
+          maintainState: true,
+          maintainAnimation: true,
+          maintainSize: true,
+          child: child!,
+        ),
+      ),
     ),
   );
+}
+
+/// Gives back [collapse] (0 to 1) of its child's height, so the cards below close up behind
+/// a card that has turned to ash. The child is laid out at its full size every time (so its
+/// own layout never changes); only the space it reports to its parent shrinks. At 0 it is
+/// exactly a pass-through, tight constraints included.
+class SlotCollapse extends SingleChildRenderObjectWidget {
+  const SlotCollapse({required this.collapse, super.child, super.key});
+
+  final double collapse;
+
+  @override
+  RenderSlotCollapse createRenderObject(BuildContext context) => RenderSlotCollapse(collapse);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderSlotCollapse renderObject) {
+    renderObject.collapse = collapse;
+  }
+}
+
+class RenderSlotCollapse extends RenderProxyBox {
+  RenderSlotCollapse(this._collapse);
+
+  double _collapse;
+
+  set collapse(double value) {
+    if (value == _collapse) return;
+    _collapse = value;
+    markNeedsLayout();
+  }
+
+  double get _kept => 1 - _collapse.clamp(0.0, 1.0);
+
+  @override
+  double computeMinIntrinsicHeight(double width) => super.computeMinIntrinsicHeight(width) * _kept;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => super.computeMaxIntrinsicHeight(width) * _kept;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final full = child?.getDryLayout(constraints) ?? Size.zero;
+    return constraints.constrain(Size(full.width, full.height * _kept));
+  }
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(Size(child.size.width, child.size.height * _kept));
+  }
 }

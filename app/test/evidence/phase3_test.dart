@@ -165,8 +165,9 @@ void main() {
             await save(tester, key, 'frames/ash-$tag/${(n++).toString().padLeft(2, '0')}.png');
           }
 
-          for (var i = 0; i < 3; i++) {
-            await tester.pump(const Duration(milliseconds: 100));
+          // Every frame is 40 ms apart (25 fps) so the GIF plays at the pace it was rendered.
+          for (var i = 0; i < 5; i++) {
+            await tester.pump(const Duration(milliseconds: 40));
             await frame();
           }
           current = now.add(const Duration(minutes: 8, seconds: 1));
@@ -175,13 +176,13 @@ void main() {
           var ms = 0;
           while (!done && ms < 3000) {
             await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
-            await tester.pump(const Duration(milliseconds: 50));
-            ms += 50;
+            await tester.pump(const Duration(milliseconds: 40));
+            ms += 40;
             await frame();
             if (!reduced && ms == 600) await save(tester, key, 'ash-dissolve-mid-1280x720.png');
           }
-          for (var i = 0; i < 3; i++) {
-            await tester.pump(const Duration(milliseconds: 100));
+          for (var i = 0; i < 8; i++) {
+            await tester.pump(const Duration(milliseconds: 40));
             await frame();
           }
           expect(await tester.runAsync(() => repo.get('parking')), isNull);

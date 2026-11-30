@@ -17,14 +17,14 @@ mouse and keys, 390x844 phone with touch. Draft quality, release candidate for t
 | `card-hover-1280x720.png`, `card-menu-1280x720.png` | A hovered card with its menu button, and the menu open: Pin, then `2h`, `24h`, `7d`, `Never` |
 | `ember-breathing-1280x720.gif`, `.png` | 24 frames, six seconds: one calm breath (6 s) and two and a half urgent ones (2.4 s) |
 | `ember-reduced-motion-1280x720.png`, `-later-` | Reduced motion: the same wash, identical three seconds later |
-| `ash-dissolve-1280x720.gif`, `ash-dissolve-mid-1280x720.png`, `ash-dissolve-after-*.png` | 1,200 ms of ash on the parking note, the frame at 600 ms, and the stream after |
+| `ash_dissolve.gif`, `ash-dissolve-mid-1280x720.png`, `ash-dissolve-after-*.png` | 1,200 ms of ash on the parking note (rendered and played at 25 fps, 40 ms per frame, one shared palette with a fixed ordered dither so the dark gradients do not band or shimmer), the frame at 600 ms, and the stream after |
 | `ash-dissolve-reduced-motion-1280x720.gif` | The 200 ms fade |
 | `phone-stream-390x844.png`, `phone-swipe-pin-390x844.png`, `phone-swipe-tray-390x844.png` | Phone: the stream, a card held past the pin threshold, and a card pulled onto the tray |
 
 **Not evaluated** (the frames cannot show it): the keyboard focus ring and focus order,
 screen-reader output (the swipe actions are exposed as custom actions and tested, not heard), the
 crackle sound and the haptic ticks (hooks are tested, the sound is spec 06), and whether 30 fps
-ember repaint and the 220-particle pool hold 55 FPS on a GPU laptop (same open item as 8.6 of
+ember repaint and the 132-particle ash pool hold 55 FPS on a GPU laptop (same open item as 8.6 of
 spec 01: headless software rendering only).
 
 ## Findings
@@ -75,6 +75,38 @@ Severity is NN/g 0 to 4. There are no 3 or 4.
 12. **Reduced motion keeps every state (positive, 0).** The ember wash is static at its steady
     alpha, the dissolve is a 200 ms fade with no particles, and the swipe settles without a
     spring.
+
+**Ash Dissolve, second pass (after the first GIF read as blocky and off-brand)**
+
+The first version scattered 220 confetti dots on a grid over the whole card and cut the card
+away with a thresholded noise mask, which left hard binary holes. Both read as a screensaver,
+not as an archive. It was redesigned (`ash.frag`, `ash_dissolve.dart`, `ash_particles.dart`).
+
+- **A single wave, bottom up (positive, 0).** The card is eaten from its bottom edge to its top
+  by one smooth front, bent by four octaves of value noise (about 16 dp of sway, flat where it
+  enters and leaves the card). It continues the direction of the ember wash. There are no
+  islands or pinholes, because the edge is a height field and not a threshold of 2D noise.
+- **The edge is a hairline, not fire (positive, 0).** Along the front only: a 1 to 2 dp
+  terracotta line pulled 35% toward the ash, uneven and never fully opaque; the paper darkens
+  a few dp ahead of it, and a soft grainy fringe of charred stone (`#6E6862`) trails behind and
+  fades to transparent within 8 dp. No bright orange, no outer glow, no blur. A test caps every
+  pixel at the accent's own saturation and the hairline at 3 px per column.
+- **Ash only where the card is burning (positive, 0).** 132 particles are born on the front at the
+  moment it passes, not before: about 85% stone and charcoal slivers (1 to 2.5 dp, alpha 0.25 to
+  0.65) that rise on an eased curve with a slow curl and fade out, and about 15% terracotta
+  sparks (1 to 1.5 dp) that cool to stone within 250 ms. At 1280x720 they are faint on purpose:
+  a dusting trailing the edge, visible in the GIF as grain in the dark below it.
+- **The stream settles (positive, 0).** The card's slot closes on an eased curve while the front
+  is in the upper half of the card, and never faster than the front has cleared it, so the cards
+  below rise into space that is already empty and nothing snaps when the card is deleted.
+  Reduced motion keeps the 200 ms fade and does not move anything.
+- **The fallback matches (positive, 0).** With no shader or no snapshot, the same wavy front
+  wipes the snapshot (or a flat card) with a feathered mask drawn with canvas calls, and the
+  same slivers ride it.
+- **Open (1): the slivers are very small.** At the specified 1 to 2.5 dp and 0.25 to 0.65 alpha
+  they are subtle on a 1280x720 capture and nearly invisible in a downscaled thumbnail. That is
+  the delicate look that was asked for; if it reads as too quiet in a demo, raising the alpha
+  range to 0.4 to 0.8 is a one-line change in `ash_particles.dart`.
 
 **Content**
 
