@@ -194,6 +194,12 @@ export class VesperStack extends Stack {
     synthesize.addToRolePolicy(sonnetPolicy);
     synthesize.addToRolePolicy(readsSalt);
 
+    // Compile writes a longer document than an answer, so the model gets the whole 25 s as well.
+    const compile = makeFn('CompileFn', 'compile', { timeout: Duration.seconds(25) });
+    this.jobsTable.grantReadWriteData(compile);
+    compile.addToRolePolicy(sonnetPolicy);
+    compile.addToRolePolicy(readsSalt);
+
     const context = makeFn('ContextFn', 'context', { timeout: Duration.seconds(15) });
     this.jobsTable.grantReadWriteData(context);
     context.addToRolePolicy(readsSalt);
@@ -227,6 +233,7 @@ export class VesperStack extends Stack {
     route(apigw.HttpMethod.GET, '/v1/digest/{jobId}', digestStatus);
     route(apigw.HttpMethod.POST, '/v1/embed', embed);
     route(apigw.HttpMethod.POST, '/v1/synthesize', synthesize);
+    route(apigw.HttpMethod.POST, '/v1/compile', compile);
     route(apigw.HttpMethod.POST, '/v1/context', context);
 
     // --- Cost guardrail -------------------------------------------------------------------

@@ -82,7 +82,7 @@ export function sanitizeBullets(output: SynthesisModelOutput, validRefs: Readonl
 
 // --- Prompt assembly ------------------------------------------------------------------------
 
-const RESERVED_TAGS = ['request_meta', 'question', 'cards', 'card', 'headline', 'summary', 'snippet', 'role', 'rules'];
+const RESERVED_TAGS = ['request_meta', 'question', 'cards', 'card', 'headline', 'summary', 'snippet', 'role', 'rules', 'format'];
 const TAG_PATTERN = new RegExp(`<(/?)(${RESERVED_TAGS.join('|')})(?=[\\s>/])`, 'gi');
 
 /** Breaks any of our own tags inside untrusted text so it cannot close or forge a section. */

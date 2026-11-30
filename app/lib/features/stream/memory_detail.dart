@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +12,7 @@ import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
+import '../compile/selection_controller.dart';
 import '../expiry/expiry_controls.dart';
 import '../inspection/connection_slots.dart';
 import '../inspection/derived_section.dart';
@@ -180,6 +183,14 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                             ),
                             // When it dissolves, and the presets 2h, 24h, 7d and Never.
                             ExpiryControl(cardId: card.id),
+                            // This memory and the ones its threads join it to, picked for Compile.
+                            QuietButton(
+                              label: 'Select thread',
+                              icon: VesperIcons.selectThread,
+                              onPressed: () => unawaited(
+                                ref.read(selectionProvider.notifier).selectThread(card.id),
+                              ),
+                            ),
                           ],
                   ),
                   const SizedBox(height: VesperMetrics.s5),

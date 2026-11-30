@@ -1,7 +1,9 @@
 import 'package:flutter/gestures.dart' show TapGestureRecognizer;
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
+import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import 'url_opener.dart';
@@ -9,11 +11,14 @@ import 'url_opener.dart';
 /// A run of text with one style (and maybe one link).
 @immutable
 class MdSpan {
-  const MdSpan(this.text, {this.bold = false, this.italic = false, this.link});
+  const MdSpan(this.text, {this.bold = false, this.italic = false, this.link, this.cite});
 
   final String text;
   final bool bold;
   final bool italic;
+
+  /// The number of a citation marker such as [2] (Compile, spec 04 task 11.3), or null.
+  final int? cite;
 
   /// A safe `http(s)` address, or null.
   final String? link;
@@ -24,15 +29,16 @@ class MdSpan {
       other.text == text &&
       other.bold == bold &&
       other.italic == italic &&
-      other.link == link;
+      other.link == link &&
+      other.cite == cite;
 
   @override
-  int get hashCode => Object.hash(text, bold, italic, link);
+  int get hashCode => Object.hash(text, bold, italic, link, cite);
 
   @override
   String toString() =>
       'MdSpan($text${bold ? ', bold' : ''}${italic ? ', italic' : ''}'
-      '${link == null ? '' : ', $link'})';
+      '${link == null ? '' : ', $link'}${cite == null ? '' : ', cite $cite'})';
 }
 
 sealed class MdBlock {
@@ -53,10 +59,16 @@ class MdParagraph extends MdBlock {
 }
 
 class MdListItem extends MdBlock {
-  const MdListItem(this.marker, super.spans);
+  const MdListItem(this.marker, super.spans, {this.depth = 0, this.task});
 
   /// `-` for a bullet, `1.` for a numbered item.
   final String marker;
+
+  /// How deeply the item is nested: every two spaces of indent, up to 3.
+  final int depth;
+
+  /// A task item (`- [ ] text` or `- [x] text`): null for a plain item, else whether it is done.
+  final bool? task;
 }
 
 /// Parses the small Markdown subset an archived page snapshot may use: headings, bullet
@@ -76,7 +88,8 @@ List<MdBlock> parseSafeMarkdown(String source) {
   }
 
   final heading = RegExp(r'^(#{1,6})\s+(.*)$');
-  final bullet = RegExp(r'^\s*[-*+]\s+(.*)$');
+  final bullet = RegExp(r'^(\s*)[-*+]\s+(.*)$');
+  final task = RegExp(r'^\[([ xX])\]\s+(.*)$');
   final numbered = RegExp(r'^\s*(\d{1,3})[.)]\s+(.*)$');
 
   for (final raw in source.replaceAll('\r\n', '\n').split('\n')) {
@@ -94,7 +107,13 @@ List<MdBlock> parseSafeMarkdown(String source) {
     final b = bullet.firstMatch(line);
     if (b != null) {
       flush();
-      blocks.add(MdListItem('-', _inline(b.group(1)!.trim())));
+      final depth = (b.group(1)!.length ~/ 2).clamp(0, 3);
+      final t = task.firstMatch(b.group(2)!.trim());
+      blocks.add(
+        t == null
+            ? MdListItem('-', _inline(b.group(2)!.trim()), depth: depth)
+            : MdListItem('-', _inline(t.group(2)!.trim()), depth: depth, task: t.group(1) != ' '),
+      );
       continue;
     }
     final n = numbered.firstMatch(line);
@@ -142,6 +161,14 @@ List<MdSpan> _inline(String text) {
         i = link.end;
         continue;
       }
+      // A citation marker: [2].
+      final cite = _citation.matchAsPrefix(text, i);
+      if (cite != null) {
+        emit();
+        spans.add(MdSpan(cite.group(0)!, cite: int.parse(cite.group(1)!)));
+        i = cite.end;
+        continue;
+      }
     }
     if (c == '*' && i + 1 < text.length && text[i + 1] == '*') {
       emit();
@@ -162,6 +189,8 @@ List<MdSpan> _inline(String text) {
   return spans;
 }
 
+final _citation = RegExp(r'\[(\d{1,2})\](?!\()');
+
 ({String label, String url, int end})? _link(String text, int open) {
   final close = text.indexOf(']', open + 1);
   if (close == -1 || close + 1 >= text.length || text[close + 1] != '(') return null;
@@ -176,10 +205,14 @@ List<MdSpan> _inline(String text) {
 
 /// Renders [source] with [parseSafeMarkdown]. Links open through [onOpenLink].
 class SafeMarkdown extends StatefulWidget {
-  const SafeMarkdown({required this.source, required this.onOpenLink, super.key});
+  const SafeMarkdown({required this.source, required this.onOpenLink, this.onCite, super.key});
 
   final String source;
   final void Function(String url) onOpenLink;
+
+  /// Turns citation markers such as `[2]` into buttons that call this with the number. Without
+  /// it they stay plain text.
+  final void Function(int ref)? onCite;
 
   @override
   State<SafeMarkdown> createState() => _SafeMarkdownState();
@@ -202,6 +235,30 @@ class _SafeMarkdownState extends State<SafeMarkdown> {
   }
 
   InlineSpan _span(MdSpan span, TextStyle base) {
+    final cite = span.cite;
+    if (cite != null && widget.onCite != null) {
+      return WidgetSpan(
+        alignment: PlaceholderAlignment.baseline,
+        baseline: TextBaseline.alphabetic,
+        child: Pressable(
+          onTap: () => widget.onCite!(cite),
+          semanticLabel: 'Source $cite',
+          radius: 4,
+          builder: (context, state) => Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Text(
+              span.text,
+              style: base.copyWith(
+                fontSize: (base.fontSize ?? 15) - 2,
+                color: VesperColors.accentText,
+                decoration: state.hovered ? TextDecoration.underline : TextDecoration.none,
+                decorationColor: VesperColors.accentText,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     var style = base;
     if (span.bold) style = style.copyWith(fontWeight: FontWeight.w600);
     if (span.italic) style = style.copyWith(fontStyle: FontStyle.italic);
@@ -248,19 +305,33 @@ class _SafeMarkdownState extends State<SafeMarkdown> {
                   ],
                 ),
               ),
-              MdListItem() => Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    width: 24,
-                    child: Text(block.marker, style: body.copyWith(color: VesperColors.mist)),
-                  ),
-                  Expanded(
-                    child: Text.rich(
-                      TextSpan(children: [for (final s in block.spans) _span(s, body)]),
+              MdListItem() => Padding(
+                padding: EdgeInsets.only(left: block.depth * 20.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 24,
+                      child: block.task == null
+                          ? Text(block.marker, style: body.copyWith(color: VesperColors.mist))
+                          : Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: Icon(
+                                block.task! ? VesperIcons.taskDone : VesperIcons.taskOpen,
+                                size: VesperMetrics.iconSmall,
+                                color: block.task!
+                                    ? VesperColors.accent
+                                    : VesperColors.textSecondary,
+                              ),
+                            ),
                     ),
-                  ),
-                ],
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(children: [for (final s in block.spans) _span(s, body)]),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               MdParagraph() => Text.rich(
                 TextSpan(children: [for (final s in block.spans) _span(s, body)]),

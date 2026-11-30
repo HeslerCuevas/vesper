@@ -91,6 +91,12 @@ abstract final class VesperIcons {
   /// Remove a filter chip.
   static const IconData removeFilter = LucideIcons300.x;
 
+  // Compile (spec 04, task 11): task items, the selection mark, copy.
+  static const IconData taskOpen = LucideIcons300.square;
+  static const IconData taskDone = LucideIcons300.squareCheck;
+  static const IconData copy = LucideIcons300.copy;
+  static const IconData selectThread = LucideIcons300.listChecks;
+
   // The Astral Sea camera (spec 04, task 9.2).
   static const IconData zoomIn = LucideIcons300.plus;
   static const IconData zoomOut = LucideIcons300.minus;

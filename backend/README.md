@@ -87,3 +87,22 @@ aws ssm put-parameter --name /vesper/quota-salt --type SecureString --value $sal
   - The Lambda timeout is 25 s (API Gateway cuts at 29 s) and it may call Bedrock at most 3 times
     on throttling plus one repair call. Its IAM role allows only `bedrock:InvokeModel` on the
     configured Sonnet inference profile and its foundation model.
+- `POST /v1/compile` (spec 04 requirement 9) turns 2..20 selected cards into one Markdown document.
+  Request: `{mode: "outline" | "checklist" | "summary", now, timezone, cards: [{ref, id, headline,
+  summary?, snippets, createdAt}]}` (unique refs 1..20 and unique ids). Response: `{markdown}`, at
+  most 8,000 characters, with `[n]` citations of the refs that were sent.
+  - Sonnet answers through the forced tool `emit_compiler`. The prompt and the output checks are in
+    `src/crew/compile.ts`. Card text is untrusted data inside delimited blocks, as for synthesis.
+  - The prompt forbids first person, essays, emails and letters. The server checks that too, outside
+    of quoted passages: first-person words, an email opening or sign-off, prose paragraphs, HTML or
+    images, a checklist without `- [ ]` items, an outline without bullets, a summary over about 180
+    words, or a document with no valid citation. A document that breaks a rule goes back to the
+    model once for repair, and is never returned as it is.
+  - Citations to refs that were not sent are removed (`[1, 9]` becomes `[1]`). The client validates
+    them again.
+  - A rejected document, or invalid output twice, answers `502 synthesis_unavailable`. Throttling,
+    timeouts and other Bedrock failures answer `502 upstream_unavailable`. The app shows the error
+    in the result sheet with Retry, and keeps the selection.
+  - Counts one unit of the same per-IP `synth` quota as `/v1/synthesize`, because both spend Sonnet.
+    Same 25 s Lambda timeout and the same Sonnet-only IAM policy. Not deployed by the build: run
+    `cdk deploy` once for `/v1/synthesize` and `/v1/compile` together.

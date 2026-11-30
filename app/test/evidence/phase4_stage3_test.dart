@@ -6,20 +6,35 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart' show TargetPlatform, debugDefaultTargetPlatformOverride;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper/app/providers.dart';
 import 'package:vesper/app/router.dart';
 import 'package:vesper/app/shell/vesper_shell.dart';
 import 'package:vesper/data/cards/card_repository.dart';
+import 'package:vesper/data/compile/compile_api.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/media/media_store.dart';
+import 'package:vesper/features/compile/compile_controller.dart';
+import 'package:vesper/features/compile/selection_controller.dart';
 import 'package:vesper/features/search/search_controller.dart';
+import 'package:vesper/features/stream/stream_providers.dart';
 import 'package:vesper/fx/astral_sea_painter.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
 import '../support/card_factory.dart';
+
+/// A compile service that answers every request with one prepared document.
+class _ScriptedCompile implements CompileApi {
+  _ScriptedCompile(this.document);
+
+  final String document;
+
+  @override
+  Future<String> compile(CompileRequest request) async => document;
+}
 
 /// Spec 04 stage 3 evidence: the Astral Sea (task 9), the Serendipity bottle (task 10) and
 /// Compile (task 11). Frames and stills are written only when `VESPER_EVIDENCE_DIR` names an
@@ -96,6 +111,7 @@ void main() {
     WidgetTester tester,
     TestScreen screen, {
     SettingsState settings = const SettingsState(),
+    List<Override> overrides = const [],
   }) async {
     final db = memoryDatabase();
     await tester.runAsync(() async {
@@ -150,7 +166,14 @@ void main() {
       }
     });
     final key = GlobalKey();
-    await pumpVesper(tester, screen: screen, database: db, captureKey: key, settings: settings);
+    await pumpVesper(
+      tester,
+      screen: screen,
+      database: db,
+      captureKey: key,
+      settings: settings,
+      overrides: overrides,
+    );
     await settle(tester);
     return (db, key);
   }
@@ -285,6 +308,57 @@ void main() {
       await settle(tester);
       await save(tester, key, 'astral-bottle-open-1280x720.png');
     });
+  });
+
+  Future<void> compileScene(
+    WidgetTester tester,
+    TestScreen screen,
+    CompileMode mode,
+    String document,
+    String suffix,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await withClock(Clock.fixed(now), () async {
+      final (_, key) = await pumpScene(
+        tester,
+        screen,
+        overrides: [compileApiProvider.overrideWithValue(_ScriptedCompile(document))],
+      );
+      container(tester).read(streamTabProvider.notifier).select(StreamTab.all);
+      await settle(tester);
+      // Three memories picked, the way a reader would with the keyboard and a long press.
+      final picks = container(tester).read(visibleCardsProvider).value!.take(3);
+      container(tester).read(selectionProvider.notifier).addAll([for (final c in picks) c.id]);
+      await settle(tester);
+      await save(tester, key, 'compile-bar-$suffix.png');
+      final button = find.text(mode.label);
+      await tester.tap(button);
+      await settle(tester);
+      await save(tester, key, 'compile-${mode.wire}-$suffix.png');
+    });
+  }
+
+  testWidgets('Compile: the action bar and a checklist', skip: out == null, (tester) async {
+    await compileScene(
+      tester,
+      TestScreen.laptop,
+      CompileMode.checklist,
+      '## This week\n- [ ] Pay the deposit by bank transfer [1]\n- [ ] Call Carlos about the lease [2]\n'
+          '- [x] Send Marisol the checkout comments [3]\n## Later\n- [ ] Book the print fair stall [1][3]',
+      '1280x720',
+    );
+  });
+
+  testWidgets('Compile: an outline on a phone', skip: out == null, (tester) async {
+    await compileScene(
+      tester,
+      TestScreen.phone,
+      CompileMode.outline,
+      '# Apartment and drafts\n## Money\n- Deposit is two months of rent [1]\n  - Pay by bank transfer [2]\n'
+          '## People\n- Carlos handles the lease [2]\n## Writing\n- Write the first version badly on purpose [3]',
+      '390x844',
+    );
   });
 
   testWidgets('reduced motion: still constellations', skip: out == null, (tester) async {

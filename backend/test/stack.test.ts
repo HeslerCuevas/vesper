@@ -88,13 +88,14 @@ describe('VesperStack', () => {
     });
   });
 
-  it('exposes exactly the spec 02 routes plus POST /v1/synthesize', () => {
+  it('exposes exactly the spec 02 routes plus POST /v1/synthesize and POST /v1/compile', () => {
     const routes = Object.values(t.findResources('AWS::ApiGatewayV2::Route')).map(
       (r) => (r.Properties as { RouteKey: string }).RouteKey,
     );
     expect(routes.sort()).toEqual(
       [
         'GET /v1/digest/{jobId}',
+        'POST /v1/compile',
         'POST /v1/context',
         'POST /v1/digest',
         'POST /v1/embed',
@@ -154,11 +155,31 @@ describe('VesperStack', () => {
     expect(fnId).toMatch(/^SynthesizeFn/);
   });
 
+  it('wires CompileFn like SynthesizeFn: 25 s, the synth quota and Sonnet-only InvokeModel', () => {
+    const fns = Object.entries(t.findResources('AWS::Lambda::Function')).filter(([id]) => id.startsWith('CompileFn'));
+    expect(fns).toHaveLength(1);
+    const props = fns[0]![1].Properties as { Timeout: number; Environment: { Variables: Record<string, unknown> } };
+    expect(props.Timeout).toBe(25);
+    expect(props.Environment.Variables.SONNET_MODEL_ID).toBe('us.anthropic.claude-sonnet-4-5-20250929-v1:0');
+    expect(props.Environment.Variables.QUOTA_SYNTH_PER_DAY).toBe('30');
+
+    const policies = Object.entries(t.findResources('AWS::IAM::Policy')).filter(([id]) => id.startsWith('CompileFn'));
+    expect(policies).toHaveLength(1);
+    const statements = (
+      policies[0]![1].Properties as { PolicyDocument: { Statement: Array<{ Action: string | string[]; Resource: unknown }> } }
+    ).PolicyDocument.Statement;
+    const invoke = statements.filter((s) => JSON.stringify(s.Action).includes('bedrock:'));
+    expect(invoke).toHaveLength(1);
+    const resources = JSON.stringify(invoke[0]!.Resource);
+    expect(resources).toContain('foundation-model/anthropic.claude-sonnet-4-5-20250929-v1:0');
+    expect(resources).not.toContain('claude-haiku');
+  });
+
   it('passes configurable model ids and quotas to every function', () => {
     const fns = Object.values(t.findResources('AWS::Lambda::Function')).filter(
       (f) => (f.Properties as { Environment?: { Variables?: Record<string, unknown> } }).Environment?.Variables?.HAIKU_MODEL_ID,
     );
-    expect(fns.length).toBe(7);
+    expect(fns.length).toBe(8);
     for (const f of fns) {
       const env = (f.Properties as { Environment: { Variables: Record<string, unknown> } }).Environment.Variables;
       expect(env.HAIKU_MODEL_ID).toBe('us.anthropic.claude-haiku-4-5-20251001-v1:0');

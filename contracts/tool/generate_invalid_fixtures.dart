@@ -141,6 +141,43 @@ final _cases = <String, (String, Mutation)>{
     'api_error.quota_exhausted',
     (d) => d['code'] = 'teapot',
   ),
+  'compile_request.one_card': (
+    'compile_request.checklist',
+    (d) => d['cards'] = [_list(d['cards']).first],
+  ),
+  'compile_request.twenty_one_cards': (
+    'compile_request.checklist',
+    (d) => d['cards'] = List<Object?>.generate(
+      21,
+      (i) => {
+        'ref': i + 1,
+        'id': 'card_$i',
+        'headline': 'Card $i',
+        'snippets': <Object?>[],
+        'createdAt': '2026-11-20T17:00:00-04:00',
+      },
+    ),
+  ),
+  'compile_request.unknown_mode': (
+    'compile_request.checklist',
+    (d) => d['mode'] = 'essay',
+  ),
+  'compile_request.ref_out_of_range': (
+    'compile_request.checklist',
+    (d) => _map(_list(d['cards']).first)['ref'] = 21,
+  ),
+  'compile_request.oversized_snippet': (
+    'compile_request.checklist',
+    (d) => _map(_list(d['cards']).first)['snippets'] = ['x' * 401],
+  ),
+  'compile_response.empty_markdown': (
+    'compile_response.checklist',
+    (d) => d['markdown'] = '',
+  ),
+  'compile_response.extra_property': (
+    'compile_response.checklist',
+    (d) => d['title'] = 'Notes',
+  ),
   'synthesize_request.no_cards': (
     'synthesize_request.apartment_question',
     (d) => d['cards'] = <Object?>[],

@@ -94,6 +94,51 @@ export const synthesizeResponse = z
   .object({ bullets: z.array(answerBullet).min(1).max(MAX_ANSWER_BULLETS) })
   .strict();
 export type SynthesizeResponse = z.infer<typeof synthesizeResponse>;
+
+// --- Compile (spec 04 requirement 9) -----------------------------------------------------------
+
+export const COMPILE_MODES = ['outline', 'checklist', 'summary'] as const;
+export type CompileMode = (typeof COMPILE_MODES)[number];
+export const MAX_COMPILE_CARDS = 20;
+export const MIN_COMPILE_CARDS = 2;
+export const MAX_COMPILE_MARKDOWN_CHARS = 8000;
+
+export const compileCard = z
+  .object({
+    ref: z.number().int().min(1).max(MAX_COMPILE_CARDS),
+    id,
+    headline: z.string().max(200),
+    summary: z.string().max(1000).optional(),
+    snippets: z.array(z.string().max(400)).max(3),
+    createdAt: dateTime,
+  })
+  .strict();
+export type CompileCard = z.infer<typeof compileCard>;
+
+// Uniqueness of refs and ids cannot be expressed in JSON Schema, so only zod enforces it.
+export const compileRequest = z
+  .object({
+    mode: z.enum(COMPILE_MODES),
+    now: dateTime,
+    timezone: z.string().min(1).max(64),
+    cards: z.array(compileCard).min(MIN_COMPILE_CARDS).max(MAX_COMPILE_CARDS),
+  })
+  .strict()
+  .refine((r) => new Set(r.cards.map((c) => c.ref)).size === r.cards.length, {
+    path: ['cards'],
+    message: 'refs must be unique',
+  })
+  .refine((r) => new Set(r.cards.map((c) => c.id)).size === r.cards.length, {
+    path: ['cards'],
+    message: 'ids must be unique',
+  });
+export type CompileRequest = z.infer<typeof compileRequest>;
+
+export const compileResponse = z
+  .object({ markdown: z.string().min(1).max(MAX_COMPILE_MARKDOWN_CHARS) })
+  .strict();
+export type CompileResponse = z.infer<typeof compileResponse>;
+
 export const contextRequest = z
   .object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
   .strict();

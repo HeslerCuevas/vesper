@@ -88,12 +88,12 @@ task ends with a commit pushed to `develop`.
   - [x] 10.2 Serendipity card in the stream with "Shuffle again", and the bottle drifting ashore in the Astral Sea
     - _Requirements: 13.2, 13.3_
 
-- [ ] 11. Compile
-  - [ ] 11.1 `SelectionController`, multi-select gestures and keys, "Select thread"
+- [x] 11. Compile
+  - [x] 11.1 `SelectionController`, multi-select gestures and keys, "Select thread"
     - _Requirements: 9.1_
-  - [ ] 11.2 Backend `compile` handler (outline / checklist / summary, no first-person or essay output)
+  - [x] 11.2 Backend `compile` handler (outline / checklist / summary, no first-person or essay output)
     - _Requirements: 9.2, 9.4_
-  - [ ] 11.3 Result sheet with rendered Markdown, citations, Copy and Download `.md`
+  - [x] 11.3 Result sheet with rendered Markdown, citations, Copy and Download `.md`
     - _Requirements: 9.3_
 
 - [ ] 12. Phase checkpoint

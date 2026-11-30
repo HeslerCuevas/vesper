@@ -16,6 +16,7 @@ import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
+import '../compile/selection_controller.dart';
 import '../contradictions/contradiction_badge.dart';
 import '../search/card_highlight.dart';
 import '../search/highlighted_text.dart';
@@ -86,6 +87,9 @@ class IndexCard extends ConsumerWidget {
     final reduced = ref.watch(motionPolicyProvider).isReduced;
     final decayed = model.prominenceAt(now);
     final urgency = ref.watch(urgencyProvider(cardId));
+    // Picked for Compile (spec 04, task 11.1). While anything is picked a tap picks too.
+    final picked = ref.watch(isSelectedProvider(cardId));
+    final picking = ref.watch(selectionActiveProvider);
 
     return CardSwipe(
       cardId: cardId,
@@ -100,11 +104,22 @@ class IndexCard extends ConsumerWidget {
               builder: (context, _) {
                 final pressLit = lantern?.pressedCardId == cardId;
                 return Pressable(
-                  onTap: onTap,
-                  onLongPress: lantern == null ? null : () => lantern.pressCard(cardId),
+                  onTap: () {
+                    if (picking || SelectionController.modifierHeld) {
+                      ref.read(selectionProvider.notifier).toggle(cardId);
+                    } else {
+                      onTap();
+                    }
+                  },
+                  // A long press lights the card (touch) and picks it for Compile.
+                  onLongPress: () {
+                    lantern?.pressCard(cardId);
+                    ref.read(selectionProvider.notifier).toggle(cardId);
+                  },
                   radius: VesperMetrics.radiusCard,
-                  semanticLabel: '${model.title}. ${quietTimestamp(model.createdAt, now: now)}',
-                  selected: selected,
+                  semanticLabel:
+                      '${model.title}. ${quietTimestamp(model.createdAt, now: now)}${picked ? '. Selected' : ''}',
+                  selected: selected || picked,
                   builder: (context, state) {
                     final lit =
                         state.hovered ||
@@ -122,7 +137,9 @@ class IndexCard extends ConsumerWidget {
                         now: now,
                         prominence: prominence,
                         urgency: urgency,
-                        raised: state.hovered || selected || pulsing,
+                        raised: state.hovered || selected || pulsing || picked,
+                        picked: picked,
+                        picking: picking,
                         showControls: state.hovered || state.focused,
                         fillHeight: fillHeight,
                         highlight: highlight,
@@ -146,6 +163,8 @@ class _CardBody extends StatelessWidget {
     required this.prominence,
     required this.urgency,
     required this.raised,
+    required this.picked,
+    required this.picking,
     required this.showControls,
     required this.fillHeight,
     required this.highlight,
@@ -158,6 +177,12 @@ class _CardBody extends StatelessWidget {
   /// The Cursed Embers state: a quiet terracotta wash inside the card (spec 03, task 5.2).
   final Urgency urgency;
   final bool raised;
+
+  /// Picked for Compile: a small check shows in the corner.
+  final bool picked;
+
+  /// Something is picked, so the card's own menu stays out of the way.
+  final bool picking;
 
   /// Hovered or keyboard focused: the card's task controls replace its quiet note.
   final bool showControls;
@@ -295,11 +320,21 @@ class _CardBody extends StatelessWidget {
             ),
           ),
           // The quiet menu shows on hover and focus only, like the other controls.
-          if (showControls)
+          if (showControls && !picking)
             Positioned(
               top: VesperMetrics.s2,
               right: VesperMetrics.s2,
               child: CardMenuButton(cardId: model.id),
+            ),
+          if (picked)
+            const Positioned(
+              top: VesperMetrics.s3,
+              right: VesperMetrics.s3,
+              child: Icon(
+                VesperIcons.done,
+                size: VesperMetrics.iconSmall,
+                color: VesperColors.accent,
+              ),
             ),
           // A memory that disagrees with an earlier one carries a small doubled-outline badge in its
           // bottom corner (spec 04, task 7.2). Only the badge is doubled; the card is not touched.

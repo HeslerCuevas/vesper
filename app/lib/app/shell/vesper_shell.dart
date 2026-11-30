@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/astral/astral_providers.dart';
+import '../../features/compile/selection_bar.dart';
 import '../../features/inspection/inspection_view.dart';
 import '../breakpoints.dart';
 import '../providers.dart';
@@ -26,10 +27,18 @@ class VesperShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bp = Breakpoint.of(context);
     final index = navigationShell.currentIndex;
-    final content = Column(
+    final content = Stack(
       children: [
-        const StorageBanner(),
-        Expanded(child: navigationShell),
+        Positioned.fill(
+          child: Column(
+            children: [
+              const StorageBanner(),
+              Expanded(child: navigationShell),
+            ],
+          ),
+        ),
+        // The Compile bar floats above everything while two or more memories are picked.
+        const Positioned.fill(child: SelectionBar()),
       ],
     );
     final streamIndex = VesperSections.all.indexOf(VesperSections.stream);
