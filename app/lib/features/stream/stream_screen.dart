@@ -19,6 +19,7 @@ import '../search/search_controller.dart';
 import '../search/search_filters.dart';
 import '../search/search_results.dart';
 import '../search/search_threads.dart';
+import '../serendipity/serendipity_card.dart';
 import 'index_card.dart';
 import 'lane_header.dart';
 import 'quiet_timestamp.dart';
@@ -190,6 +191,8 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                         SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
                         StreamTabs(pill: compact),
                         SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
+                        // Today's old and recent memory, when a pairing exists (spec 04, task 10).
+                        const SerendipityCard(),
                       ],
                     ],
                   ),

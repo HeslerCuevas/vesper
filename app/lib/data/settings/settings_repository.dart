@@ -7,6 +7,9 @@ abstract final class SettingKeys {
   static const seedVersion = 'seed_version';
   static const welcomeDismissed = 'welcome_dismissed';
   static const captureDraft = 'capture_draft';
+
+  /// The local day ("2026-11-30") the Serendipity pairing was last drawn for (spec 04, task 10).
+  static const lastSerendipityDate = 'last_serendipity_date';
 }
 
 /// Small key/value store on the device: toggles, seed version, unsent drafts.

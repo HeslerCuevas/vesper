@@ -237,6 +237,56 @@ void main() {
     });
   });
 
+  testWidgets('the Serendipity card in the stream', skip: out == null, (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await withClock(Clock.fixed(now), () async {
+      final (_, key) = await pumpScene(tester, TestScreen.laptop);
+      await settle(tester);
+      await save(tester, key, 'serendipity-card-1280x720.png');
+    });
+  });
+
+  testWidgets('the Serendipity card on a phone', skip: out == null, (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await withClock(Clock.fixed(now), () async {
+      final (_, key) = await pumpScene(tester, TestScreen.phone);
+      await settle(tester);
+      await save(tester, key, 'serendipity-card-390x844.png');
+    });
+  });
+
+  testWidgets('the bottle drifts ashore on the Astral Sea', skip: out == null, (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    await withClock(Clock.fixed(now), () async {
+      final (_, key) = await pumpScene(tester, TestScreen.laptop);
+      container(tester).read(routerProvider).go('/astral');
+      // The layout runs in a worker isolate: give it real time, without moving the clock.
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 900)));
+      await tester.pump(const Duration(milliseconds: 16));
+      // 100 ms between frames, played back at 100 ms per frame: the six seconds of the drift.
+      for (var i = 0; i < 64; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        await save(tester, key, 'frames/bottle/${i.toString().padLeft(3, '0')}.png');
+      }
+      await save(tester, key, 'astral-bottle-1280x720.png');
+      final p = painter(tester);
+      final origin = tester.getTopLeft(
+        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
+      );
+      await tester.tapAt(
+        origin +
+            AstralBottle.restingRect(
+              tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter == p)),
+            ).center,
+      );
+      await settle(tester);
+      await save(tester, key, 'astral-bottle-open-1280x720.png');
+    });
+  });
+
   testWidgets('reduced motion: still constellations', skip: out == null, (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);

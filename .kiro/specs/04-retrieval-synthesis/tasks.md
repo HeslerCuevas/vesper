@@ -82,10 +82,10 @@ task ends with a commit pushed to `develop`.
   - [x] 9.4 Frame timing check with 1,000 nodes (≥ 55 FPS) and evidence GIF
     - _Requirements: 11.5_
 
-- [ ] 10. Serendipity Daily Shuffle
-  - [ ] 10.1 `SerendipityPicker` (deterministic seed, band, 30-day no-repeat) + properties
+- [x] 10. Serendipity Daily Shuffle
+  - [x] 10.1 `SerendipityPicker` (deterministic seed, band, 30-day no-repeat) + properties
     - _Requirements: 13.1, 13.4_
-  - [ ] 10.2 Serendipity card in the stream with "Shuffle again", and the bottle drifting ashore in the Astral Sea
+  - [x] 10.2 Serendipity card in the stream with "Shuffle again", and the bottle drifting ashore in the Astral Sea
     - _Requirements: 13.2, 13.3_
 
 - [ ] 11. Compile

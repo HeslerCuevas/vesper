@@ -24,7 +24,7 @@ FRAMES = HERE / "frames"
 # (frames folder, output name, milliseconds per frame)
 JOBS = [
     ("fly", "astral-search-fly-to-1280x720.gif", 40),
-    ("bottle", "serendipity-bottle-1280x720.gif", 40),
+    ("bottle", "serendipity-bottle-1280x720.gif", 100),
 ]
 
 DITHER_LEVELS = 6

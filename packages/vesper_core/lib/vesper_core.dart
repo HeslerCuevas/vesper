@@ -18,6 +18,7 @@ export 'src/digest/table_validation.dart';
 export 'src/expiry/expiry.dart';
 export 'src/graph/contradictions.dart';
 export 'src/graph/dossier_builder.dart';
+export 'src/graph/serendipity_picker.dart';
 export 'src/graph/thread_graph.dart';
 export 'src/graph/thread_planner.dart';
 export 'src/map/astral_layout.dart';
