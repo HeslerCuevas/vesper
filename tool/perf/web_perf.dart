@@ -67,6 +67,8 @@ Future<void> main(List<String> args) async {
       .transform(utf8.decoder)
       .transform(const LineSplitter())
       .listen((line) {
+        final step = line.indexOf('VESPER_PERF_STEP');
+        if (step >= 0) stdout.writeln(line.substring(step));
         final i = line.indexOf('VESPER_PERF_RESULT');
         if (i >= 0 && !result.isCompleted) {
           var json = line.substring(i + 'VESPER_PERF_RESULT'.length).trim();
@@ -79,14 +81,14 @@ Future<void> main(List<String> args) async {
   scan(process.stdout);
 
   try {
-    final json = await result.future.timeout(const Duration(seconds: 150));
+    final json = await result.future.timeout(const Duration(seconds: 420));
     final data =
         jsonDecode(json.replaceAll(r'\"', '"')) as Map<String, dynamic>;
     stdout.writeln('size: $size');
     stdout.writeln(const JsonEncoder.withIndent('  ').convert(data));
   } on TimeoutException {
     stderr.writeln(
-      'No VESPER_PERF_RESULT within 150 s. Was the build made with VESPER_PERF=true?',
+      'No VESPER_PERF_RESULT within 420 s. Was the build made with VESPER_PERF=true?',
     );
     exitCode = 70;
   } finally {

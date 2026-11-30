@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/astral/astral_providers.dart';
 import '../../features/inspection/inspection_view.dart';
 import '../breakpoints.dart';
 import '../providers.dart';
@@ -32,6 +33,7 @@ class VesperShell extends ConsumerWidget {
       ],
     );
     final streamIndex = VesperSections.all.indexOf(VesperSections.stream);
+    final astralIndex = VesperSections.all.indexOf(VesperSections.astralSea);
 
     switch (bp) {
       case Breakpoint.compact:
@@ -69,7 +71,10 @@ class VesperShell extends ConsumerWidget {
                 },
               ),
               Expanded(child: content),
-              if (index == streamIndex) const InspectionView(),
+              // The stream always has the pane. The Astral Sea shows it once the preview was tapped.
+              if (index == streamIndex ||
+                  (index == astralIndex && ref.watch(astralInspectingProvider)))
+                const InspectionView(),
             ],
           ),
         );

@@ -72,14 +72,14 @@ task ends with a commit pushed to `develop`.
   - [x] 8.3 Optional rename/merge
     - _Requirements: 12.4_
 
-- [ ] 9. The Astral Sea
-  - [ ] 9.1 Layout worker (k-means, spiral clusters, force relaxation, cache by vault version, grid fallback)
+- [x] 9. The Astral Sea
+  - [x] 9.1 Layout worker (k-means, spiral clusters, force relaxation, cache by vault version, grid fallback)
     - _Requirements: 11.1, 11.5_
-  - [ ] 9.2 Camera (pan/zoom, keyboard) + single-pass painter (starfield, constellations, threads, stars, seals, labels) + spatial-index hit testing
+  - [x] 9.2 Camera (pan/zoom, keyboard) + single-pass painter (starfield, constellations, threads, stars, seals, labels) + spatial-index hit testing
     - _Requirements: 11.1, 11.2, 11.3_
-  - [ ] 9.3 Node tap → preview → inspection view; search-focus fly-to; selection kept across view switches
+  - [x] 9.3 Node tap → preview → inspection view; search-focus fly-to; selection kept across view switches
     - _Requirements: 11.3, 11.4, 11.6_
-  - [ ] 9.4 Frame timing check with 1,000 nodes (≥ 55 FPS) and evidence GIF
+  - [x] 9.4 Frame timing check with 1,000 nodes (≥ 55 FPS) and evidence GIF
     - _Requirements: 11.5_
 
 - [ ] 10. Serendipity Daily Shuffle

@@ -1,13 +1,17 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../app/providers.dart';
+import '../app/router.dart';
+import '../features/astral/astral_providers.dart';
 import '../features/stream/stream_providers.dart';
 import '../theme/vesper_colors.dart';
 
@@ -61,23 +65,20 @@ Future<int> seedPerfCards(ProviderContainer container) async {
         List.generate(n, (_) => _words[random.nextInt(_words.length)]).join(' ');
     final at = now.subtract(Duration(hours: (i * 26) + random.nextInt(20)));
     final voice = i % 7 == 0;
+    final body = sentence(24 + random.nextInt(18));
     await repo.upsert(
       MemoryCard(
         id: 'perf_$i',
         createdAt: at,
         lastInteractedAt: at,
         isPinned: i % 11 == 0,
-        rawInputs: [
-          RawInput(
-            id: 'perf_${i}_t',
-            kind: Modality.text,
-            order: 0,
-            text: sentence(24 + random.nextInt(18)),
-          ),
-        ],
+        rawInputs: [RawInput(id: 'perf_${i}_t', kind: Modality.text, order: 0, text: body)],
         modalities: [Modality.text, if (voice) Modality.audio],
         digestion: const Digestion(status: DigestionStatus.indexed, mode: DigestionMode.local),
         headline: 'Perf ${sentence(3)}',
+        // The map needs something to cluster by: the hash embedding of the text, and a tag.
+        embedding: perfScene == 'astral' ? HashEmbedding.forText(body) : null,
+        topicTags: perfScene == 'astral' ? [_words[i % _words.length]] : const [],
         contextStamp: const ContextStamp(
           dayOfWeek: DayOfWeek.mon,
           timeOfDay: '10:00',
@@ -101,6 +102,7 @@ class PerfRun {
   late final Stopwatch _clock;
 
   Future<void> start() async {
+    if (container != null && perfScene == 'astral') return _driveAstral();
     container?.read(streamTabProvider.notifier).select(StreamTab.all);
     // Let the first frames, the lazy list and the shader warm up before measuring.
     await Future<void>.delayed(const Duration(seconds: 4));
@@ -135,6 +137,88 @@ class PerfRun {
     _report(position.maxScrollExtent);
   }
 
+  /// The Astral Sea benchmark (spec 04, task 9.4): opens the map, waits for the layout, then
+  /// drags the map around a circle and zooms in and out with the wheel for [_seconds], with
+  /// real pointer events, so the numbers are those of a hand on the map.
+  Future<void> _driveAstral() async {
+    debugPrint('VESPER_PERF_STEP seeded, opening the Astral Sea');
+    container!.read(routerProvider).go('/astral');
+    // The vault is seeded and the layout is computed in slices on the web: give it time.
+    final laidOut = Stopwatch()..start();
+    while (laidOut.elapsed < const Duration(seconds: 90) &&
+        container!.read(astralSceneProvider) == null) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    final scene = container!.read(astralSceneProvider);
+    debugPrint(
+      'VESPER_PERF_STEP layout ready after ${laidOut.elapsed.inMilliseconds} ms: '
+      '${scene?.length} stars, ${scene?.clusters.length} constellations, '
+      'fallback=${scene?.fallback}',
+    );
+    await Future<void>.delayed(const Duration(seconds: 4));
+    final view = ui.PlatformDispatcher.instance.views.first;
+    final size = view.physicalSize / view.devicePixelRatio;
+    final center = Offset(size.width / 2, size.height * 0.6);
+    final binding = GestureBinding.instance;
+    const device = 7;
+    binding.handlePointerEvent(
+      PointerAddedEvent(kind: PointerDeviceKind.mouse, device: device, position: center),
+    );
+    binding.handlePointerEvent(
+      PointerDownEvent(
+        kind: PointerDeviceKind.mouse,
+        device: device,
+        position: center,
+        buttons: kPrimaryMouseButton,
+      ),
+    );
+    SchedulerBinding.instance.addTimingsCallback(_timings.addAll);
+    _clock = Stopwatch()..start();
+    var frame = 0;
+    var zoomIn = true;
+    final done = Completer<void>();
+    var at = center;
+    void tick(Duration stamp) {
+      if (_clock.elapsed > Duration(seconds: _seconds)) {
+        done.complete();
+        return;
+      }
+      frame++;
+      final seconds = _clock.elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+      final next = center + Offset(math.cos(seconds * 1.6) * 140, math.sin(seconds * 1.6) * 90);
+      binding.handlePointerEvent(
+        PointerMoveEvent(
+          kind: PointerDeviceKind.mouse,
+          device: device,
+          position: next,
+          delta: next - at,
+          buttons: kPrimaryMouseButton,
+        ),
+      );
+      at = next;
+      // A wheel notch every half second, six in and then six out.
+      if (frame % 30 == 0) {
+        binding.handlePointerEvent(
+          PointerScrollEvent(
+            kind: PointerDeviceKind.mouse,
+            device: device,
+            position: next,
+            scrollDelta: Offset(0, zoomIn ? -110 : 110),
+          ),
+        );
+        if (frame % 180 == 0) zoomIn = !zoomIn;
+      }
+      SchedulerBinding.instance.scheduleFrameCallback(tick);
+    }
+
+    SchedulerBinding.instance.scheduleFrameCallback(tick);
+    await done.future;
+    binding.handlePointerEvent(
+      PointerUpEvent(kind: PointerDeviceKind.mouse, device: device, position: at),
+    );
+    _report(0);
+  }
+
   ScrollPosition? _findScrollPosition() {
     ScrollPosition? found;
     void visit(Element element) {
@@ -163,7 +247,11 @@ class PerfRun {
     final over = totals.where((t) => t > 16.7).length;
     String f(double v) => v.toStringAsFixed(2);
     debugPrint(
-      'VESPER_PERF_RESULT {"scene":"${container == null ? 'baseline' : 'stream'}",'
+      'VESPER_PERF_RESULT {"scene":"${container == null
+          ? 'baseline'
+          : perfScene == 'astral'
+          ? 'astral'
+          : 'stream'}",'
       '"cards":${container?.read(allCardsProvider).value?.length ?? _cardTarget},'
       '"seconds":${f(seconds)},"frames":${_timings.length},'
       '"fps":${f(_timings.length / seconds)},'

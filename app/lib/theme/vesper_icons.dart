@@ -91,6 +91,11 @@ abstract final class VesperIcons {
   /// Remove a filter chip.
   static const IconData removeFilter = LucideIcons300.x;
 
+  // The Astral Sea camera (spec 04, task 9.2).
+  static const IconData zoomIn = LucideIcons300.plus;
+  static const IconData zoomOut = LucideIcons300.minus;
+  static const IconData fitMap = LucideIcons300.maximize;
+
   /// The citation and answer mark (spec 04, task 5).
   static const IconData quote = LucideIcons300.quote;
 

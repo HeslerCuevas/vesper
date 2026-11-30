@@ -104,9 +104,12 @@ class CompactTopBar extends ConsumerWidget {
 /// The 40 dp search field (spec 04): typing runs the hybrid search, Esc clears it, and `/` or
 /// Ctrl or Cmd K bring the cursor here.
 class SearchField extends ConsumerStatefulWidget {
-  const SearchField({this.showShortcut = true, super.key});
+  const SearchField({this.showShortcut = true, this.focusNode, super.key});
 
   final bool showShortcut;
+
+  /// A focus node of its own. By default the shared one is used, so `/` can reach the field.
+  final FocusNode? focusNode;
 
   static String get shortcutLabel => switch (defaultTargetPlatform) {
     TargetPlatform.macOS || TargetPlatform.iOS => '\u2318 K',
@@ -167,7 +170,7 @@ class _SearchFieldState extends ConsumerState<SearchField> {
         onKeyEvent: _onKey,
         child: TextField(
           controller: _text,
-          focusNode: ref.watch(searchFocusNodeProvider),
+          focusNode: widget.focusNode ?? ref.watch(searchFocusNodeProvider),
           style: type.label.copyWith(fontWeight: FontWeight.w400),
           cursorColor: VesperColors.accent,
           textInputAction: TextInputAction.search,

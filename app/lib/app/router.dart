@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/astral/astral_sea_screen.dart';
 import '../features/dossiers/dossier_detail_screen.dart';
 import '../features/dossiers/dossiers_screen.dart';
 import '../features/inspection/card_detail_screen.dart';
@@ -45,10 +46,7 @@ GoRouter buildRouter({String initialLocation = '/stream'}) => GoRouter(
           routes: [
             GoRoute(
               path: VesperSections.astralSea.path,
-              builder: (c, s) => const PlaceholderScreen(
-                title: 'Astral Sea',
-                line: 'A map of everything you kept, grouped by what it is about.',
-              ),
+              builder: (c, s) => const AstralSeaScreen(),
             ),
           ],
         ),

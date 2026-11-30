@@ -20,6 +20,8 @@ export 'src/graph/contradictions.dart';
 export 'src/graph/dossier_builder.dart';
 export 'src/graph/thread_graph.dart';
 export 'src/graph/thread_planner.dart';
+export 'src/map/astral_layout.dart';
+export 'src/map/spatial_grid.dart';
 export 'src/media/media_mime.dart';
 export 'src/model/action_item.dart';
 export 'src/model/common.dart';
