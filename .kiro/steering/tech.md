@@ -24,7 +24,7 @@ inclusion: always
 | Local storage | `drift` + `drift_flutter` (SQLite on mobile, WASM + OPFS/IndexedDB on web), FTS5 |
 | HTTP | `http` |
 | Audio recording | `record` (amplitude stream feeds the live EVP waveform) |
-| Audio playback with seek | `just_audio` |
+| Audio playback with seek | `just_audio` only (`audioplayers` is removed; `ClippingAudioSource` plays Brain Dump slices) |
 | Location | `geolocator` |
 | Local notifications (mobile) | `flutter_local_notifications` |
 | Files and paste | `file_picker`; web paste and drop through `package:web` DOM listeners (no `super_clipboard` / `desktop_drop`) |

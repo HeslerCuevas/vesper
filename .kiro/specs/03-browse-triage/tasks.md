@@ -27,19 +27,19 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
     - _Requirements: 2.7_
 
 - [ ] 3. EVP Spirit-Box player
-  - [ ] 3.1 Peak envelope extraction at capture/digestion (mobile PCM, web `decodeAudioData`) stored on the card
+  - [ ] 3.1 Peak envelope extraction (about 400 peaks): downsample live capture amplitudes at save time; `decodeAudioData` on the web and a deterministic fallback on mobile and VM for imported audio; stored in `media.peaks` (Drift v3 migration)
     - _Requirements: 7.1_
-  - [ ] 3.2 `AudioPlayerService` (`just_audio`, single active clip, clipping for slices)
+  - [ ] 3.2 `AudioPlayerService` (`just_audio` only, single active clip, `ClippingAudioSource` for slices); remove `audioplayers`
     - _Requirements: 7.2, 7.6_
-  - [ ] 3.3 `EvpPainter` (phosphor glow, progress, tap-to-seek ±0.25 s)
+  - [ ] 3.3 `EvpPainter` (flat 2 dp bars with 3 dp gaps, no glow or blur; progress; tap-to-seek ±0.25 s)
     - _Requirements: 7.1, 7.2_
   - [ ] 3.4 Brain Dump fracture lines, segment labels, segment tap-to-play
     - _Requirements: 7.3_
   - [ ] 3.5 Transcript list with live highlight and tap-to-seek; `openAt(cardId, seconds)` API
     - _Requirements: 7.4, 7.5_
 
-- [ ] 4. Action chips (UI side)
-  - [ ] 4.1 Chips for up to 2 items + "+N more", date picker sheet (`+1 day`, `+1 week`, "Pick date"), 5 s Undo
+- [ ] 4. Action item controls (UI side)
+  - [ ] 4.1 Controls for up to 2 items + "+N more" in the drawer and on card hover/focus (resting cards keep one quiet inline line), date picker (`+1 day`, `+1 week`, "Pick date"), 5 s Undo
     - _Requirements: 3.1, 3.3, 3.4_
   - [ ] 4.2 Wire chips to `ActionItemReducer` commands (implemented in spec 05 task 1; stub the interface first)
     - _Requirements: 3.2_
@@ -47,7 +47,7 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
 - [ ] 5. Urgency and Cursed Embers
   - [ ] 5.1 `vesper_core.urgencyFor` + `formatCountdown` with properties (monotone in time, bounds, maximum intensity under 2 h)
     - _Requirements: 5.2, 5.3_
-  - [ ] 5.2 `EmberBorder` painter on the ambient clock, plus the reduced-motion static state
+  - [ ] 5.2 `EmberWash` painter on the ambient clock (inside the card, no border or glow), plus the reduced-motion static state
     - _Requirements: 5.1, 5.4, 5.5_
 
 - [ ] 6. Smart Expiry and Ash Dissolve

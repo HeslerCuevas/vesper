@@ -15,9 +15,9 @@ look like a stretched phone. The reference screens are `docs/design-reference/`
 | Class | Width | Navigation | Stream | Capture | Detail |
 |---|---|---|---|---|---|
 | **compact** | < 600 | Translucent bottom bar: Stream, Grimoire, Astral Sea, Dossiers | 1 column, 16 dp gap | Inline capture card at the end of the stream (44 dp input, full-width Capture) | Full-screen route |
-| **medium** | 600-1023 | 72 dp icon rail with a 2 dp terracotta indicator | 2 columns, 20 dp gap | Capture button in the top bar and the inline capture bar | Bottom sheet |
-| **expanded** | 1024-1439 | 232 dp sidebar | 2 columns, 20 dp gap | Compact Capture button in the top bar and a horizontal quick-capture bar | 340 dp right drawer |
-| **large** | >= 1440 | 232 dp sidebar | 2 columns, 20 dp gap, content centered | Same as expanded | 340 dp right drawer |
+| **medium** | 600-1023 | 72 dp icon rail with a 2 dp terracotta indicator | 2 columns, 20 dp gap | Capture button in the top bar and the inline capture bar | Draggable bottom sheet |
+| **expanded** | 1024-1439 | 232 dp sidebar | 2 columns, 20 dp gap | Compact Capture button in the top bar and a horizontal quick-capture bar | 420 dp right drawer |
+| **large** | >= 1440 | 232 dp sidebar | 2 columns, 20 dp gap, content centered | Same as expanded | 480 dp right drawer |
 
 Demo and judging resolutions (NFR-05): **1280x720** and **1440x900** must look
 flawless, and **390x844** for mobile. Verify all three on every UI task.
@@ -50,7 +50,7 @@ flawless, and **390x844** for mobile. Verify all three on every UI task.
   user names) and one muted line; hairline-bottom tabs with a 2 dp terracotta
   underline on the active one; a **2-column grid with a 20 dp gap**, 24 dp card padding
   and a subtle hover step toward `elevated`; a horizontal quick-capture bar at the end.
-- **Right, 340 dp detail drawer:** 28 dp padding; quiet timestamp, 24 dp serif title,
+- **Right, 420 dp (large: 480 dp) detail drawer:** 28 dp padding; quiet timestamp, 24 dp serif title,
   a divider, the full body (16 dp, `textStrong`), an outline `Edit` button, and at the
   bottom a **Pin** row, "Keep this close to the surface", with a terracotta switch.
   (Pin replaces the reference's Archive: nothing is archived away, GR-03.)

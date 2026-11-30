@@ -107,8 +107,8 @@ Desktop hover: the card moves one surface step toward `elevated` (no shadow).
 ## Layout (full spec in `responsive.md`)
 
 Mobile (390): top bar, serif hero, three tabs, one-column stream, inline capture card,
-translucent bottom nav. Desktop (1440): 232 dp sidebar, flexible center, 340 dp detail
-drawer. Tabs are `Today`, `All memories`, `Pinned`. Navigation is `Stream`, `Grimoire`,
+translucent bottom nav. Desktop (1440): 232 dp sidebar, flexible center, 480 dp detail
+drawer (420 dp from 1024 to 1439). Tabs are `Today`, `All memories`, `Pinned`. Navigation is `Stream`, `Grimoire`,
 `Astral Sea`, `Dossiers` (plus `Settings`).
 
 ## Copy

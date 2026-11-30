@@ -80,14 +80,16 @@ so that I can act without opening a calendar.
 
 #### Acceptance Criteria
 
-1. WHEN a card has open action items THE card SHALL show chips `[✓ Mark Done]`,
-   `[📅 <due date>]` and `[Dismiss]` for up to 2 items, plus "+N more".
+1. WHEN a card has open action items THE inspection drawer SHALL show the controls
+   `Mark done`, a due-date control and `Dismiss` for up to 2 items, plus "+N more". THE same
+   controls SHALL appear on the card on hover or keyboard focus. A resting card SHALL show
+   at most one quiet inline line about an open task or an expiry, and no row of chips.
 2. WHEN the user taps a chip THE system SHALL dispatch the corresponding command to the
    shared ActionItem reducer (spec 05), and both the card and the Grimoire SHALL reflect the
    new state within one frame (PBT P5).
 3. THE date chip SHALL open a compact picker offering `+1 day`, `+1 week` and "Pick date"
    (reschedule), with no required fields.
-4. Completed items SHALL show a struck-through chip with an Undo affordance for 5 seconds.
+4. Completed items SHALL show a struck-through control with an Undo affordance for 5 seconds.
 
 ### Requirement 4: Smart Expiry and Self-Destruct (Innovation #4)
 
@@ -156,9 +158,9 @@ into, so that audio stops being an opaque blob.
    envelope (stored at digestion, about 400 peaks per clip).
 2. WHEN the user taps or clicks a waveform position THE player SHALL seek to that second
    (±0.25 s) and play.
-3. Brain Dump master cards SHALL draw glowing vertical rune fracture lines at topic
-   boundaries, and each segment SHALL be labeled with its child card headline. Tapping a
-   segment SHALL play from its exact start.
+3. Brain Dump master cards SHALL draw flat 1 dp terracotta vertical fracture lines (no glow,
+   no blur) at topic boundaries, and each segment SHALL be labeled with its child card
+   headline, without labels overlapping. Tapping a segment SHALL play from its exact start.
 4. THE transcript in the drawer SHALL highlight the segment that's playing, and tapping a
    segment SHALL seek to its `startSec`.
 5. THE player SHALL expose `openAt(cardId, seconds)` for search hits (spec 04).

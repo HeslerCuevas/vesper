@@ -10,23 +10,51 @@
 
 ```
 CaptureStream
- ├─ ExpiringLane (sorted by expiresAt)      ← expiringCardsProvider
- ├─ PinnedLane (collapsible)                ← pinnedCardsProvider
- └─ StreamGrid (lazy slivers, 1–4 columns)  ← streamCardsProvider (createdAt desc)
-      IndexCard
+ ├─ ExpiringLane (sorted by expiresAt)      <- expiringCardsProvider
+ ├─ PinnedLane (collapsible)                <- pinnedCardsProvider
+ └─ StreamGrid (lazy slivers, 1-4 columns)  <- streamCardsProvider (createdAt desc)
+      IndexCard                              <- cardViewModelProvider(cardId)
        ├─ MistVeil / LanternLayer (spec 01)
-       ├─ EmberBorder        ← urgencyProvider(cardId)  (vesper_core.urgency)
-       ├─ Header: headline, badges, pin mark, retry icon
-       ├─ Body: preview | TablePreview | Thumbnail | MiniEvp
-       ├─ ContextStampLine
-       └─ ActionChips        → ActionItemReducer (spec 05)
+       ├─ EmberWash          <- urgencyProvider(cardId)  (vesper_core.urgency)
+       ├─ Header: headline, pin mark, retry icon
+       ├─ Body: preview | TablePreview | Thumbnail | LinkHeader | MiniEvp
+       ├─ Quiet timestamp, plus at most one quiet inline line for an open task or expiry
+       └─ CardActionStrip (hover/focus only) -> ActionItemReducer (spec 05)
 InspectionView (drawer | sheet | route by breakpoint)
  ├─ RawSection (text, image viewer, link archive, download original)
  ├─ EvpPlayer + TranscriptList (seek, highlight)
  ├─ DerivedSection (OCR, palette, table, tags/headline inline edit)
+ ├─ ActionItemControls (Mark done, +1 day / +1 week / Pick date, Dismiss, +N more, Undo)
  └─ Connections / Contradictions / Dossiers (slots for spec 04)
-ExpirySweeper (app service) → AshDissolveOverlay → CardRepository.deleteExpiredCard
+ExpirySweeper (app service) -> AshDissolveOverlay -> CardRepository.deleteExpiredCard
 ```
+
+### Constraints applied across this spec (decided Nov 29)
+
+1. **Resting-card calmness.** `design_rules_test.dart` stays the guard. A resting card has
+   no all-caps badge, no emoji and no row of button chips. It shows at most one quiet
+   inline line for an open task or an expiry. The controls (`Mark done`, `+1 day` /
+   `+1 week` / `Pick date`, `Dismiss`, `+N more`, and the 5 s `Undo`) live in the
+   inspection drawer and appear on card hover or focus. The mobile swipe-left tray lands
+   in the second stage (task 7.2).
+2. **One audio engine.** Playback uses `just_audio` only (`ClippingAudioSource` for
+   Brain Dump child slices, `openAt(cardId, seconds)` for seeking). The `audioplayers`
+   dependency is removed. `ClippingAudioSource` wraps a URI source, so bytes reach the
+   player as a `file:` URI on mobile and a Blob object URL on the web.
+3. **Flat EVP.** `EvpPainter` follows `design-system.md` ("no glow, no blur"): 2 dp
+   rounded bars, 3 dp gaps, warm `mist` for the rest and `textPrimary` for the played
+   part, and 1 dp terracotta fracture lines. No `MaskFilter`, no shadow.
+4. **Peak envelopes work the same everywhere.** A live recording downsamples the
+   amplitude samples collected during capture into about 400 normalized peaks at save
+   time (Web WASM, Android and VM tests behave identically). An audio file without
+   samples is decoded with `AudioContext.decodeAudioData` on the web; on mobile and in
+   VM tests a PCM WAV is read directly and anything else gets a deterministic fallback
+   envelope seeded by the media id.
+5. **Storage.** `pinned`, `expiresAt` and `lastInteractedAt` already exist and are reused.
+   `userEdited` already lives in the card's `derived` JSON. Peaks are a property of the
+   media bytes, not of one card (a Brain Dump master and its children share one
+   recording), so they are stored in a nullable `peaks` blob on the `media` table, added by
+   Drift schema v3 with a tested migration. No contract or wire format changes.
 
 ## Components
 
@@ -94,9 +122,9 @@ alpha at `u`. Hue never changes: urgency is intensity and rhythm.
 
 ### InspectionView
 
-- Responsive container: `expanded/large` uses a right drawer of 420 dp (large: a 480 dp
-  persistent panel); `medium` uses a `DraggableScrollableSheet`; `compact` pushes
-  `/card/:id`.
+- Responsive container: `expanded` uses a 420 dp right drawer and `large` a 480 dp
+  persistent panel; `medium` uses a `DraggableScrollableSheet`; `compact` pushes
+  `/card/:id`. Opening plays a 220 to 280 ms slide (instant under reduced motion).
 - Image viewer: `InteractiveViewer` over the original bytes from `MediaStore`, with
   pinch and scroll zoom. "Download original" saves the file on mobile and triggers a
   blob download on web.
@@ -108,16 +136,24 @@ alpha at `u`. Hue never changes: urgency is intensity and rhythm.
 
 ### EVP player
 
-- `AudioPlayerService` wraps `just_audio`. Sources are a mobile file path or a web blob
-  URL. It supports `ClippingAudioSource` for Brain Dump child slices.
+- `AudioPlayerService` wraps `just_audio`, the only playback package. Sources are a
+  mobile file URI or a web Blob object URL. A Brain Dump child is a
+  `ClippingAudioSource` over the unmodified master, so its position runs from 0 to the
+  slice length.
 - `EvpPainter` draws the peaks as rounded vertical bars (2 dp wide, 3 dp gap, warm
   `mist`; the played part in `textPrimary`), the progress head, and fracture lines (a
   1 dp terracotta vertical rule) for each boundary. No glow, no blur. Segment labels are
   positioned with collision avoidance.
 - `openAt(cardId, seconds)` opens the inspection view and seeks once the source is ready.
-- Peaks are computed at digestion time on the client (PCM decode on mobile; on web the
-  `AudioContext.decodeAudioData` envelope) and stored on the card, so they're never
-  recomputed per frame.
+- Peaks (about 400 values, one byte each) are computed once and stored in `media.peaks`
+  (Drift v3), so they are never recomputed per frame. A live recording downsamples the
+  amplitude samples collected while recording. A file without samples is decoded with
+  `AudioContext.decodeAudioData` on the web, or read as PCM WAV on mobile and in VM tests,
+  with a deterministic fallback envelope for anything else. A Brain Dump child slices its
+  master's peaks to its `{startSec, endSec}`.
+- Tap to seek maps the pointer position to a time continuously, so the error is half a
+  pixel of audio (0.25 s or better for clips up to about `width / 2` seconds). Segment
+  taps and transcript taps are exact.
 
 ## Swipe and keyboard triage
 
