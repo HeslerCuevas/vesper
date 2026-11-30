@@ -16,6 +16,7 @@ import '../inspection/derived_section.dart';
 import '../inspection/inspection_widgets.dart';
 import '../inspection/raw_section.dart';
 import '../playback/evp_player.dart';
+import '../triage/triage_actions.dart';
 import 'card_text.dart';
 import 'quiet_timestamp.dart';
 import 'stream_providers.dart';
@@ -171,6 +172,11 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                               label: 'Edit',
                               icon: VesperIcons.edit,
                               onPressed: () => _startEdit(card),
+                            ),
+                            QuietButton(
+                              label: card.isPinned ? 'Unpin' : 'Pin',
+                              icon: card.isPinned ? VesperIcons.unpin : VesperIcons.pin,
+                              onPressed: () => ref.read(cardTriageProvider).togglePin(card.id),
                             ),
                             // When it dissolves, and the presets 2h, 24h, 7d and Never.
                             ExpiryControl(cardId: card.id),

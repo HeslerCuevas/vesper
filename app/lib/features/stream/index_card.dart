@@ -12,10 +12,13 @@ import '../../fx/mist_text.dart';
 import '../../fx/mist_veil.dart';
 import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
+import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
+import '../triage/card_keys.dart';
 import '../triage/card_menu.dart';
+import '../triage/card_swipe.dart';
 import 'card_bodies.dart';
 import 'card_view_model.dart';
 import 'divining_line.dart';
@@ -66,38 +69,45 @@ class IndexCard extends ConsumerWidget {
     final decayed = model.prominenceAt(now);
     final urgency = ref.watch(urgencyProvider(cardId));
 
-    return DissolveTarget(
+    return CardSwipe(
       cardId: cardId,
-      child: ReadingBand(
-        builder: (context, inBand) => ListenableBuilder(
-          listenable: lantern ?? _never,
-          builder: (context, _) {
-            final pressLit = lantern?.pressedCardId == cardId;
-            return Pressable(
-              onTap: onTap,
-              onLongPress: lantern == null ? null : () => lantern.pressCard(cardId),
-              radius: VesperMetrics.radiusCard,
-              semanticLabel: '${model.title}. ${quietTimestamp(model.createdAt, now: now)}',
-              selected: selected,
-              builder: (context, state) {
-                final lit = state.hovered || state.focused || selected || inBand || pressLit;
-                return TweenAnimationBuilder<double>(
-                  tween: Tween<double>(end: lit ? 1.0 : decayed),
-                  duration: reduced ? Duration.zero : VesperMetrics.micro,
-                  curve: VesperMetrics.microCurve,
-                  builder: (context, prominence, _) => _CardBody(
-                    model: model,
-                    now: now,
-                    prominence: prominence,
-                    urgency: urgency,
-                    raised: state.hovered || selected,
-                    showControls: state.hovered || state.focused,
-                    fillHeight: fillHeight,
-                  ),
+      child: DissolveTarget(
+        cardId: cardId,
+        child: CardKeys(
+          cardId: cardId,
+          onOpen: onTap,
+          child: ReadingBand(
+            builder: (context, inBand) => ListenableBuilder(
+              listenable: lantern ?? _never,
+              builder: (context, _) {
+                final pressLit = lantern?.pressedCardId == cardId;
+                return Pressable(
+                  onTap: onTap,
+                  onLongPress: lantern == null ? null : () => lantern.pressCard(cardId),
+                  radius: VesperMetrics.radiusCard,
+                  semanticLabel: '${model.title}. ${quietTimestamp(model.createdAt, now: now)}',
+                  selected: selected,
+                  builder: (context, state) {
+                    final lit = state.hovered || state.focused || selected || inBand || pressLit;
+                    return TweenAnimationBuilder<double>(
+                      tween: Tween<double>(end: lit ? 1.0 : decayed),
+                      duration: reduced ? Duration.zero : VesperMetrics.micro,
+                      curve: VesperMetrics.microCurve,
+                      builder: (context, prominence, _) => _CardBody(
+                        model: model,
+                        now: now,
+                        prominence: prominence,
+                        urgency: urgency,
+                        raised: state.hovered || selected,
+                        showControls: state.hovered || state.focused,
+                        fillHeight: fillHeight,
+                      ),
+                    );
+                  },
                 );
               },
-            );
-          },
+            ),
+          ),
         ),
       ),
     );
@@ -147,6 +157,10 @@ class _CardBody extends StatelessWidget {
           quietTimestamp(model.createdAt, now: now),
           style: mistedStyle(type.caption, TextRole.secondary, prominence),
         ),
+        if (model.isPinned) ...[
+          const SizedBox(width: VesperMetrics.s3),
+          const Icon(VesperIcons.pin, size: VesperMetrics.iconSmall, color: VesperColors.accent),
+        ],
         if (marker != null) ...[
           const SizedBox(width: VesperMetrics.s3),
           Icon(marker, size: VesperMetrics.iconSmall, color: muted),

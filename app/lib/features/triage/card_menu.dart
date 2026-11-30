@@ -5,23 +5,53 @@ import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_typography.dart';
 import '../expiry/expiry_controls.dart';
 import '../expiry/expiry_providers.dart';
 import 'menu_anchor.dart';
+import 'triage_actions.dart';
 
-/// Opens the quiet menu of card [cardId], hanging from [context]'s widget: expiry presets
-/// (`2h`, `24h`, `7d`, `Never`). A choice is applied on the spot.
+/// The menu's pin choice, so it can sit among the expiry presets as one Object.
+enum CardMenuChoice { togglePin }
+
+/// Opens the quiet menu of card [cardId], hanging from [context]'s widget: Pin or Unpin, then
+/// the expiry presets (`2h`, `24h`, `7d`, `Never`). A choice is applied on the spot.
 Future<void> showCardMenu(BuildContext context, WidgetRef ref, String cardId) async {
   final position = menuPositionFor(context);
   if (position == null) return;
   // Read before the menu opens: the button that opened it disappears when the pointer leaves
   // the card, and a disposed widget's ref must not be used.
   final actions = ref.read(expiryActionsProvider);
+  final triage = ref.read(cardTriageProvider);
+  final pinned = triage.isPinned(cardId);
+  final type = VesperTypography.of(context);
   final picked = await showMenu<Object>(
     context: context,
     position: position,
-    items: [...expiryMenuItems(context)],
+    items: [
+      PopupMenuItem<Object>(
+        value: CardMenuChoice.togglePin,
+        height: 40,
+        child: Row(
+          children: [
+            Icon(
+              pinned ? VesperIcons.unpin : VesperIcons.pin,
+              size: VesperMetrics.iconSmall,
+              color: pinned ? VesperColors.textSecondary : VesperColors.accent,
+            ),
+            const SizedBox(width: VesperMetrics.s2),
+            Text(
+              pinned ? 'Unpin' : 'Pin',
+              style: type.body.copyWith(color: VesperColors.textPrimary),
+            ),
+          ],
+        ),
+      ),
+      const PopupMenuDivider(height: 8),
+      ...expiryMenuItems(context),
+    ],
   );
+  if (picked == CardMenuChoice.togglePin) await triage.togglePin(cardId);
   if (picked is ExpiryPreset) await actions.apply(cardId, picked);
 }
 

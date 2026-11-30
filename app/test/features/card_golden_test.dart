@@ -244,6 +244,12 @@ void main() {
       (t) => _scene(t, 'card_image_misted', build: (m) => _imageCard(m, touched: _stale)),
     );
 
+    golden(
+      'pinned: a small terracotta pin, full clarity however old',
+      (t) =>
+          _scene(t, 'card_pinned', build: _plain(_text(touched: _stale).copyWith(isPinned: true))),
+    );
+
     // Cursed Embers (spec 03 task 5.2): drawn static (reduced motion) so the frame is
     // deterministic. Calm is 4% terracotta rising from the bottom edge, urgent is 10%.
     golden(

@@ -64,10 +64,10 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
   - [x] 6.6 Evidence: GIF of the ember breathing and the ash dissolve at 1280×720
     - _Requirements: 4.4, 5.1_
 
-- [ ] 7. Pin and triage gestures
-  - [ ] 7.1 Pin/unpin everywhere (menu, drawer, `P`, swipe right) + `PinnedLane`
+- [x] 7. Pin and triage gestures
+  - [x] 7.1 Pin/unpin everywhere (menu, drawer, `P`, swipe right) + `PinnedLane`
     - _Requirements: 6.1, 6.2_
-  - [ ] 7.2 Swipe-left tray (Done, Snooze, Expire) with haptics, and keyboard `Enter/P/D/E`
+  - [x] 7.2 Swipe-left tray (Done, Snooze, Expire) with haptics, and keyboard `Enter/P/D/E`
     - _Requirements: 8.1, 8.2_
 
 - [ ] 8. Phase checkpoint
