@@ -11,9 +11,9 @@ import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/features/capture/capture_widgets.dart';
+import 'package:vesper/features/inspection/card_detail_screen.dart';
+import 'package:vesper/features/inspection/inspection_view.dart';
 import 'package:vesper/features/stream/card_bodies.dart';
-import 'package:vesper/features/stream/card_detail_screen.dart';
-import 'package:vesper/features/stream/detail_drawer.dart';
 import 'package:vesper/features/stream/index_card.dart';
 import 'package:vesper/features/stream/stream_chrome.dart';
 import 'package:vesper/features/stream/stream_providers.dart';
@@ -332,8 +332,8 @@ void main() {
   group('detail drawer', () {
     stream('opens on the newest memory and follows the selection', (tester) async {
       await _pumpStream(tester);
-      expect(find.byType(DetailDrawer), findsOneWidget);
-      final drawer = find.byType(DetailDrawer);
+      expect(find.byType(InspectionView), findsOneWidget);
+      final drawer = find.byType(InspectionView);
       expect(
         find.descendant(of: drawer, matching: find.text('The room after rain')),
         findsOneWidget,
@@ -362,7 +362,7 @@ void main() {
           ..._cards(),
         ],
       );
-      final drawer = find.byType(DetailDrawer);
+      final drawer = find.byType(InspectionView);
       expect(
         find.descendant(of: drawer, matching: find.text('The room after rain')),
         findsOneWidget,
@@ -413,10 +413,10 @@ void main() {
       final db = await _pumpStream(tester);
       await tester.tap(find.text('Edit'));
       await _settle(tester);
-      final field = find.descendant(
-        of: find.byType(DetailDrawer),
-        matching: find.byType(TextField),
-      );
+      // The title field comes first; editing also opens the tags field below it.
+      final field = find
+          .descendant(of: find.byType(InspectionView), matching: find.byType(TextField))
+          .first;
       await tester.enterText(field, 'After the rain');
       await tester.tap(find.text('Save'));
       await _settle(tester);

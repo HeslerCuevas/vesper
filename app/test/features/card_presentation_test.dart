@@ -9,9 +9,9 @@ import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/digest/outbox_repository.dart';
 import 'package:vesper/data/media/media_store.dart';
+import 'package:vesper/features/inspection/inspection_view.dart';
 import 'package:vesper/features/stream/card_bodies.dart';
 import 'package:vesper/features/stream/card_text.dart';
-import 'package:vesper/features/stream/detail_drawer.dart';
 import 'package:vesper/features/stream/divining_line.dart';
 import 'package:vesper/features/stream/retry_mark.dart';
 import 'package:vesper/features/stream/structured_table_view.dart';
@@ -163,7 +163,7 @@ void main() {
       expect(find.text('TABLE'), findsNothing);
       // The card previews the table, and the drawer draws the whole grid itself.
       expect(find.byType(CardTablePreview), findsOneWidget);
-      final drawer = find.byType(DetailDrawer);
+      final drawer = find.byType(InspectionView);
       expect(
         find.descendant(of: drawer, matching: find.byType(StructuredTableView)),
         findsOneWidget,
@@ -208,7 +208,7 @@ void main() {
       await settle(tester);
       expect(find.text('A part of a Brain Dump, 0:42 to 1:15.'), findsOneWidget);
       expect(find.text('Play this part'), findsOneWidget);
-      final drawer = find.byType(DetailDrawer);
+      final drawer = find.byType(InspectionView);
       expect(find.descendant(of: drawer, matching: find.byIcon(VesperIcons.play)), findsOneWidget);
     });
     test('a summary that only restates the raw words is not shown twice', () {

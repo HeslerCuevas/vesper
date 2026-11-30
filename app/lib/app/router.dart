@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/inspection/card_detail_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
 import '../features/settings/settings_screen.dart';
-import '../features/stream/card_detail_screen.dart';
 import '../features/stream/stream_screen.dart';
+import '../theme/vesper_metrics.dart';
+import 'motion.dart';
 import 'sections.dart';
 import 'shell/vesper_shell.dart';
 
@@ -70,7 +72,29 @@ GoRouter buildRouter({String initialLocation = '/stream'}) => GoRouter(
     GoRoute(
       path: '/card/:id',
       parentNavigatorKey: rootNavigatorKey,
-      builder: (context, state) => CardDetailScreen(cardId: state.pathParameters['id']!),
+      pageBuilder: (context, state) {
+        final reduced = ProviderScope.containerOf(context).read(motionPolicyProvider).isReduced;
+        final duration = reduced ? Duration.zero : VesperMetrics.standard;
+        return CustomTransitionPage<void>(
+          key: state.pageKey,
+          transitionDuration: duration,
+          reverseTransitionDuration: duration,
+          child: CardDetailScreen(cardId: state.pathParameters['id']!),
+          transitionsBuilder: (context, animation, secondary, child) {
+            final curved = CurvedAnimation(parent: animation, curve: VesperMetrics.standardCurve);
+            return FadeTransition(
+              opacity: curved,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.04),
+                  end: Offset.zero,
+                ).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        );
+      },
     ),
   ],
 );

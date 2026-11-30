@@ -36,7 +36,10 @@ abstract final class VesperMetrics {
 
   // Desktop panes.
   static const double sidebarWidth = 232;
-  static const double drawerWidth = 340;
+
+  /// The inspection pane: 420 dp from 1024 dp, 480 dp from 1440 dp.
+  static const double drawerWidthExpanded = 420;
+  static const double drawerWidthLarge = 480;
   static const double drawerPadding = 28;
   static const double contentMaxWidth = 760;
 

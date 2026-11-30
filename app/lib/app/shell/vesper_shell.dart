@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/stream/detail_drawer.dart';
+import '../../features/inspection/inspection_view.dart';
 import '../breakpoints.dart';
 import '../providers.dart';
 import '../sections.dart';
@@ -12,7 +12,7 @@ import 'sidebar.dart';
 import 'storage_banner.dart';
 
 /// The responsive frame around every section: a translucent bottom bar on phones, an
-/// icon rail on tablets, and the 232 dp sidebar plus 340 dp detail drawer on desktop.
+/// icon rail on tablets, and the 232 dp sidebar plus the inspection pane on desktop.
 class VesperShell extends ConsumerWidget {
   const VesperShell({required this.navigationShell, super.key});
 
@@ -69,7 +69,7 @@ class VesperShell extends ConsumerWidget {
                 },
               ),
               Expanded(child: content),
-              if (index == streamIndex) const DetailDrawer(),
+              if (index == streamIndex) const InspectionView(),
             ],
           ),
         );

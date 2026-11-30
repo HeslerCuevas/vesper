@@ -11,8 +11,8 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
+import '../inspection/inspection_actions.dart';
 import 'index_card.dart';
-import 'open_card.dart';
 import 'quiet_timestamp.dart';
 import 'stream_chrome.dart';
 import 'stream_providers.dart';
@@ -156,7 +156,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                         cardId: list[i].id,
                         selected: bp.hasSidebar && list[i].id == selectedId,
                         fillHeight: bp.columns > 1,
-                        onTap: () => openCard(context, ref, list[i].id),
+                        onTap: () => ref.read(inspectionActionsProvider).open(context, list[i].id),
                       );
                       if (bp.columns == 1) {
                         return Padding(

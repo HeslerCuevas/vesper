@@ -14,16 +14,16 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
   - [x] 1.4 Widget and golden tests per modality and state
     - _Requirements: 1.1–1.5_
 
-- [ ] 2. Inspection view
-  - [ ] 2.1 Responsive container (drawer / sheet / route) with transition, whisper hook and `touch()` on open
+- [x] 2. Inspection view
+  - [x] 2.1 Responsive container (drawer / sheet / route) with transition, whisper hook and `touch()` on open
     - _Requirements: 2.1, 2.6_
-  - [ ] 2.2 Raw section: full text, `InteractiveViewer` image, sanitized link archive, "Open original", "Download original"
+  - [x] 2.2 Raw section: full text, `InteractiveViewer` image, sanitized link archive, "Open original", "Download original"
     - _Requirements: 2.2, 2.5_
-  - [ ] 2.3 Derived section: OCR, palette swatches, table, inline headline/tag edit with `userEdited`
+  - [x] 2.3 Derived section: OCR, palette swatches, table, inline headline/tag edit with `userEdited`
     - _Requirements: 2.2, 2.3_
-  - [ ] 2.4 Slots for Connected Memories, Contradictions and Dossiers (empty states)
+  - [x] 2.4 Slots for Connected Memories, Contradictions and Dossiers (empty states)
     - _Requirements: 2.4_
-  - [ ] 2.5 Keyboard: `Esc` closes, arrows move to the previous/next card
+  - [x] 2.5 Keyboard: `Esc` closes, arrows move to the previous/next card
     - _Requirements: 2.7_
 
 - [ ] 3. EVP Spirit-Box player

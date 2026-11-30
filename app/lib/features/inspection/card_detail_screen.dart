@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/sections.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
-import 'memory_detail.dart';
-import 'stream_chrome.dart';
+import '../stream/memory_detail.dart';
+import '../stream/stream_chrome.dart';
 
 /// A memory full screen, on phones.
 class CardDetailScreen extends StatelessWidget {

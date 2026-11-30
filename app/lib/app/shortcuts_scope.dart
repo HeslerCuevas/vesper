@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/inspection/inspection_actions.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'sections.dart';
@@ -64,13 +65,22 @@ class _ShortcutsScopeState extends ConsumerState<ShortcutsScope> {
       return KeyEventResult.handled;
     }
     if (event.logicalKey == LogicalKeyboardKey.escape) {
-      if (ref.read(selectedCardIdProvider) != null) {
-        ref.read(selectedCardIdProvider.notifier).select(null);
-        return KeyEventResult.handled;
-      }
-      return KeyEventResult.ignored;
+      return ref.read(inspectionActionsProvider).close()
+          ? KeyEventResult.handled
+          : KeyEventResult.ignored;
     }
     if (_isTyping || modifier || keyboard.isAltPressed) return KeyEventResult.ignored;
+
+    // With a memory open, Left and Right move to the previous and next one (spec 03, 2.7).
+    final arrow = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => -1,
+      LogicalKeyboardKey.arrowRight => 1,
+      _ => 0,
+    };
+    if (arrow != 0 && ref.read(selectedCardIdProvider) != null) {
+      ref.read(inspectionActionsProvider).step(context, arrow);
+      return KeyEventResult.handled;
+    }
 
     final character = event.character?.toLowerCase();
     if (character == null) return KeyEventResult.ignored;
