@@ -5,6 +5,7 @@ import 'package:vesper_core/vesper_core.dart';
 import '../../app/breakpoints.dart';
 import '../../app/motion.dart';
 import '../../app/providers.dart';
+import '../../fx/ember_wash.dart';
 import '../../fx/lantern.dart';
 import '../../fx/mist_text.dart';
 import '../../fx/mist_veil.dart';
@@ -18,6 +19,7 @@ import 'card_view_model.dart';
 import 'divining_line.dart';
 import 'quiet_timestamp.dart';
 import 'retry_mark.dart';
+import 'urgency_providers.dart';
 
 final _never = ValueNotifier<int>(0);
 
@@ -60,6 +62,7 @@ class IndexCard extends ConsumerWidget {
     final lantern = LanternScope.maybeOf(context);
     final reduced = ref.watch(motionPolicyProvider).isReduced;
     final decayed = model.prominenceAt(now);
+    final urgency = ref.watch(urgencyProvider(cardId));
 
     return ReadingBand(
       builder: (context, inBand) => ListenableBuilder(
@@ -82,6 +85,7 @@ class IndexCard extends ConsumerWidget {
                   model: model,
                   now: now,
                   prominence: prominence,
+                  urgency: urgency,
                   raised: state.hovered || selected,
                   showControls: state.hovered || state.focused,
                   fillHeight: fillHeight,
@@ -100,6 +104,7 @@ class _CardBody extends StatelessWidget {
     required this.model,
     required this.now,
     required this.prominence,
+    required this.urgency,
     required this.raised,
     required this.showControls,
     required this.fillHeight,
@@ -108,6 +113,9 @@ class _CardBody extends StatelessWidget {
   final CardViewModel model;
   final DateTime now;
   final double prominence;
+
+  /// The Cursed Embers state: a quiet terracotta wash inside the card (spec 03, task 5.2).
+  final Urgency urgency;
   final bool raised;
 
   /// Hovered or keyboard focused: the card's task controls replace its quiet note.
@@ -161,61 +169,72 @@ class _CardBody extends StatelessWidget {
         borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
         border: Border.all(color: VesperColors.hairlineAt(strength)),
       ),
-      child: MistVeil(
-        prominence: prominence,
-        seed: model.id,
-        child: Padding(
-          padding: EdgeInsets.all(padding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                model.title,
-                style: mistedStyle(type.cardTitle, TextRole.primary, prominence),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (link != null) ...[
-                const SizedBox(height: VesperMetrics.s2),
-                CardLinkHeader(link: link, headline: model.title, prominence: prominence),
-              ],
-              if (imageId != null) ...[
-                const SizedBox(height: VesperMetrics.s3),
-                CardImageThumbnail(mediaId: imageId, prominence: prominence),
-              ],
-              if (table != null) ...[
-                const SizedBox(height: VesperMetrics.s3),
-                CardTablePreview(preview: table, prominence: prominence),
-              ],
-              if (showExcerpt) ...[
-                const SizedBox(height: VesperMetrics.s3),
-                Text(
-                  excerpt,
-                  style: mistedStyle(type.body, TextRole.secondary, prominence),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-              if (voice != null) ...[
-                const SizedBox(height: VesperMetrics.s2),
-                MiniEvp(cardId: model.id, voice: voice, prominence: prominence),
-              ],
-              CardActionSlot(cardId: model.id, showControls: showControls, prominence: prominence),
-              if (fillHeight)
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: VesperMetrics.s5),
-                    child: Align(alignment: Alignment.bottomLeft, child: timestamp),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          // The embers sit behind the mist and the text, inside the hairline.
+          if (urgency.active) Positioned.fill(child: EmberWash(urgency: urgency)),
+          MistVeil(
+            prominence: prominence,
+            seed: model.id,
+            child: Padding(
+              padding: EdgeInsets.all(padding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    model.title,
+                    style: mistedStyle(type.cardTitle, TextRole.primary, prominence),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                )
-              else ...[
-                const SizedBox(height: VesperMetrics.s5),
-                timestamp,
-              ],
-            ],
+                  if (link != null) ...[
+                    const SizedBox(height: VesperMetrics.s2),
+                    CardLinkHeader(link: link, headline: model.title, prominence: prominence),
+                  ],
+                  if (imageId != null) ...[
+                    const SizedBox(height: VesperMetrics.s3),
+                    CardImageThumbnail(mediaId: imageId, prominence: prominence),
+                  ],
+                  if (table != null) ...[
+                    const SizedBox(height: VesperMetrics.s3),
+                    CardTablePreview(preview: table, prominence: prominence),
+                  ],
+                  if (showExcerpt) ...[
+                    const SizedBox(height: VesperMetrics.s3),
+                    Text(
+                      excerpt,
+                      style: mistedStyle(type.body, TextRole.secondary, prominence),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                  if (voice != null) ...[
+                    const SizedBox(height: VesperMetrics.s2),
+                    MiniEvp(cardId: model.id, voice: voice, prominence: prominence),
+                  ],
+                  CardActionSlot(
+                    cardId: model.id,
+                    showControls: showControls,
+                    prominence: prominence,
+                  ),
+                  if (fillHeight)
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: VesperMetrics.s5),
+                        child: Align(alignment: Alignment.bottomLeft, child: timestamp),
+                      ),
+                    )
+                  else ...[
+                    const SizedBox(height: VesperMetrics.s5),
+                    timestamp,
+                  ],
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

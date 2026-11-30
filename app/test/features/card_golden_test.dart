@@ -36,6 +36,7 @@ Future<void> _scene(
   String golden, {
   required Future<MemoryCard> Function(MediaStore media) build,
   Breakpoint breakpoint = Breakpoint.large,
+  bool reducedMotion = false,
 }) async {
   late MemoryCard card;
   final key = GlobalKey();
@@ -56,7 +57,11 @@ Future<void> _scene(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        if (reducedMotion)
+          initialSettingsProvider.overrideWithValue(const SettingsState(reducedMotion: true)),
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: VesperTheme.dark(),
@@ -239,6 +244,27 @@ void main() {
       (t) => _scene(t, 'card_image_misted', build: (m) => _imageCard(m, touched: _stale)),
     );
 
+    // Cursed Embers (spec 03 task 5.2): drawn static (reduced motion) so the frame is
+    // deterministic. Calm is 4% terracotta rising from the bottom edge, urgent is 10%.
+    golden(
+      'ember, calm: three days left',
+      (t) => _scene(
+        t,
+        'card_ember_calm',
+        reducedMotion: true,
+        build: _plain(_text().copyWith(expiresAt: _now.add(const Duration(days: 3)).toUtc())),
+      ),
+    );
+
+    golden(
+      'ember, urgent: thirty minutes left',
+      (t) => _scene(
+        t,
+        'card_ember_urgent',
+        reducedMotion: true,
+        build: _plain(_text().copyWith(expiresAt: _now.add(const Duration(minutes: 30)).toUtc())),
+      ),
+    );
     golden('voice', (t) => _scene(t, 'card_voice', build: _voiceCard));
 
     golden(

@@ -30,6 +30,7 @@ export 'src/scribe/url_extractor.dart';
 export 'src/search/hash_embedding.dart';
 export 'src/slicing/brain_dump.dart';
 export 'src/slicing/brain_dump_plan.dart';
+export 'src/urgency/urgency.dart';
 export 'src/vault/vault_invariants.dart';
 export 'src/vault/vault_rebase.dart';
 export 'src/vault/vault_snapshot.dart';
