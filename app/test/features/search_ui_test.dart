@@ -128,6 +128,20 @@ void main() {
       }
     });
 
+    search('a headline match underlines the title and keeps the excerpt', (tester) async {
+      await _pump(tester);
+      await _type(tester, 'pricing');
+      final texts = [
+        for (final h in tester.widgetList<HighlightedText>(find.byType(HighlightedText))) h.text,
+      ];
+      expect(texts, contains('Pricing models for the app'));
+      expect(
+        texts.where((t) => t == 'Pricing models for the app'),
+        hasLength(1),
+        reason: 'the title is not repeated as a snippet',
+      );
+      expect(texts.any((t) => t.startsWith('Three tiers')), isTrue);
+    });
     search('a transcript match shows the snippet and a play chip with the time', (tester) async {
       await _pump(tester);
       await _type(tester, 'printer');

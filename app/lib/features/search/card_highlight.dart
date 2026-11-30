@@ -36,13 +36,24 @@ class CardHighlight {
   @override
   int get hashCode => Object.hash(Object.hashAll(terms), field, snippet?.text, seekSec);
 
+  static const _snippetFields = {
+    MatchField.body,
+    MatchField.transcript,
+    MatchField.ocr,
+    MatchField.snapshot,
+  };
+
   /// Builds the highlight of [result] for [card], or null when the search has no words to
   /// show (a filter-only search).
   static CardHighlight? of(SearchResult result, QueryPlan plan, MemoryCard card) {
     if (plan.terms.isEmpty) return null;
     final hit = result.lexical;
     final field = hit?.field;
-    final snippet = hit != null && hit.snippet.hasMatch ? hit.snippet : null;
+    // Only text the card does not already show earns a snippet. A match in the headline is
+    // underlined in the title, and tags, entities and the capture stamp have no place on a card.
+    final snippet = hit != null && hit.snippet.hasMatch && _snippetFields.contains(field)
+        ? hit.snippet
+        : null;
     double? seek;
     if (field == MatchField.transcript) {
       seek = TranscriptLocator.firstMatch(
@@ -52,4 +63,22 @@ class CardHighlight {
     }
     return CardHighlight(terms: plan.terms, field: field, snippet: snippet, seekSec: seek);
   }
+}
+
+/// [text] cut to start a little before its first match, so the match shows in a short preview.
+/// The cut lands on a word start and is marked with an ellipsis; [spans] move with it.
+MarkedText windowAround(String text, List<CharSpan> spans, {int lead = 36}) {
+  if (spans.isEmpty || spans.first.start <= lead) return MarkedText(text, spans);
+  var from = spans.first.start - lead;
+  while (from < spans.first.start && text[from] != ' ') {
+    from++;
+  }
+  while (from < spans.first.start && text[from] == ' ') {
+    from++;
+  }
+  const mark = '… ';
+  return MarkedText('$mark${text.substring(from)}', [
+    for (final s in spans)
+      if (s.start >= from) CharSpan(s.start - from + mark.length, s.end - from + mark.length),
+  ]);
 }

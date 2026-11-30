@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
+import '../../fx/result_rect_registry.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../inspection/inspection_actions.dart';
@@ -29,13 +30,17 @@ class SearchResultCard extends ConsumerWidget {
     final card = ref.watch(cardByIdProvider(result.cardId));
     if (card == null) return const SizedBox.shrink();
     final plan = ref.watch(searchControllerProvider.select((s) => s.plan));
-    return IndexCard(
-      key: ValueKey('result_${result.cardId}'),
+    // The slot tells the Planchette and the Astral Threads where this card is.
+    return ResultSlot(
       cardId: result.cardId,
-      selected: selected,
-      fillHeight: fillHeight,
-      highlight: CardHighlight.of(result, plan, card),
-      onTap: () => ref.read(inspectionActionsProvider).open(context, result.cardId),
+      child: IndexCard(
+        key: ValueKey('result_${result.cardId}'),
+        cardId: result.cardId,
+        selected: selected,
+        fillHeight: fillHeight,
+        highlight: CardHighlight.of(result, plan, card),
+        onTap: () => ref.read(inspectionActionsProvider).open(context, result.cardId),
+      ),
     );
   }
 }

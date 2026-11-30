@@ -31,6 +31,10 @@ import 'urgency_providers.dart';
 
 final _never = ValueNotifier<int>(0);
 
+/// A safe count of the characters of an excerpt that fit in its two lines on the narrowest card. A match further in is not seen,
+/// so the card shows a snippet around it instead.
+const _previewChars = 45;
+
 /// One memory as an archival index card: a serif title, a short preview (or a table, a
 /// picture, a link header), a warm-stone waveform for voice notes and a quiet timestamp. A
 /// hairline border and nothing else. Actions live in the detail drawer, never on a resting
@@ -198,9 +202,12 @@ class _CardBody extends StatelessWidget {
     final excerptSpans = Highlighter.spans(excerpt, terms);
     // A match in a field the card does not show (a transcript, OCR text, a link snapshot, or text
     // beyond the preview) is shown as a short snippet in place of the excerpt.
-    final snippet = highlight != null && highlight!.hasSnippet && excerptSpans.isEmpty
-        ? highlight!.snippet
-        : null;
+    final farMatch = excerptSpans.isNotEmpty && excerptSpans.first.start > _previewChars;
+    final snippet = highlight == null
+        ? null
+        : farMatch
+        ? windowAround(excerpt, excerptSpans)
+        : (excerptSpans.isEmpty && highlight!.hasSnippet ? highlight!.snippet : null);
     final showExcerpt = (excerpt.isNotEmpty || snippet != null) && table == null;
 
     return AnimatedContainer(

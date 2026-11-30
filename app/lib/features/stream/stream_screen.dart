@@ -7,6 +7,7 @@ import 'package:vesper_core/vesper_core.dart';
 import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
 import '../../fx/lantern.dart';
+import '../../fx/result_rect_registry.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
@@ -15,6 +16,7 @@ import '../inspection/inspection_actions.dart';
 import '../search/search_area.dart';
 import '../search/search_controller.dart';
 import '../search/search_results.dart';
+import '../search/search_threads.dart';
 import 'index_card.dart';
 import 'lane_header.dart';
 import 'quiet_timestamp.dart';
@@ -267,7 +269,18 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
         // instead of showing around its edges.
         return Stack(
           children: [
-            Positioned.fill(child: scroll),
+            // The Astral Threads pass behind the cards, and the Planchette rests on them (spec 04).
+            if (searching) const Positioned.fill(child: SearchThreadsLayer()),
+            Positioned.fill(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (_) {
+                  if (searching) ref.read(resultRectRegistryProvider).nudge();
+                  return false;
+                },
+                child: scroll,
+              ),
+            ),
+            if (searching) const Positioned.fill(child: SearchPlanchetteLayer()),
             Positioned(
               left: 0,
               right: 0,
