@@ -140,10 +140,6 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
 
   void _onTap(Offset at, AstralScene scene, Size size) {
     _mapFocus.requestFocus();
-    if (ref.read(serendipityBottleVisibleProvider) && AstralSeaPainter.hitsBottle(size, at)) {
-      unawaited(openSerendipityBottle(context, ref));
-      return;
-    }
     for (var i = 0; i < scene.seals.length; i++) {
       final seal = scene.seals[i];
       final center = _camera.toScreen(seal.x, seal.y);
@@ -190,6 +186,8 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
     final reduced = ref.watch(motionPolicyProvider).isReduced;
     final bottle = ref.watch(serendipityBottleVisibleProvider);
     final pad = bp.isCompact ? VesperMetrics.s4 : VesperMetrics.s10;
+    // On phones the tab bar covers the bottom of the map: the bottle rests above it.
+    final bottomInset = bp.isCompact ? 96.0 : 0.0;
 
     // Typing flies to the best match, once per new best match.
     ref.listen(searchControllerProvider, (_, next) {
@@ -305,6 +303,7 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                                     highlight: highlight,
                                     selected: selectedIndex,
                                     bottle: bottle ? const AstralBottle() : null,
+                                    bottomInset: bottomInset,
                                     reducedMotion: reduced,
                                   ),
                                   size: Size.infinite,
@@ -312,6 +311,21 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                               ),
                             ),
                           ),
+                          // The bottle is painted, so this is what a keyboard, a screen reader and a
+                          // tap find.
+                          if (bottle)
+                            Positioned.fromRect(
+                              rect: AstralBottle.restingRect(
+                                size,
+                                bottomInset: bottomInset,
+                              ).inflate(6),
+                              child: Pressable(
+                                onTap: () => unawaited(openSerendipityBottle(context, ref)),
+                                semanticLabel: "Today's Serendipity pairing",
+                                radius: VesperMetrics.radiusControl,
+                                builder: (context, state) => const SizedBox.expand(),
+                              ),
+                            ),
                           Positioned(
                             top: VesperMetrics.s2,
                             right: pad,

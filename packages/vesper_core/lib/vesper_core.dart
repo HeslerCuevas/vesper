@@ -50,6 +50,7 @@ export 'src/slicing/brain_dump_plan.dart';
 export 'src/synthesis/compile.dart';
 export 'src/synthesis/synthesis.dart';
 export 'src/urgency/urgency.dart';
+export 'src/vault/seed_anchors.dart';
 export 'src/vault/vault_invariants.dart';
 export 'src/vault/vault_rebase.dart';
 export 'src/vault/vault_snapshot.dart';

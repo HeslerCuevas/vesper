@@ -58,13 +58,13 @@ void main() {
       expect(await h.count('threads'), 6);
       expect(await h.count('action_items'), 8);
       expect(await h.count('micro_steps'), 4);
-      expect(await h.count('dossiers'), 2);
-      expect(await h.count('dossier_mentions'), 9);
+      expect(await h.count('dossiers'), 3);
+      expect(await h.count('dossier_mentions'), 11);
       expect(await h.count('notifications'), 3);
       expect(await h.count('embeddings'), result.cards);
       // The Brain Dump children share the master's audio, which is stored once.
-      expect(await h.count('media'), 8);
-      expect(await h.settings.get(SettingKeys.seedVersion), '2');
+      expect(await h.count('media'), 10);
+      expect(await h.settings.get(SettingKeys.seedVersion), '3');
     });
 
     test('stores the original media bytes unmodified (GR-04)', () async {
@@ -199,7 +199,7 @@ void main() {
       expect(again.outcome, SeedOutcome.skipped);
       final after = await h.cards.watchAll().first;
       expect(after.map((c) => c.toJson()), before.map((c) => c.toJson()));
-      expect(await h.count('media'), 8);
+      expect(await h.count('media'), 10);
     });
 
     test('a vault with the user\'s own cards is never mixed with sample data', () async {
@@ -305,7 +305,7 @@ void main() {
       // The user's own memory is exactly as it was.
       expect((await h.cards.get('mine'))!.headline, 'Mine');
       expect(await h.cards.count(), result.cards + 1);
-      expect(await h.count('media'), 8, reason: 'media is not duplicated');
+      expect(await h.count('media'), 10, reason: 'media is not duplicated');
       expect(await h.count('threads'), 6);
     });
 

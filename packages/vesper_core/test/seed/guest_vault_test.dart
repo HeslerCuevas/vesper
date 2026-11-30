@@ -218,6 +218,7 @@ void main() {
     test('every card is digested by the crew with a 512-d Titan V2 embedding', () {
       for (final c in vault.cards) {
         expect(c.digestion.status, DigestionStatus.indexed, reason: c.id);
+        if (handDigestedIds.contains(c.id)) continue; // checked below
         expect(c.digestion.mode, DigestionMode.remote, reason: c.id);
         expect(c.headline, isNotEmpty, reason: c.id);
         expect(c.headline!.split(RegExp(r'\s+')).length, inInclusiveRange(3, 7), reason: c.id);
@@ -228,6 +229,19 @@ void main() {
         expect(c.embedding!.vector, hasLength(512), reason: c.id);
       }
     });
+    test('the memories added since the last crew run are hand-digested, with a hash embedding', () {
+      final ids = {for (final c in vault.cards) c.id};
+      expect(ids, containsAll(handDigestedIds));
+      for (final c in vault.cards.where((c) => handDigestedIds.contains(c.id))) {
+        expect(c.digestion.status, DigestionStatus.indexed, reason: c.id);
+        expect(c.digestion.mode, DigestionMode.local, reason: c.id);
+        expect(c.headline!.split(RegExp(r'\s+')).length, inInclusiveRange(3, 7), reason: c.id);
+        expect(c.topicTags, hasLength(inInclusiveRange(2, 5)), reason: c.id);
+        expect(c.moodProfile, isNotNull, reason: c.id);
+        expect(c.embedding!.model, HashEmbedding.model, reason: c.id);
+      }
+    });
+
     test('threads have no self links and no duplicate pairs, and point at real cards', () {
       final ids = {for (final c in vault.cards) c.id};
       final pairs = <String>{};

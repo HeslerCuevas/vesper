@@ -78,9 +78,10 @@ class AstralBottle {
   static const size = Size(60, 42);
 
   /// The resting place of the bottle in a view of [view]: low on the right, above the shore edge.
-  static Rect restingRect(Size view) => Rect.fromLTWH(
+  /// [bottomInset] lifts it clear of a bar over the bottom of the view (the phone's tab bar).
+  static Rect restingRect(Size view, {double bottomInset = 0}) => Rect.fromLTWH(
     view.width - size.width - 72,
-    view.height - size.height - 36,
+    view.height - size.height - 36 - bottomInset,
     size.width,
     size.height,
   );
@@ -110,6 +111,7 @@ class AstralSeaPainter extends CustomPainter {
     this.highlight,
     this.selected,
     this.bottle,
+    this.bottomInset = 0,
     this.reducedMotion = false,
   }) : super(repaint: Listenable.merge([camera, ?clock]));
 
@@ -133,6 +135,9 @@ class AstralSeaPainter extends CustomPainter {
   final Set<int>? highlight;
   final int? selected;
   final AstralBottle? bottle;
+
+  /// The height of a bar over the bottom of the view, which the bottle rests above.
+  final double bottomInset;
   final bool reducedMotion;
 
   /// Zoom at which constellation names fade out, and memory titles fade in.
@@ -347,7 +352,10 @@ class AstralSeaPainter extends CustomPainter {
     for (var i = 0; i < scene.length; i++) {
       final lit = highlight?.contains(i) ?? false;
       var alpha = 0.34 + 0.66 * scene.brightness[i];
-      if (dimmed && !lit) alpha *= 0.35;
+      if (dimmed) {
+        // A search hit shines at full strength, however long it has rested (Requirement 7.3).
+        alpha = lit ? 1.0 : alpha * 0.35;
+      }
       final big = scene.radii[i] >= 4.4;
       star.color = (big ? VesperColors.textPrimary : VesperColors.textSecondary).withValues(
         alpha: alpha,
@@ -452,6 +460,8 @@ class AstralSeaPainter extends CustomPainter {
       for (final i in order) {
         if (taken.length >= 48) break;
         if (i < 0 || i >= scene.length || !done.add(i)) continue;
+        // While a search is on, only the matches are named: the rest stay quiet stars.
+        if (highlight != null && !highlight!.contains(i) && i != selected) continue;
         final at = camera.toScreen(scene.xs[i], scene.ys[i]);
         if (!bounds.contains(at)) continue;
         final p = cache.text(scene.titles[i], style);
@@ -467,8 +477,13 @@ class AstralSeaPainter extends CustomPainter {
   // ---------------------------------------------------------------- the bottle
 
   /// Where the bottle is at [seconds] after it first appeared (at rest under reduced motion).
-  static Rect bottleRectAt(Size view, {required double progress, required double bob}) {
-    final rest = AstralBottle.restingRect(view);
+  static Rect bottleRectAt(
+    Size view, {
+    required double progress,
+    required double bob,
+    double bottomInset = 0,
+  }) {
+    final rest = AstralBottle.restingRect(view, bottomInset: bottomInset);
     final eased = 1 - math.pow(1 - progress.clamp(0.0, 1.0), 3).toDouble();
     final startX = -AstralBottle.size.width - 24;
     return Rect.fromLTWH(
@@ -484,7 +499,7 @@ class AstralSeaPainter extends CustomPainter {
     final since = cache.bottleSince ??= t;
     final progress = _moving ? ((t - since) / _driftSeconds) : 1.0;
     final bob = _moving ? 3 * math.sin(2 * math.pi * t / 4.5) : 0.0;
-    final rect = bottleRectAt(size, progress: progress, bob: bob);
+    final rect = bottleRectAt(size, progress: progress, bob: bob, bottomInset: bottomInset);
     final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(8));
     canvas.drawRRect(
       rrect,
@@ -526,9 +541,14 @@ class AstralSeaPainter extends CustomPainter {
   }
 
   /// Whether a tap at [position] lands on the bottle.
-  static bool hitsBottle(Size view, Offset position) =>
-      AstralBottle.restingRect(view).inflate(10).contains(position) ||
-      bottleRectAt(view, progress: 1, bob: 3).inflate(10).contains(position);
+  static bool hitsBottle(Size view, Offset position, {double bottomInset = 0}) =>
+      AstralBottle.restingRect(view, bottomInset: bottomInset).inflate(10).contains(position) ||
+      bottleRectAt(
+        view,
+        progress: 1,
+        bob: 3,
+        bottomInset: bottomInset,
+      ).inflate(10).contains(position);
 
   @override
   bool shouldRepaint(AstralSeaPainter old) =>
@@ -536,6 +556,7 @@ class AstralSeaPainter extends CustomPainter {
       old.highlight != highlight ||
       old.selected != selected ||
       old.bottle != bottle ||
+      old.bottomInset != bottomInset ||
       old.reducedMotion != reducedMotion ||
       old.clock != clock ||
       old.camera != camera ||

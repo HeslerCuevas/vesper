@@ -294,6 +294,35 @@ void main() {
       expect(find.textContaining('Both mention Carlos'), findsOneWidget);
     });
 
+    serendipity('on a phone the bottle rests above the tab bar and a screen reader can open it', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pump(tester, screen: TestScreen.phone);
+      _container(tester).read(routerProvider).go('/astral');
+      await _settle(tester);
+      final painter = tester
+          .widgetList<CustomPaint>(find.byType(CustomPaint))
+          .map((p) => p.painter)
+          .whereType<AstralSeaPainter>()
+          .single;
+      expect(painter.bottomInset, 96);
+      final view = tester.getSize(
+        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
+      );
+      expect(
+        AstralBottle.restingRect(view, bottomInset: painter.bottomInset).bottom,
+        lessThanOrEqualTo(view.height - 96),
+      );
+
+      final label = find.bySemanticsLabel("Today's Serendipity pairing");
+      expect(label, findsOneWidget);
+      await tester.tap(label);
+      await _settle(tester);
+      expect(find.byType(SerendipityPairView), findsOneWidget);
+      semantics.dispose();
+    });
+
     serendipity('reduced motion keeps the bottle still on the shore', (tester) async {
       await pump(tester, settings: const SettingsState(reducedMotion: true));
       _container(tester).read(routerProvider).go('/astral');

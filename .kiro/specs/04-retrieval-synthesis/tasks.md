@@ -96,6 +96,6 @@ task ends with a commit pushed to `develop`.
   - [x] 11.3 Result sheet with rendered Markdown, citations, Copy and Download `.md`
     - _Requirements: 9.3_
 
-- [ ] 12. Phase checkpoint
-  - [ ] 12.1 Run the SRS sample queries against the Guest Vault ("that receipt I saved last Tuesday", "notes I took at the gym while it was raining", "ideas about pricing models", "voice notes mentioning Carlos", "things that inspired me", "that dark purple website", "What are all the restaurant recommendations I saved this month?"); every one returns the intended card(s)
-  - [ ] 12.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR
+- [x] 12. Phase checkpoint
+  - [x] 12.1 Run the SRS sample queries against the Guest Vault ("that receipt I saved last Tuesday", "notes I took at the gym while it was raining", "ideas about pricing models", "voice notes mentioning Carlos", "things that inspired me", "that dark purple website", "What are all the restaurant recommendations I saved this month?"); every one returns the intended card(s)
+  - [x] 12.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR
