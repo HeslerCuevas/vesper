@@ -16,6 +16,7 @@ import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
+import '../contradictions/contradiction_badge.dart';
 import '../search/card_highlight.dart';
 import '../search/highlighted_text.dart';
 import '../search/play_from_chip.dart';
@@ -300,6 +301,9 @@ class _CardBody extends StatelessWidget {
               right: VesperMetrics.s2,
               child: CardMenuButton(cardId: model.id),
             ),
+          // A memory that disagrees with an earlier one carries a small doubled-outline badge in its
+          // bottom corner (spec 04, task 7.2). Only the badge is doubled; the card is not touched.
+          Positioned(right: 0, bottom: 0, child: ContradictionBadge(cardId: model.id)),
         ],
       ),
     );

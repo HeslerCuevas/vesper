@@ -7,6 +7,7 @@ import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/digest/digest_applier.dart';
 import 'package:vesper/data/media/media_store.dart';
+import 'package:vesper/data/threads/contradiction_ingest.dart';
 import 'package:vesper/data/threads/memory_connector.dart';
 import 'package:vesper/data/threads/thread_weaver.dart';
 import 'package:vesper_core/vesper_core.dart';
@@ -207,7 +208,10 @@ void main() {
       final applier = DigestApplier(
         db: db,
         cards: cards,
-        onOracle: MemoryConnector(weaver: weaver).onOracle,
+        onOracle: MemoryConnector(
+          weaver: weaver,
+          contradictions: ContradictionIngest(db, cards),
+        ).onOracle,
       );
       final outcome = await applier.apply(
         DigestResult(
@@ -232,7 +236,10 @@ void main() {
       final applier = DigestApplier(
         db: db,
         cards: cards,
-        onOracle: MemoryConnector(weaver: weaver).onOracle,
+        onOracle: MemoryConnector(
+          weaver: weaver,
+          contradictions: ContradictionIngest(db, cards),
+        ).onOracle,
       );
       DigestResult result(String why) => DigestResult(
         jobId: 'j',
@@ -257,7 +264,11 @@ void main() {
       final applier = DigestApplier(
         db: db,
         cards: cards,
-        onOracle: MemoryConnector(weaver: _BrokenWeaver(db), log: logged.add).onOracle,
+        onOracle: MemoryConnector(
+          weaver: _BrokenWeaver(db),
+          contradictions: ContradictionIngest(db, cards),
+          log: logged.add,
+        ).onOracle,
       );
       final outcome = await applier.apply(
         DigestResult(

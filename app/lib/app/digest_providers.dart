@@ -6,6 +6,7 @@ import '../data/digest/digest_applier.dart';
 import '../data/digest/local_digest.dart';
 import '../data/digest/outbox_repository.dart';
 import '../data/digest/outbox_worker.dart';
+import '../data/threads/contradiction_ingest.dart';
 import '../data/threads/memory_connector.dart';
 import '../data/threads/thread_weaver.dart';
 import '../features/capture/context_stamper.dart' show apiBaseUrlProvider;
@@ -32,7 +33,13 @@ final localDigestProvider = Provider<LocalDigest>(
 
 /// Threads, contradictions and dossiers, grown from every digested card (spec 04, tasks 6 to 8).
 final memoryConnectorProvider = Provider<MemoryConnector>(
-  (ref) => MemoryConnector(weaver: ThreadWeaver(ref.watch(databaseProvider))),
+  (ref) => MemoryConnector(
+    weaver: ThreadWeaver(ref.watch(databaseProvider)),
+    contradictions: ContradictionIngest(
+      ref.watch(databaseProvider),
+      ref.watch(cardRepositoryProvider),
+    ),
+  ),
 );
 
 final digestApplierProvider = Provider<DigestApplier>(

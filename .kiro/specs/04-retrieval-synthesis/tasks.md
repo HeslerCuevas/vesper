@@ -56,12 +56,12 @@ task ends with a commit pushed to `develop`.
   - [x] 6.3 Connected Memories section in the inspection view
     - _Requirements: 8.3_
 
-- [ ] 7. Contradiction Detector + Phantom Double-Exposure
-  - [ ] 7.1 Apply Oracle contradictions (≥ 0.7, span validation) as `contradiction` threads
+- [x] 7. Contradiction Detector + Phantom Double-Exposure
+  - [x] 7.1 Apply Oracle contradictions (≥ 0.7, span validation) as `contradiction` threads
     - _Requirements: 10.1_
-  - [ ] 7.2 `PhantomBadge` (badge-only chromatic offset) and `GhostCard` reveal with highlighted spans
+  - [x] 7.2 `PhantomBadge` (badge-only chromatic offset) and `GhostCard` reveal with highlighted spans
     - _Requirements: 10.2, 10.3_
-  - [ ] 7.3 Dismiss / Resolve actions (no deletion), plus the Contradiction Alerts section in the inspection view
+  - [x] 7.3 Dismiss / Resolve actions (no deletion), plus the Contradiction Alerts section in the inspection view
     - _Requirements: 10.4, 10.5_
 
 - [ ] 8. People Dossiers
