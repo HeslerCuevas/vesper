@@ -30,7 +30,7 @@ class VesperDatabase extends _$VesperDatabase {
   VesperDatabase(super.executor);
 
   /// Bump with a new step in [migration] whenever the schema changes (task 4.5).
-  static const int currentSchemaVersion = 2;
+  static const int currentSchemaVersion = 3;
 
   @override
   int get schemaVersion => currentSchemaVersion;
@@ -43,6 +43,10 @@ class VesperDatabase extends _$VesperDatabase {
       if (from < 2) {
         await m.createTable(outboxJobs);
         await m.createIndex(outboxDue);
+      }
+      // v3: the EVP peak envelope of a recording (spec 03 task 3.1).
+      if (from < 3) {
+        await m.addColumn(media, media.peaks);
       }
     },
     beforeOpen: (details) async {

@@ -1329,6 +1329,15 @@ class $MediaTable extends Media with TableInfo<$MediaTable, MediaRow> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   ).withConverter<DateTime>($MediaTable.$convertercreatedAt);
+  static const VerificationMeta _peaksMeta = const VerificationMeta('peaks');
+  @override
+  late final GeneratedColumn<Uint8List> peaks = GeneratedColumn<Uint8List>(
+    'peaks',
+    aliasedName,
+    true,
+    type: DriftSqlType.blob,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1341,6 +1350,7 @@ class $MediaTable extends Media with TableInfo<$MediaTable, MediaRow> {
     height,
     durationSec,
     createdAt,
+    peaks,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1392,6 +1402,9 @@ class $MediaTable extends Media with TableInfo<$MediaTable, MediaRow> {
         durationSec.isAcceptableOrUnknown(data['duration_sec']!, _durationSecMeta),
       );
     }
+    if (data.containsKey('peaks')) {
+      context.handle(_peaksMeta, peaks.isAcceptableOrUnknown(data['peaks']!, _peaksMeta));
+    }
     return context;
   }
 
@@ -1422,6 +1435,7 @@ class $MediaTable extends Media with TableInfo<$MediaTable, MediaRow> {
       createdAt: $MediaTable.$convertercreatedAt.fromSql(
         attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}created_at'])!,
       ),
+      peaks: attachedDatabase.typeMapping.read(DriftSqlType.blob, data['${effectivePrefix}peaks']),
     );
   }
 
@@ -1444,6 +1458,11 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
   final int? height;
   final double? durationSec;
   final DateTime createdAt;
+
+  /// Schema v3 (spec 03 task 3.1): the loudness envelope of an audio file, about 400 bytes
+  /// (0 to 255, loudest = 255) drawn as the EVP waveform. It belongs to the recording, not
+  /// to a card, so a Brain Dump master and its children share it. NULL until computed.
+  final Uint8List? peaks;
   const MediaRow({
     required this.id,
     required this.mime,
@@ -1455,6 +1474,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     this.height,
     this.durationSec,
     required this.createdAt,
+    this.peaks,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1481,6 +1501,9 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     {
       map['created_at'] = Variable<int>($MediaTable.$convertercreatedAt.toSql(createdAt));
     }
+    if (!nullToAbsent || peaks != null) {
+      map['peaks'] = Variable<Uint8List>(peaks);
+    }
     return map;
   }
 
@@ -1496,6 +1519,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
       height: height == null && nullToAbsent ? const Value.absent() : Value(height),
       durationSec: durationSec == null && nullToAbsent ? const Value.absent() : Value(durationSec),
       createdAt: Value(createdAt),
+      peaks: peaks == null && nullToAbsent ? const Value.absent() : Value(peaks),
     );
   }
 
@@ -1512,6 +1536,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
       height: serializer.fromJson<int?>(json['height']),
       durationSec: serializer.fromJson<double?>(json['durationSec']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      peaks: serializer.fromJson<Uint8List?>(json['peaks']),
     );
   }
   @override
@@ -1528,6 +1553,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
       'height': serializer.toJson<int?>(height),
       'durationSec': serializer.toJson<double?>(durationSec),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'peaks': serializer.toJson<Uint8List?>(peaks),
     };
   }
 
@@ -1542,6 +1568,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     Value<int?> height = const Value.absent(),
     Value<double?> durationSec = const Value.absent(),
     DateTime? createdAt,
+    Value<Uint8List?> peaks = const Value.absent(),
   }) => MediaRow(
     id: id ?? this.id,
     mime: mime ?? this.mime,
@@ -1553,6 +1580,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     height: height.present ? height.value : this.height,
     durationSec: durationSec.present ? durationSec.value : this.durationSec,
     createdAt: createdAt ?? this.createdAt,
+    peaks: peaks.present ? peaks.value : this.peaks,
   );
   MediaRow copyWithCompanion(MediaCompanion data) {
     return MediaRow(
@@ -1566,6 +1594,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
       height: data.height.present ? data.height.value : this.height,
       durationSec: data.durationSec.present ? data.durationSec.value : this.durationSec,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      peaks: data.peaks.present ? data.peaks.value : this.peaks,
     );
   }
 
@@ -1581,7 +1610,8 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
           ..write('width: $width, ')
           ..write('height: $height, ')
           ..write('durationSec: $durationSec, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('peaks: $peaks')
           ..write(')'))
         .toString();
   }
@@ -1598,6 +1628,7 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
     height,
     durationSec,
     createdAt,
+    $driftBlobEquality.hash(peaks),
   );
   @override
   bool operator ==(Object other) =>
@@ -1612,7 +1643,8 @@ class MediaRow extends DataClass implements Insertable<MediaRow> {
           other.width == this.width &&
           other.height == this.height &&
           other.durationSec == this.durationSec &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          $driftBlobEquality.equals(other.peaks, this.peaks));
 }
 
 class MediaCompanion extends UpdateCompanion<MediaRow> {
@@ -1626,6 +1658,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
   final Value<int?> height;
   final Value<double?> durationSec;
   final Value<DateTime> createdAt;
+  final Value<Uint8List?> peaks;
   final Value<int> rowid;
   const MediaCompanion({
     this.id = const Value.absent(),
@@ -1638,6 +1671,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
     this.height = const Value.absent(),
     this.durationSec = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.peaks = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MediaCompanion.insert({
@@ -1651,6 +1685,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
     this.height = const Value.absent(),
     this.durationSec = const Value.absent(),
     required DateTime createdAt,
+    this.peaks = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        mime = Value(mime),
@@ -1668,6 +1703,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
     Expression<int>? height,
     Expression<double>? durationSec,
     Expression<int>? createdAt,
+    Expression<Uint8List>? peaks,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1681,6 +1717,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
       if (height != null) 'height': height,
       if (durationSec != null) 'duration_sec': durationSec,
       if (createdAt != null) 'created_at': createdAt,
+      if (peaks != null) 'peaks': peaks,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1696,6 +1733,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
     Value<int?>? height,
     Value<double?>? durationSec,
     Value<DateTime>? createdAt,
+    Value<Uint8List?>? peaks,
     Value<int>? rowid,
   }) {
     return MediaCompanion(
@@ -1709,6 +1747,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
       height: height ?? this.height,
       durationSec: durationSec ?? this.durationSec,
       createdAt: createdAt ?? this.createdAt,
+      peaks: peaks ?? this.peaks,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1746,6 +1785,9 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>($MediaTable.$convertercreatedAt.toSql(createdAt.value));
     }
+    if (peaks.present) {
+      map['peaks'] = Variable<Uint8List>(peaks.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1765,6 +1807,7 @@ class MediaCompanion extends UpdateCompanion<MediaRow> {
           ..write('height: $height, ')
           ..write('durationSec: $durationSec, ')
           ..write('createdAt: $createdAt, ')
+          ..write('peaks: $peaks, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7528,6 +7571,7 @@ typedef $$MediaTableCreateCompanionBuilder = MediaCompanion Function({
   Value<int?> height,
   Value<double?> durationSec,
   required DateTime createdAt,
+  Value<Uint8List?> peaks,
   Value<int> rowid,
 });
 typedef $$MediaTableUpdateCompanionBuilder = MediaCompanion Function({
@@ -7541,6 +7585,7 @@ typedef $$MediaTableUpdateCompanionBuilder = MediaCompanion Function({
   Value<int?> height,
   Value<double?> durationSec,
   Value<DateTime> createdAt,
+  Value<Uint8List?> peaks,
   Value<int> rowid,
 });
 
@@ -7602,6 +7647,9 @@ class $$MediaTableFilterComposer extends Composer<_$VesperDatabase, $MediaTable>
     builder: (column) => ColumnWithTypeConverterFilters(column),
   );
 
+  ColumnFilters<Uint8List> get peaks =>
+      $composableBuilder(column: $table.peaks, builder: (column) => ColumnFilters(column));
+
   Expression<bool> rawInputsRefs(Expression<bool> Function($$RawInputsTableFilterComposer f) f) {
     final $$RawInputsTableFilterComposer composer = $composerBuilder(
       composer: this,
@@ -7658,6 +7706,9 @@ class $$MediaTableOrderingComposer extends Composer<_$VesperDatabase, $MediaTabl
 
   ColumnOrderings<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<Uint8List> get peaks =>
+      $composableBuilder(column: $table.peaks, builder: (column) => ColumnOrderings(column));
 }
 
 class $$MediaTableAnnotationComposer extends Composer<_$VesperDatabase, $MediaTable> {
@@ -7697,6 +7748,9 @@ class $$MediaTableAnnotationComposer extends Composer<_$VesperDatabase, $MediaTa
 
   GeneratedColumnWithTypeConverter<DateTime, int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<Uint8List> get peaks =>
+      $composableBuilder(column: $table.peaks, builder: (column) => column);
 
   Expression<T> rawInputsRefs<T extends Object>(
     Expression<T> Function($$RawInputsTableAnnotationComposer a) f,
@@ -7754,6 +7808,7 @@ class $$MediaTableTableManager
                 Value<int?> height = const Value.absent(),
                 Value<double?> durationSec = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<Uint8List?> peaks = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MediaCompanion(
                 id: id,
@@ -7766,6 +7821,7 @@ class $$MediaTableTableManager
                 height: height,
                 durationSec: durationSec,
                 createdAt: createdAt,
+                peaks: peaks,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7780,6 +7836,7 @@ class $$MediaTableTableManager
                 Value<int?> height = const Value.absent(),
                 Value<double?> durationSec = const Value.absent(),
                 required DateTime createdAt,
+                Value<Uint8List?> peaks = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MediaCompanion.insert(
                 id: id,
@@ -7792,6 +7849,7 @@ class $$MediaTableTableManager
                 height: height,
                 durationSec: durationSec,
                 createdAt: createdAt,
+                peaks: peaks,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
@@ -12,8 +11,7 @@ import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/digest/outbox_repository.dart';
 import 'package:vesper/data/media/media_store.dart';
-import 'package:vesper/features/playback/audio_backend.dart';
-import 'package:vesper/features/playback/playback_controller.dart';
+import 'package:vesper/features/playback/audio_player_service.dart';
 import 'package:vesper/features/stream/card_bodies.dart';
 import 'package:vesper/features/stream/card_text.dart';
 import 'package:vesper/features/stream/card_view_model.dart';
@@ -26,6 +24,7 @@ import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
 import '../support/card_factory.dart';
+import '../support/fake_audio_backend.dart';
 import '../support/test_images.dart';
 
 /// Spec 03 tasks 1.1 to 1.4: every card has the same calm anatomy, whatever it is made
@@ -39,37 +38,12 @@ final _at = DateTime(2025, 11, 19, 20, 12);
 void anatomy(String name, Future<void> Function(WidgetTester tester) body) =>
     testWidgets(name, (tester) => withClock(Clock.fixed(_now), () => body(tester)));
 
-class SilentBackend implements AudioBackend {
-  final calls = <String>[];
-
-  @override
-  Future<void> load(Uint8List bytes, {required String mime}) async => calls.add('load');
-
-  @override
-  Future<void> seek(Duration position) async => calls.add('seek:${position.inMilliseconds}');
-
-  @override
-  Future<void> play() async => calls.add('play');
-
-  @override
-  Future<void> stop() async => calls.add('stop');
-
-  @override
-  Stream<Duration> get positions => const Stream.empty();
-
-  @override
-  Stream<void> get completed => const Stream.empty();
-
-  @override
-  Future<void> dispose() async {}
-}
-
 Future<VesperDatabase> pumpCards(
   WidgetTester tester,
   List<MemoryCard> cards, {
   TestScreen screen = TestScreen.desktop,
   Future<void> Function(MediaStore media)? seed,
-  SilentBackend? backend,
+  FakeAudioBackend? backend,
 }) async {
   final db = memoryDatabase();
   await tester.runAsync(() async {
@@ -418,7 +392,7 @@ void main() {
     anatomy('a voice card has a play control and the waveform, and plays through one player', (
       tester,
     ) async {
-      final backend = SilentBackend();
+      final backend = FakeAudioBackend();
       String? media;
       final db = memoryDatabase();
       await tester.runAsync(() async {
@@ -446,15 +420,15 @@ void main() {
 
       await tester.tap(find.descendant(of: c, matching: find.byIcon(VesperIcons.play)));
       await settle(tester);
-      expect(backend.calls, containsAllInOrder(['load', 'seek:0', 'play']));
+      expect(backend.calls, containsAllInOrder(['load', 'play']));
       expect(
-        find.descendant(of: c, matching: find.bySemanticsLabel('Stop voice note')),
+        find.descendant(of: c, matching: find.bySemanticsLabel('Pause voice note')),
         findsOneWidget,
       );
       // Tapping the control did not open the card.
       expect(
         ProviderScope.containerOf(tester.element(find.byType(VesperShell)))
-            .read(playbackControllerProvider)
+            .read(audioPlayerProvider)
             .cardId,
         'voice',
       );

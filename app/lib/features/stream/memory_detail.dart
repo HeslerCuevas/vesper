@@ -13,11 +13,10 @@ import '../inspection/connection_slots.dart';
 import '../inspection/derived_section.dart';
 import '../inspection/inspection_widgets.dart';
 import '../inspection/raw_section.dart';
-import '../playback/playback_controller.dart';
+import '../playback/evp_player.dart';
 import 'card_text.dart';
 import 'quiet_timestamp.dart';
 import 'stream_providers.dart';
-import 'waveform_bars.dart';
 
 /// A memory read in full (spec 03, task 2): the quiet timestamp, the serif title, then what
 /// the user kept ("As you kept it"), how Vesper read it ("As Vesper read it") and the parts
@@ -186,7 +185,7 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                   const InspectionHeading('As you kept it'),
                   RawSection(
                     card: card,
-                    voice: isVoiceCard(card) ? _VoiceRow(card: card) : null,
+                    voice: isVoiceCard(card) ? EvpPlayer(card: card) : null,
                   ),
                   const InspectionHeading('As Vesper read it'),
                   if (derivedShown)
@@ -221,43 +220,6 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
           child: const Divider(),
         ),
         _PinRow(card: card, padding: widget.padding),
-      ],
-    );
-  }
-}
-
-/// The voice note: its waveform and one Play control. A Brain Dump child plays only its
-/// slice of the master recording (Requirement 5.4).
-class _VoiceRow extends ConsumerWidget {
-  const _VoiceRow({required this.card});
-
-  final MemoryCard card;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final playback = ref.watch(playbackControllerProvider);
-    final playing = playback.isPlaying(card.id);
-    final isSlice = card.audioSlice != null;
-    final playable = voiceInputOf(card) != null;
-    return Row(
-      children: [
-        Flexible(
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: WaveformBars(
-              heights: waveformHeights(card.id, count: 26),
-              progress: playing ? playback.progress : 0,
-            ),
-          ),
-        ),
-        const SizedBox(width: VesperMetrics.s3),
-        QuietButton(
-          label: playing ? 'Stop' : (isSlice ? 'Play this part' : 'Play'),
-          icon: playing ? VesperIcons.pause : VesperIcons.play,
-          onPressed: playable
-              ? () => ref.read(playbackControllerProvider.notifier).toggle(card)
-              : null,
-        ),
       ],
     );
   }

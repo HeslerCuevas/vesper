@@ -1,4 +1,4 @@
-// Migration safety net (spec 01 task 4.5, Requirement 3.6).
+// Migration safety net (spec 01 task 4.5, Requirement 3.6; v3 added by spec 03 task 3.1).
 //
 // Every schema version is snapshotted in drift_schemas/vesper/ by
 // `dart run drift_dev make-migrations`. When the schema changes:
@@ -43,7 +43,8 @@ void main() {
       "'local', '[\"text\"]', '{}', '{}')",
     );
     final db = VesperDatabase(schema.newConnection());
-    await verifier.migrateAndValidate(db, 2);
+    // The database class migrates in one go to the current version.
+    await verifier.migrateAndValidate(db, VesperDatabase.currentSchemaVersion);
 
     expect((await db.select(db.cards).getSingle()).id, 'old');
     await db
@@ -82,6 +83,28 @@ void main() {
     // Deleting the card removes its job.
     await db.customStatement("DELETE FROM cards WHERE id = 'old'");
     expect(await db.select(db.outboxJobs).get(), isEmpty);
+    await db.close();
+  });
+
+  test('v2 to v3 keeps existing media and adds an empty peaks column that takes a blob', () async {
+    final schema = await verifier.schemaAt(2);
+    schema.rawDatabase.execute(
+      'INSERT INTO media (id, mime, sha256, byte_length, bytes, duration_sec, created_at) '
+      "VALUES ('m_old', 'audio/webm', 'abc', 3, x'010203', 12.5, 1)",
+    );
+    final db = VesperDatabase(schema.newConnection());
+    await verifier.migrateAndValidate(db, 3);
+
+    final old = await db.select(db.media).getSingle();
+    expect(old.id, 'm_old');
+    expect(old.durationSec, 12.5);
+    expect(old.bytes, [1, 2, 3], reason: 'the original bytes are untouched (GR-04)');
+    expect(old.peaks, isNull, reason: 'peaks are computed the first time they are needed');
+
+    await (db.update(db.media)..where((m) => m.id.equals('m_old'))).write(
+      MediaCompanion(peaks: Value(Uint8List.fromList([0, 128, 255]))),
+    );
+    expect((await db.select(db.media).getSingle()).peaks, [0, 128, 255]);
     await db.close();
   });
 

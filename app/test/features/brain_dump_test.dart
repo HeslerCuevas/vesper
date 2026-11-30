@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:clock/clock.dart';
@@ -19,8 +18,7 @@ import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/features/capture/capture_controller.dart';
 import 'package:vesper/features/capture/context_stamper.dart';
 import 'package:vesper/features/capture/recorder_service.dart';
-import 'package:vesper/features/playback/audio_backend.dart';
-import 'package:vesper/features/playback/playback_controller.dart';
+import 'package:vesper/features/playback/audio_player_service.dart';
 import 'package:vesper/features/playback/slice_window.dart';
 import 'package:vesper/features/settings/settings_screen.dart';
 import 'package:vesper/features/stream/card_text.dart';
@@ -30,41 +28,11 @@ import 'package:vesper_core/vesper_core.dart';
 import '../support/app_harness.dart';
 import '../support/capture_fakes.dart';
 import '../support/card_factory.dart';
+import '../support/fake_audio_backend.dart';
 import '../support/fake_digest_api.dart';
 
 /// Spec 02 tasks 8.2 and 8.3: Brain Dump capture, slice playback over the unmodified
 /// master audio, the table grid, and the "Live AI paused" note.
-
-class FakeAudioBackend implements AudioBackend {
-  final calls = <String>[];
-  final positionsController = StreamController<Duration>.broadcast();
-  final completedController = StreamController<void>.broadcast();
-  Uint8List? loaded;
-
-  @override
-  Future<void> load(Uint8List bytes, {required String mime}) async {
-    loaded = bytes;
-    calls.add('load:$mime');
-  }
-
-  @override
-  Future<void> seek(Duration position) async => calls.add('seek:${position.inMilliseconds}');
-
-  @override
-  Future<void> play() async => calls.add('play');
-
-  @override
-  Future<void> stop() async => calls.add('stop');
-
-  @override
-  Stream<Duration> get positions => positionsController.stream;
-
-  @override
-  Stream<void> get completed => completedController.stream;
-
-  @override
-  Future<void> dispose() async {}
-}
 
 void main() {
   group('SliceWindow', () {
@@ -206,6 +174,9 @@ void main() {
           brainDumpParentId: parent,
         );
 
+    AudioPlayerService player() => c.read(audioPlayerProvider.notifier);
+    PlaybackState state() => c.read(audioPlayerProvider);
+
     setUp(() async {
       db = memoryDatabase();
       backend = FakeAudioBackend();
@@ -231,62 +202,131 @@ void main() {
       await db.close();
     });
 
-    test('a child plays from its start of the master and stops itself at its end', () async {
-      final controller = c.read(playbackControllerProvider.notifier);
-      await controller.toggle(child);
-      expect(backend.calls, ['load:audio/webm', 'seek:50', 'play']);
-      expect(backend.loaded, hasLength(64));
-      expect(c.read(playbackControllerProvider).isPlaying('m1_b0'), isTrue);
+    test('a child plays its slice of the master as a clip, positions run from zero', () async {
+      await player().toggle(child);
+      expect(backend.calls, ['load', 'play'], reason: 'the clip starts at zero: no seek');
+      expect(backend.loaded!.clipStart, const Duration(milliseconds: 50));
+      expect(backend.loaded!.clipEnd, const Duration(milliseconds: 200));
+      expect(backend.loaded!.uri.scheme, 'data', reason: 'the stored bytes are played, not a copy');
+      expect(state().isPlaying('m1_b0'), isTrue);
+      expect(state().length, const Duration(milliseconds: 150));
+      expect(
+        state().secondsOf('m1_b0'),
+        0.05,
+        reason: 'on the master timeline it starts at 0.05 s',
+      );
 
-      backend.positionsController.add(const Duration(milliseconds: 125));
+      backend.positionsController.add(const Duration(milliseconds: 75));
       await Future<void>.delayed(Duration.zero);
-      expect(c.read(playbackControllerProvider).progress, closeTo(0.5, 1e-9));
+      expect(state().progressOf('m1_b0'), closeTo(0.5, 1e-9));
+      expect(state().secondsOf('m1_b0'), closeTo(0.125, 1e-9));
 
-      // Past the slice end by position, even though the file goes on.
-      backend.positionsController.add(const Duration(milliseconds: 210));
+      // The player ends the clip itself; the guard also stops it if a platform reports late.
+      backend.positionsController.add(const Duration(milliseconds: 145));
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(c.read(playbackControllerProvider).cardId, isNull);
+      expect(state().cardId, isNull);
       expect(backend.calls.last, 'stop');
     });
 
-    test('the clock guard stops a slice even when no position arrives', () async {
-      await c.read(playbackControllerProvider.notifier).toggle(child);
-      expect(c.read(playbackControllerProvider).cardId, 'm1_b0');
-      await Future<void>.delayed(const Duration(milliseconds: 400));
-      expect(c.read(playbackControllerProvider).cardId, isNull);
-    });
-
-    test('the master plays from the start to the end of the file', () async {
-      final controller = c.read(playbackControllerProvider.notifier);
-      await controller.toggle(master);
-      expect(backend.calls, ['load:audio/webm', 'seek:0', 'play']);
+    test('the master is not clipped and stops when the file ends', () async {
+      await player().toggle(master);
+      expect(backend.loaded!.isClipped, isFalse);
+      expect(state().length, const Duration(seconds: 180), reason: 'from the stored duration');
       backend.positionsController.add(const Duration(minutes: 2));
       await Future<void>.delayed(Duration.zero);
-      expect(c.read(playbackControllerProvider).isPlaying('m1'), isTrue);
+      expect(state().isPlaying('m1'), isTrue);
       backend.completedController.add(null);
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(c.read(playbackControllerProvider).cardId, isNull);
+      expect(state().cardId, isNull);
     });
 
-    test('tapping again stops, and starting another clip stops the first', () async {
-      final controller = c.read(playbackControllerProvider.notifier);
-      await controller.toggle(master);
-      await controller.toggle(master);
-      expect(c.read(playbackControllerProvider).cardId, isNull);
+    test('toggle pauses and resumes, and another clip stops the first', () async {
+      await player().toggle(master);
+      await player().toggle(master);
+      expect(state().cardId, 'm1', reason: 'paused, not forgotten');
+      expect(state().playing, isFalse);
+      expect(backend.calls, ['load', 'play', 'pause']);
 
-      await controller.toggle(master);
-      await controller.toggle(child);
-      expect(c.read(playbackControllerProvider).cardId, 'm1_b0');
-      await controller.stop();
+      await player().toggle(master);
+      expect(state().playing, isTrue);
+      expect(backend.calls.last, 'play');
+      expect(backend.calls.where((c) => c == 'load'), hasLength(1), reason: 'not loaded again');
+
+      await player().toggle(child);
+      expect(state().cardId, 'm1_b0');
+      expect(backend.calls, containsAllInOrder(['stop', 'load']));
+      await player().stop();
+      expect(state().cardId, isNull);
+    });
+
+    test('playFrom seeks on the recording timeline, clamped to the part the card plays', () async {
+      await player().playFrom(master, 12.5);
+      expect(backend.calls, ['load', 'seek:12500', 'play']);
+      expect(state().secondsOf('m1'), 12.5);
+
+      // Already loaded: just a seek and a play.
+      backend.calls.clear();
+      await player().playFrom(master, 40);
+      expect(backend.calls, ['seek:40000', 'play']);
+
+      final slice = child.copyWith(audioSlice: const AudioSlice(startSec: 42, endSec: 75));
+      await player().stop();
+      backend.calls.clear();
+      await player().playFrom(slice, 50);
+      expect(backend.calls, ['load', 'seek:8000', 'play'], reason: '50 s is 8 s into 42 to 75');
+      await player().stop();
+      backend.calls.clear();
+      await player().playFrom(slice, 3);
+      expect(backend.calls, ['load', 'play'], reason: 'before the slice: its start');
+      await player().stop();
+      backend.calls.clear();
+      await player().playFrom(slice, 900);
+      expect(backend.calls, ['load', 'seek:32950', 'play'], reason: 'past the end: just inside it');
+    });
+
+    test('seekFraction maps a tap to the right second of a slice and of the master', () async {
+      final slice = child.copyWith(audioSlice: const AudioSlice(startSec: 42, endSec: 75));
+      await player().seekFraction(slice, 0.5);
+      expect(backend.calls, ['load', 'seek:16500', 'play']);
+      await player().stop();
+      backend.calls.clear();
+      await player().seekFraction(master, 0.25);
+      expect(backend.calls, ['load', 'seek:45000', 'play']);
+      await player().stop();
+      backend.calls.clear();
+      await player().seekFraction(
+        makeCard('t', createdAt: DateTime(2026, 11, 25), text: 'hi'),
+        0.5,
+      );
+      expect(backend.calls, isEmpty);
+    });
+
+    test('a recording that cannot be played is reported, not thrown', () async {
+      backend.failLoad = true;
+      await player().toggle(master);
+      expect(state().cardId, isNull);
+      expect(state().failedCardId, 'm1');
+      backend.failLoad = false;
+      await player().toggle(master);
+      expect(state().isPlaying('m1'), isTrue);
+      expect(state().failedCardId, isNull);
+    });
+
+    test('openAt opens the card and plays from that second', () async {
+      await c.read(cardRepositoryProvider).upsert(master);
+      await player().openAt('m1', 20);
+      expect(c.read(selectedCardIdProvider), 'm1');
+      expect(backend.calls, ['load', 'seek:20000', 'play']);
+      await player().openAt('missing', 5);
+      expect(c.read(selectedCardIdProvider), 'm1');
     });
 
     test('a card with no voice does nothing', () async {
       final text = makeCard('t', createdAt: DateTime(2026, 11, 25), text: 'hi');
-      await c.read(playbackControllerProvider.notifier).toggle(text);
+      await player().toggle(text);
       expect(backend.calls, isEmpty);
     });
   });
-
   group('card text', () {
     test('a Brain Dump child says which part of the recording it is', () {
       final child = makeCard(

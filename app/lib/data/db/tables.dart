@@ -64,6 +64,11 @@ class Media extends Table {
   RealColumn get durationSec => real().nullable()();
   IntColumn get createdAt => integer().map(const UtcMicrosConverter())();
 
+  /// Schema v3 (spec 03 task 3.1): the loudness envelope of an audio file, about 400 bytes
+  /// (0 to 255, loudest = 255) drawn as the EVP waveform. It belongs to the recording, not
+  /// to a card, so a Brain Dump master and its children share it. NULL until computed.
+  BlobColumn get peaks => blob().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
 }

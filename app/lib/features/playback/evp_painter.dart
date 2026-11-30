@@ -46,20 +46,27 @@ abstract final class EvpGeometry {
 
 /// Draws a voice clip as rounded vertical bars (spec 03, task 3.3; design-system "EVP
 /// waveforms"): 2 dp wide, 3 dp apart, warm `mist` for what is ahead and `textPrimary` for
-/// what has played. It is flat. There is no glow, no blur and no shadow.
+/// what has played. Brain Dump topic boundaries are 1 dp terracotta vertical lines. It is flat:
+/// there is no glow, no blur and no shadow.
 ///
 /// [peaks] are loudness values in `[0, 1]`, resampled to however many bars fit the width at
 /// paint time, so one list serves a card, the drawer and a tablet sheet.
 class EvpPainter extends CustomPainter {
-  EvpPainter({required this.peaks, this.progress = 0});
+  EvpPainter({required this.peaks, this.progress = 0, this.fractures = const []});
 
   final List<double> peaks;
 
   /// Fraction `[0, 1]` of the clip already played.
   final double progress;
 
+  /// Where Brain Dump topics change, as fractions `[0, 1]` of the clip.
+  final List<double> fractures;
+
   /// The quietest bar, as a fraction of the height, so silence still reads as a waveform.
   static const double minBar = 0.12;
+
+  /// A fracture line is 1 dp wide.
+  static const double fractureWidth = 1;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -81,8 +88,24 @@ class EvpPainter extends CustomPainter {
         i + 0.5 <= head ? played : rest,
       );
     }
+    if (fractures.isNotEmpty) {
+      final used = EvpGeometry.usedWidth(count);
+      final line = Paint()
+        ..color = VesperColors.accent
+        ..strokeWidth = fractureWidth
+        ..style = PaintingStyle.stroke;
+      for (final f in fractures) {
+        if (f <= 0 || f >= 1) continue;
+        // Centered in the gap before the bar that starts the new topic.
+        final x = (f * used).roundToDouble() + 0.5;
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), line);
+      }
+    }
   }
 
   @override
-  bool shouldRepaint(EvpPainter old) => old.progress != progress || !listEquals(old.peaks, peaks);
+  bool shouldRepaint(EvpPainter old) =>
+      old.progress != progress ||
+      !listEquals(old.peaks, peaks) ||
+      !listEquals(old.fractures, fractures);
 }

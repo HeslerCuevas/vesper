@@ -26,16 +26,16 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
   - [x] 2.5 Keyboard: `Esc` closes, arrows move to the previous/next card
     - _Requirements: 2.7_
 
-- [ ] 3. EVP Spirit-Box player
-  - [ ] 3.1 Peak envelope extraction (about 400 peaks): downsample live capture amplitudes at save time; `decodeAudioData` on the web and a deterministic fallback on mobile and VM for imported audio; stored in `media.peaks` (Drift v3 migration)
+- [x] 3. EVP Spirit-Box player
+  - [x] 3.1 Peak envelope extraction (about 400 peaks): downsample live capture amplitudes at save time; `decodeAudioData` on the web and a deterministic fallback on mobile and VM for imported audio; stored in `media.peaks` (Drift v3 migration)
     - _Requirements: 7.1_
-  - [ ] 3.2 `AudioPlayerService` (`just_audio` only, single active clip, `ClippingAudioSource` for slices); remove `audioplayers`
+  - [x] 3.2 `AudioPlayerService` (`just_audio` only, single active clip, `ClippingAudioSource` for slices); remove `audioplayers`
     - _Requirements: 7.2, 7.6_
-  - [ ] 3.3 `EvpPainter` (flat 2 dp bars with 3 dp gaps, no glow or blur; progress; tap-to-seek ±0.25 s)
+  - [x] 3.3 `EvpPainter` (flat 2 dp bars with 3 dp gaps, no glow or blur; progress; tap-to-seek ±0.25 s)
     - _Requirements: 7.1, 7.2_
-  - [ ] 3.4 Brain Dump fracture lines, segment labels, segment tap-to-play
+  - [x] 3.4 Brain Dump fracture lines, segment labels, segment tap-to-play
     - _Requirements: 7.3_
-  - [ ] 3.5 Transcript list with live highlight and tap-to-seek; `openAt(cardId, seconds)` API
+  - [x] 3.5 Transcript list with live highlight and tap-to-seek; `openAt(cardId, seconds)` API
     - _Requirements: 7.4, 7.5_
 
 - [ ] 4. Action item controls (UI side)

@@ -35,6 +35,10 @@ class MediaStore {
     int? width,
     int? height,
     double? durationSec,
+
+    /// The EVP peak envelope of a recording, when it is already known (a live recording
+    /// downsamples the amplitudes it collected). Stored beside the original, never in it.
+    Uint8List? peaks,
   }) async {
     // The stored type never carries ;codecs=... so the upload Content-Type matches.
     final type = MediaMime.normalize(mime);
@@ -42,6 +46,7 @@ class MediaStore {
     final id = idFor(sha);
     final existing = await (_db.select(_db.media)..where((m) => m.id.equals(id))).getSingleOrNull();
     if (existing != null) {
+      if (peaks != null && existing.peaks == null) await setPeaks(id, peaks);
       return (id: id, mime: existing.mime, byteLength: existing.byteLength, sha256: sha);
     }
     final files = _files;
@@ -59,6 +64,7 @@ class MediaStore {
             width: Value(width),
             height: Value(height),
             durationSec: Value(durationSec),
+            peaks: Value(peaks),
             createdAt: clock.now().toUtc(),
           ),
           mode: InsertMode.insertOrIgnore,
@@ -75,6 +81,23 @@ class MediaStore {
     final files = _files;
     if (path == null || files == null) throw MediaNotFoundError(id);
     return files.read(path);
+  }
+
+  /// What the peak envelope needs to know about [id]: its type, length and stored peaks.
+  Future<({String mime, double? durationSec, Uint8List? peaks})?> audioInfo(String id) async {
+    final row = await (_db.select(_db.media)..where((m) => m.id.equals(id))).getSingleOrNull();
+    return row == null ? null : (mime: row.mime, durationSec: row.durationSec, peaks: row.peaks);
+  }
+
+  /// Stores the peak envelope of [id]. Does nothing when the media is gone.
+  Future<void> setPeaks(String id, Uint8List peaks) => (_db.update(
+    _db.media,
+  )..where((m) => m.id.equals(id))).write(MediaCompanion(peaks: Value(peaks)));
+
+  /// Where [id] lives on disk (mobile), or null when it is kept in the database (web).
+  Future<String?> localPath(String id) async {
+    final row = await (_db.select(_db.media)..where((m) => m.id.equals(id))).getSingleOrNull();
+    return row?.path;
   }
 
   Future<MediaRef?> describe(String id) async {

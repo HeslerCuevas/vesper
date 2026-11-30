@@ -51,6 +51,17 @@ class InspectionActions {
     }
   }
 
+  /// Opens memory [id] without a widget in hand (a search hit, the audio player). Uses the
+  /// root navigator's context to pick the layout.
+  void openById(String id) {
+    final context = rootNavigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      open(context, id);
+    } else {
+      _opened(id, whisper: true);
+    }
+  }
+
   /// Moves to the previous (-1) or next (+1) card of the stream the user is looking at.
   /// Does nothing at either end or when no memory is open.
   void step(BuildContext context, int delta) {

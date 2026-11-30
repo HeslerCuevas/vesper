@@ -9,12 +9,12 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
-import '../playback/evp_painter.dart';
-import '../playback/playback_controller.dart';
+import '../playback/audio_player_service.dart';
+import '../playback/evp_player.dart';
+import '../playback/peaks_providers.dart';
 import 'card_text.dart';
 import 'card_view_model.dart';
 import 'media_providers.dart';
-import 'waveform_bars.dart';
 
 // The bodies an Index Card can carry (spec 03, task 1.2). Each one is calm: no badges, no
 // chips, no colors beyond the palette. They take the card's `prominence` so decay fades
@@ -224,7 +224,8 @@ class LinkFavicon extends StatelessWidget {
 }
 
 /// The compact EVP on a voice card: a play control and the warm-stone waveform, filled in
-/// as it plays. Playing shares one player, so starting another clip stops this one.
+/// as it plays. Tapping the waveform plays from that point. One player is shared, so
+/// starting another clip stops this one.
 class MiniEvp extends ConsumerWidget {
   const MiniEvp({required this.cardId, required this.voice, required this.prominence, super.key});
 
@@ -237,11 +238,16 @@ class MiniEvp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final type = VesperTypography.of(context);
-    final progress = ref.watch(
-      playbackControllerProvider.select((s) => s.isPlaying(cardId) ? s.progress : null),
-    );
-    final playing = progress != null;
+    final playing = ref.watch(audioPlayerProvider.select((s) => s.isPlaying(cardId)));
+    final progress = ref.watch(audioPlayerProvider.select((s) => s.progressOf(cardId)));
+    final peaks = ref.watch(cardPeaksProvider(cardId));
     final length = voice.lengthSec;
+
+    Future<void> withCard(Future<void> Function(MemoryCard card) action) async {
+      final card = ref.read(cardByIdProvider(cardId));
+      if (card != null) await action(card);
+    }
+
     return SizedBox(
       height: height,
       child: Row(
@@ -249,10 +255,7 @@ class MiniEvp extends ConsumerWidget {
           if (voice.playable)
             _PlayButton(
               playing: playing,
-              onTap: () {
-                final card = ref.read(cardByIdProvider(cardId));
-                if (card != null) ref.read(playbackControllerProvider.notifier).toggle(card);
-              },
+              onTap: () => withCard(ref.read(audioPlayerProvider.notifier).toggle),
             )
           else
             Icon(
@@ -262,16 +265,15 @@ class MiniEvp extends ConsumerWidget {
             ),
           const SizedBox(width: VesperMetrics.s3),
           Expanded(
-            child: ExcludeSemantics(
-              child: SizedBox(
-                height: 28,
-                child: CustomPaint(
-                  painter: EvpPainter(
-                    peaks: waveformHeights(cardId, count: 48),
-                    progress: progress ?? 0,
-                  ),
-                ),
-              ),
+            child: EvpWaveformView(
+              peaks: peaks,
+              progress: progress,
+              height: 28,
+              onSeek: voice.playable
+                  ? (fraction) => withCard(
+                      (card) => ref.read(audioPlayerProvider.notifier).seekFraction(card, fraction),
+                    )
+                  : (_) {},
             ),
           ),
           if (length != null && length > 0) ...[
@@ -297,7 +299,7 @@ class _PlayButton extends StatelessWidget {
   Widget build(BuildContext context) => Pressable(
     onTap: onTap,
     radius: VesperMetrics.iconButton,
-    semanticLabel: playing ? 'Stop voice note' : 'Play voice note',
+    semanticLabel: playing ? 'Pause voice note' : 'Play voice note',
     builder: (context, state) => AnimatedContainer(
       duration: VesperMetrics.micro,
       width: VesperMetrics.iconButton,

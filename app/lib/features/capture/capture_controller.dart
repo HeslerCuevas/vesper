@@ -105,6 +105,12 @@ class CaptureController extends Notifier<CaptureState> {
   DateTime? _recordingStartedAt;
   bool _sending = false;
 
+  /// Every loudness sample of the recording in progress (about 20 a second, so at most
+  /// 12,000 for a 10 minute Brain Dump). At save time they are downsampled to the stored
+  /// peak envelope, so the waveform comes from what was actually recorded and is the same
+  /// on every platform (spec 03, task 3.1).
+  final _samples = <double>[];
+
   /// The recording being sent is a Brain Dump (set while it stops, read by [submit]).
   bool _sendingBrainDump = false;
 
@@ -239,6 +245,7 @@ class CaptureController extends Notifier<CaptureState> {
       amplitudes: const [],
       clearNotice: true,
     );
+    _samples.clear();
     _amplitudeSub = recorder.amplitudes.listen(_onAmplitude);
     _ticker = Timer.periodic(const Duration(milliseconds: 100), (_) => _tick());
   }
@@ -246,6 +253,7 @@ class CaptureController extends Notifier<CaptureState> {
   static const _micOff = 'The microphone is off. You can still type or attach files.';
 
   void _onAmplitude(double value) {
+    _samples.add(value);
     final next = [...state.amplitudes, value];
     if (next.length > waveformBars) next.removeRange(0, next.length - waveformBars);
     state = state.copyWith(amplitudes: next);
@@ -279,9 +287,18 @@ class CaptureController extends Notifier<CaptureState> {
     if (audio == null || audio.durationSec * 1000 < minRecording.inMilliseconds) {
       return null;
     }
+    final samples = [..._samples];
+    _samples.clear();
     final stored = await ref
         .read(mediaStoreProvider)
-        .put(audio.bytes, mime: audio.mime, durationSec: audio.durationSec);
+        .put(
+          audio.bytes,
+          mime: audio.mime,
+          durationSec: audio.durationSec,
+          // No samples (a recorder that reports none) leaves the peaks to be read from the
+          // file the first time the waveform is drawn.
+          peaks: samples.isEmpty ? null : PeakEnvelope.fromAmplitudes(samples),
+        );
     final voice = CaptureAttachment(
       media: stored,
       fileName: 'Voice note.${MediaMime.extensionFor(audio.mime)}',
@@ -309,6 +326,7 @@ class CaptureController extends Notifier<CaptureState> {
   Future<void> cancelRecording() async {
     if (!state.recording) return;
     _stopTimers();
+    _samples.clear();
     state = state.copyWith(
       phase: RecordingPhase.idle,
       elapsed: Duration.zero,
