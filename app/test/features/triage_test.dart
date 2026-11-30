@@ -100,6 +100,7 @@ void main() {
     required List<MemoryCard> cards,
     List<ActionItemsCompanion> tasks = const [],
     StreamTab tab = StreamTab.all,
+    TestScreen screen = TestScreen.desktop,
     List<Override> overrides = const [],
   }) async {
     db = memoryDatabase();
@@ -113,6 +114,7 @@ void main() {
     });
     await pumpVesper(
       tester,
+      screen: screen,
       database: db,
       overrides: [
         actionItemReducerProvider.overrideWithValue(reducer),
@@ -273,6 +275,38 @@ void main() {
       expect(ticks, hasLength(1), reason: 'a tick as the tray threshold is crossed');
       // The card stays out of the way, held open on the tray.
       expect(tester.getTopLeft(titleOf('Call Maya')).dx, closeTo(restX - CardSwipe.trayWidth, 0.5));
+    });
+
+    triage('on a phone a slow touch drag opens the tray, and a pull right pins', (tester) async {
+      await pump(
+        tester,
+        screen: TestScreen.phone,
+        cards: [_card('maya', 'Call Maya')],
+        tasks: [_task('a1', 'maya', 'Phone Maya')],
+      );
+      final restX = tester.getTopLeft(titleOf('Call Maya')).dx;
+      // Left: the way a thumb moves, in small steps with time between them.
+      var touch = await tester.startGesture(tester.getCenter(cardFinder('Call Maya')));
+      for (var i = 0; i < 8; i++) {
+        await touch.moveBy(const Offset(-18, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await touch.up();
+      await _frames(tester);
+      expect(find.text('Snooze'), findsOneWidget);
+      expect(tester.getTopLeft(titleOf('Call Maya')).dx, closeTo(restX - CardSwipe.trayWidth, 0.5));
+
+      // Close it, then pull right.
+      await tester.tapAt(tester.getTopLeft(cardFinder('Call Maya')) + const Offset(20, 60));
+      await _frames(tester);
+      touch = await tester.startGesture(tester.getCenter(cardFinder('Call Maya')));
+      for (var i = 0; i < 8; i++) {
+        await touch.moveBy(const Offset(18, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await touch.up();
+      await _settle(tester);
+      expect((await stored(tester, 'maya'))!.isPinned, isTrue);
     });
 
     triage('Done marks the first task done and closes the tray', (tester) async {

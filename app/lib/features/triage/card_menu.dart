@@ -17,7 +17,7 @@ enum CardMenuChoice { togglePin }
 /// Opens the quiet menu of card [cardId], hanging from [context]'s widget: Pin or Unpin, then
 /// the expiry presets (`2h`, `24h`, `7d`, `Never`). A choice is applied on the spot.
 Future<void> showCardMenu(BuildContext context, WidgetRef ref, String cardId) async {
-  final position = menuPositionFor(context);
+  final position = menuPositionFor(context, below: true);
   if (position == null) return;
   // Read before the menu opens: the button that opened it disappears when the pointer leaves
   // the card, and a disposed widget's ref must not be used.

@@ -179,31 +179,37 @@ class _CardSwipeState extends ConsumerState<CardSwipe> with SingleTickerProvider
                   ..onEnd = _end,
               ),
         },
-        child: Stack(
-          fit: StackFit.passthrough,
-          children: [
-            if (showPin)
-              Positioned.fill(
-                child: _PinHint(pinned: pinned, ready: _dx >= CardSwipe.pinThreshold, type: type),
-              ),
-            if (showTray)
-              Positioned.fill(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: _Tray(
-                    cardId: widget.cardId,
-                    width: CardSwipe.trayWidth,
-                    onDone: _closeAfter(triage.markFirstTaskDone),
-                    onSnooze: _closeAfter(triage.snoozeFirstTask),
-                    onExpire: (anchor) async {
-                      _close();
-                      await showExpiryMenu(anchor, ref, widget.cardId);
-                    },
+        // A card pulled aside slides under its own edge instead of over the page margin or
+        // the next card. At rest nothing is clipped (no extra cost for 200 cards).
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
+          clipBehavior: _dx == 0 ? Clip.none : Clip.antiAlias,
+          child: Stack(
+            fit: StackFit.passthrough,
+            children: [
+              if (showPin)
+                Positioned.fill(
+                  child: _PinHint(pinned: pinned, ready: _dx >= CardSwipe.pinThreshold, type: type),
+                ),
+              if (showTray)
+                Positioned.fill(
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: _Tray(
+                      cardId: widget.cardId,
+                      width: CardSwipe.trayWidth,
+                      onDone: _closeAfter(triage.markFirstTaskDone),
+                      onSnooze: _closeAfter(triage.snoozeFirstTask),
+                      onExpire: (anchor) async {
+                        _close();
+                        await showExpiryMenu(anchor, ref, widget.cardId);
+                      },
+                    ),
                   ),
                 ),
-              ),
-            card,
-          ],
+              card,
+            ],
+          ),
         ),
       ),
     );

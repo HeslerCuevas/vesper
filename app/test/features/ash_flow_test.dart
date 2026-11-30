@@ -1,3 +1,5 @@
+import 'dart:ui' show AppLifecycleState;
+
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -175,5 +177,40 @@ void main() {
         .read(ashStageProvider);
     expect(stage.isHidden('parking'), isFalse);
     expect(find.byType(IndexCard), findsOneWidget);
+  });
+
+  inApp('coming back to the foreground sweeps what expired while the app was away', (tester) async {
+    final (repo, sweeper) = await pumpApp(tester, [
+      card('rain', 'The room after rain'),
+      card('parking', 'Parking spot', expiresIn: const Duration(minutes: 8)),
+    ]);
+    final container = ProviderScope.containerOf(tester.element(find.byType(VesperShell)));
+    container.read(expirySweeperLifecycleProvider);
+    await tester.runAsync(sweeper.start);
+    expect(sweeper.isRunning, isTrue);
+
+    // Away for an hour: hidden, then back.
+    final binding = tester.binding;
+    for (final state in [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ]) {
+      binding.handleAppLifecycleStateChanged(state);
+    }
+    clockNow = _now.add(const Duration(hours: 1));
+    for (final state in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      binding.handleAppLifecycleStateChanged(state);
+    }
+    for (var i = 0; i < 60 && await stored(tester, repo, 'parking') != null; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(await stored(tester, repo, 'parking'), isNull);
+    expect(await stored(tester, repo, 'rain'), isNotNull);
   });
 }

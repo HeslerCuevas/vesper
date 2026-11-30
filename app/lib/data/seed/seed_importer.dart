@@ -67,6 +67,12 @@ class SeedImporter {
   final SeedJsonLoader loadJson;
   final SeedMediaLoader loadMedia;
 
+  /// The one Guest Vault memory that dissolves by itself: the parking spot.
+  static const expiringNoteId = 'card_parking';
+
+  /// How long the note has left when the Guest Vault is imported or reset.
+  static const expiringNoteLifetime = Duration(minutes: 8);
+
   /// The first-run import. Skipped when the vault already has any card or a seed
   /// version recorded, so a returning user never gets sample data mixed into their own.
   Future<SeedResult> importIfEmpty() async {
@@ -89,7 +95,19 @@ class SeedImporter {
       if (raw is! Map<String, dynamic>) {
         throw const FormatException('The seed is not a JSON object');
       }
-      final snapshot = VaultSnapshot.fromJson(raw).rebasedTo(clock.now());
+      final importedAt = clock.now();
+      final rebased = VaultSnapshot.fromJson(raw).rebasedTo(importedAt);
+      // The note that fades away is pinned to the moment of import, not only to the
+      // rebase: it always has exactly [expiringNoteLifetime] left, so the Ash Dissolve
+      // happens on screen a few minutes after the first load (spec 03 task 8.1).
+      final snapshot = rebased.copyWith(
+        cards: [
+          for (final c in rebased.cards)
+            c.id == expiringNoteId
+                ? c.copyWith(expiresAt: importedAt.toUtc().add(expiringNoteLifetime))
+                : c,
+        ],
+      );
 
       // Media first: raw inputs reference it. Ids are content hashes, so a second import
       // stores nothing twice.

@@ -1,7 +1,9 @@
 import 'dart:io';
 import 'dart:ui' as ui;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:clock/clock.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -12,6 +14,9 @@ import 'package:vesper/app/shell/vesper_shell.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/features/expiry/expiry_providers.dart';
+import 'package:vesper/features/stream/index_card.dart';
+import 'package:vesper/features/stream/stream_providers.dart';
+import 'package:vesper/features/triage/card_menu.dart';
 import 'package:vesper/fx/mist_veil.dart';
 import 'package:vesper/fx/shader_cache.dart';
 import 'package:vesper_core/vesper_core.dart';
@@ -88,16 +93,18 @@ void main() {
     WidgetTester tester,
     DateTime Function() current, {
     bool reduced = false,
+    TestScreen screen = TestScreen.laptop,
+    List<MemoryCard>? scene,
   }) async {
     final db = memoryDatabase();
     final repo = CardRepository(db, MediaStore(db));
-    await tester.runAsync(() => storeAll(repo, cards));
+    await tester.runAsync(() => storeAll(repo, scene ?? cards));
     final shaders = ShaderCache();
     await tester.runAsync(() => shaders.preload(VesperShaders.ash));
     final key = GlobalKey();
     await pumpVesper(
       tester,
-      screen: TestScreen.laptop,
+      screen: screen,
       database: db,
       settings: SettingsState(reducedMotion: reduced),
       overrides: [shaderCacheProvider.overrideWithValue(shaders)],
@@ -185,4 +192,93 @@ void main() {
       }
     });
   }
+
+  // Stills for the design critique: the lanes, the card menu and the touch triage.
+  final lanesScene = [
+    ...cards,
+    card(
+      'cup',
+      'The blue cup',
+      'Found it on the back shelf, still carrying the quiet warmth of breakfast.',
+      at: DateTime(2025, 11, 17, 9, 6),
+      pinned: true,
+    ),
+  ];
+
+  testWidgets('lanes and the card menu', skip: out == null, (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    try {
+      await withClock(Clock(() => now), () async {
+        final (key, _) = await pumpScene(tester, () => now, scene: lanesScene);
+        final container = ProviderScope.containerOf(tester.element(find.byType(VesperShell)));
+        container.read(streamTabProvider.notifier).select(StreamTab.all);
+        await tester.pump(const Duration(milliseconds: 600));
+        await save(tester, key, 'lanes-1280x720.png');
+
+        // Hover the second expiring card and open its menu.
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: const Offset(1, 1));
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(
+          tester.getCenter(find.widgetWithText(IndexCard, 'Return the library book')),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await save(tester, key, 'card-hover-1280x720.png');
+        await tester.tap(find.byType(CardMenuButton));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        await save(tester, key, 'card-menu-1280x720.png');
+      });
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
+  testWidgets('swipe tray and pin on a phone', skip: out == null, (tester) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    try {
+      await withClock(Clock(() => now), () async {
+        final (key, _) = await pumpScene(
+          tester,
+          () => now,
+          screen: TestScreen.phone,
+          scene: lanesScene,
+        );
+        final container = ProviderScope.containerOf(tester.element(find.byType(VesperShell)));
+        container.read(streamTabProvider.notifier).select(StreamTab.all);
+        await tester.pump(const Duration(milliseconds: 600));
+        await save(tester, key, 'phone-stream-390x844.png');
+
+        final target = find.widgetWithText(IndexCard, 'Return the library book');
+        // A thumb moves in small steps. Pulled right past the threshold, held: the pin shows
+        // behind the card, lit.
+        Future<void> pull(TestGesture touch, double step, int steps) async {
+          for (var i = 0; i < steps; i++) {
+            await touch.moveBy(Offset(step, 0));
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+        }
+
+        var touch = await tester.startGesture(tester.getCenter(target));
+        await pull(touch, 18, 7);
+        await tester.pump(const Duration(milliseconds: 100));
+        await save(tester, key, 'phone-swipe-pin-390x844.png');
+        await touch.up();
+        // The first frame starts the slide back; the next ones play it.
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+
+        // Swiped left: the tray.
+        touch = await tester.startGesture(tester.getCenter(target));
+        await pull(touch, -18, 8);
+        await touch.up();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 600));
+        await save(tester, key, 'phone-swipe-tray-390x844.png');
+      });
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
 }

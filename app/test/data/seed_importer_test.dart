@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
+import 'package:vesper/data/expiry/expiry_sweeper.dart';
 import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/data/seed/seed_importer.dart';
 import 'package:vesper/data/settings/settings_repository.dart';
@@ -133,6 +134,55 @@ void main() {
       for (final row in steps) {
         expect(row.read<int>('slot_start'), greaterThan(nowMicros));
       }
+    });
+  });
+
+  group('the expiring note (spec 03 task 8.1)', () {
+    test('has exactly 8 minutes left at the moment of import, not only after the rebase', () async {
+      h = _Harness();
+      final importedAt = DateTime.utc(2031, 6, 15, 16, 0, 7, 123);
+      await withClock(Clock.fixed(importedAt), h.importer.importIfEmpty);
+      final parking = (await h.cards.get(SeedImporter.expiringNoteId))!;
+      expect(parking.expiresAt, importedAt.add(SeedImporter.expiringNoteLifetime));
+      expect(SeedImporter.expiringNoteLifetime, const Duration(minutes: 8));
+    });
+
+    test('is the only seed memory that can ever dissolve', () async {
+      h = _Harness();
+      await withClock(Clock.fixed(noon), h.importer.importIfEmpty);
+      final all = await h.cards.watchAll().first;
+      expect(all.where((c) => c.expiresAt != null).map((c) => c.id), [SeedImporter.expiringNoteId]);
+    });
+
+    test('the sweeper dissolves it 8 minutes after first load, and nothing else', () async {
+      h = _Harness();
+      await withClock(Clock.fixed(noon), h.importer.importIfEmpty);
+      final before = await h.cards.count();
+      var now = noon;
+      final sweeper = ExpirySweeper(repository: h.cards, now: () => now);
+      expect(await sweeper.start(), 0);
+      expect(sweeper.nextWake!.difference(noon), const Duration(minutes: 8, milliseconds: 2));
+
+      now = noon.add(const Duration(minutes: 7, seconds: 59));
+      expect(await sweeper.sweep(), 0, reason: 'a second early');
+      now = noon.add(const Duration(minutes: 8));
+      expect(await sweeper.sweep(), 1);
+      expect(await h.cards.get(SeedImporter.expiringNoteId), isNull);
+      expect(await h.cards.count(), before - 1);
+      sweeper.dispose();
+    });
+
+    test('Reset Guest Vault brings it back with a fresh 8 minutes', () async {
+      h = _Harness();
+      await withClock(Clock.fixed(noon), h.importer.importIfEmpty);
+      await h.cards.deleteExpiredCard(
+        SeedImporter.expiringNoteId,
+        noon.add(const Duration(minutes: 9)),
+      );
+      final later = noon.add(const Duration(hours: 3));
+      await withClock(Clock.fixed(later), h.importer.restore);
+      final parking = (await h.cards.get(SeedImporter.expiringNoteId))!;
+      expect(parking.expiresAt, later.add(const Duration(minutes: 8)));
     });
   });
 

@@ -70,6 +70,6 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
   - [x] 7.2 Swipe-left tray (Done, Snooze, Expire) with haptics, and keyboard `Enter/P/D/E`
     - _Requirements: 8.1, 8.2_
 
-- [ ] 8. Phase checkpoint
-  - [ ] 8.1 Seeded expiring note dissolves on screen about 8 min after first load; full suite green; goldens updated
-  - [ ] 8.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR
+- [x] 8. Phase checkpoint
+  - [x] 8.1 Seeded expiring note dissolves on screen about 8 min after first load; full suite green; goldens updated
+  - [x] 8.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR
