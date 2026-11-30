@@ -70,4 +70,24 @@ abstract final class VesperIcons {
   /// Swipe-left tray (spec 03, task 7.2).
   static const IconData done = LucideIcons300.check;
   static const IconData snooze = LucideIcons300.alarmClock;
+
+  // Search filters (spec 04, task 2.4): one quiet outline glyph per kind of filter.
+  static const IconData filterTime = LucideIcons300.calendarDays;
+  static const IconData filterPerson = LucideIcons300.user;
+  static const IconData filterPlace = LucideIcons300.mapPin;
+  static const IconData filterWeather = LucideIcons300.cloudRain;
+  static const IconData filterDayPart = LucideIcons300.moon;
+  static const IconData filterMood = LucideIcons300.sparkles;
+  static const IconData filterColor = LucideIcons300.palette;
+  static const IconData filterLayout = LucideIcons300.layoutTemplate;
+  static const IconData filterVoice = LucideIcons300.mic;
+  static const IconData filterImage = LucideIcons300.image;
+  static const IconData filterLink = LucideIcons300.link;
+  static const IconData filterNote = LucideIcons300.fileText;
+
+  /// Remove a filter chip.
+  static const IconData removeFilter = LucideIcons300.x;
+
+  /// The citation and answer mark (spec 04, task 5).
+  static const IconData quote = LucideIcons300.quote;
 }

@@ -44,7 +44,8 @@ abstract final class RankFusion {
     final ranks = <String, Map<String, int>>{};
     final ceilings = <double>[];
     for (final list in lists) {
-      if (list.weight <= 0) continue;
+      // A source that found nothing neither adds to a card's score nor lowers the ceiling.
+      if (list.weight <= 0 || list.ids.isEmpty) continue;
       ceilings.add(list.weight / (k + 1));
       final seen = <String>{};
       var rank = 0;

@@ -16,6 +16,9 @@ import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
+import '../search/card_highlight.dart';
+import '../search/highlighted_text.dart';
+import '../search/play_from_chip.dart';
 import '../triage/card_keys.dart';
 import '../triage/card_menu.dart';
 import '../triage/card_swipe.dart';
@@ -45,6 +48,7 @@ class IndexCard extends ConsumerWidget {
     required this.onTap,
     this.selected = false,
     this.fillHeight = false,
+    this.highlight,
     super.key,
   });
 
@@ -57,6 +61,11 @@ class IndexCard extends ConsumerWidget {
   /// Stretch to the row's height and keep the timestamp on the bottom edge, so cards
   /// of one row line up.
   final bool fillHeight;
+
+  /// Why this card is a search result: the words to underline and, when the match is in a field the
+  /// card does not show, the snippet around it. A search hit renders at full clarity, whatever its
+  /// decay (the lantern effect, Requirement 7.3).
+  final CardHighlight? highlight;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -88,7 +97,13 @@ class IndexCard extends ConsumerWidget {
                   semanticLabel: '${model.title}. ${quietTimestamp(model.createdAt, now: now)}',
                   selected: selected,
                   builder: (context, state) {
-                    final lit = state.hovered || state.focused || selected || inBand || pressLit;
+                    final lit =
+                        state.hovered ||
+                        state.focused ||
+                        selected ||
+                        inBand ||
+                        pressLit ||
+                        highlight != null;
                     return TweenAnimationBuilder<double>(
                       tween: Tween<double>(end: lit ? 1.0 : decayed),
                       duration: reduced ? Duration.zero : VesperMetrics.micro,
@@ -101,6 +116,7 @@ class IndexCard extends ConsumerWidget {
                         raised: state.hovered || selected,
                         showControls: state.hovered || state.focused,
                         fillHeight: fillHeight,
+                        highlight: highlight,
                       ),
                     );
                   },
@@ -123,6 +139,7 @@ class _CardBody extends StatelessWidget {
     required this.raised,
     required this.showControls,
     required this.fillHeight,
+    required this.highlight,
   });
 
   final CardViewModel model;
@@ -136,6 +153,7 @@ class _CardBody extends StatelessWidget {
   /// Hovered or keyboard focused: the card's task controls replace its quiet note.
   final bool showControls;
   final bool fillHeight;
+  final CardHighlight? highlight;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +194,14 @@ class _CardBody extends StatelessWidget {
     final strength = 1 - 0.5 * Decay.mistIntensity(prominence);
 
     // A table replaces the text preview; everything else keeps the two-line preview.
-    final showExcerpt = excerpt.isNotEmpty && table == null;
+    final terms = highlight?.terms ?? const <String>[];
+    final excerptSpans = Highlighter.spans(excerpt, terms);
+    // A match in a field the card does not show (a transcript, OCR text, a link snapshot, or text
+    // beyond the preview) is shown as a short snippet in place of the excerpt.
+    final snippet = highlight != null && highlight!.hasSnippet && excerptSpans.isEmpty
+        ? highlight!.snippet
+        : null;
+    final showExcerpt = (excerpt.isNotEmpty || snippet != null) && table == null;
 
     return AnimatedContainer(
       duration: VesperMetrics.micro,
@@ -202,11 +227,11 @@ class _CardBody extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
+                  HighlightedText(
                     model.title,
+                    spans: Highlighter.spans(model.title, terms),
                     style: mistedStyle(type.cardTitle, TextRole.primary, prominence),
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                   ),
                   if (link != null) ...[
                     const SizedBox(height: VesperMetrics.s2),
@@ -222,12 +247,16 @@ class _CardBody extends StatelessWidget {
                   ],
                   if (showExcerpt) ...[
                     const SizedBox(height: VesperMetrics.s3),
-                    Text(
-                      excerpt,
+                    HighlightedText(
+                      snippet?.text ?? excerpt,
+                      spans: snippet?.spans ?? excerptSpans,
                       style: mistedStyle(type.body, TextRole.secondary, prominence),
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    if (highlight?.seekSec != null) ...[
+                      const SizedBox(height: VesperMetrics.s2),
+                      PlayFromChip(cardId: model.id, seconds: highlight!.seekSec!),
+                    ],
                   ],
                   if (voice != null) ...[
                     const SizedBox(height: VesperMetrics.s2),

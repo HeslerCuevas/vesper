@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/inspection/inspection_actions.dart';
+import '../features/search/search_controller.dart';
 import 'providers.dart';
 import 'router.dart';
 import 'sections.dart';
@@ -46,12 +47,27 @@ class _ShortcutsScopeState extends ConsumerState<ShortcutsScope> {
   void _openPalette() {
     final context = rootNavigatorKey.currentContext;
     if (context == null) return;
+    final search = ref.read(searchControllerProvider.notifier);
     SummonPalette.show(
       context,
       SummonPalette.defaultCommands(
         goTo: _go,
         quickCapture: () => _focusAfterNavigation(ref.read(captureFocusNodeProvider)),
+        toggleVibe: (vibe) {
+          _go(VesperSections.stream.path);
+          search.toggleVibe(vibe);
+        },
+        toggleColor: (name) {
+          _go(VesperSections.stream.path);
+          search.toggleSwatch(name);
+        },
+        clearFilters: search.clear,
       ),
+      onSearch: (query) {
+        _go(VesperSections.stream.path);
+        search.setQuery(query);
+        unawaited(search.flush());
+      },
     );
   }
 

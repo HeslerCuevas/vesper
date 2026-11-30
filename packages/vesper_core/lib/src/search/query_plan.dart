@@ -34,7 +34,7 @@ class QueryFilter {
 
   final FilterKind kind;
 
-  /// Stable id used to remove the filter: `time`, `modality:audio`, `person:Carlos`...
+  /// Stable id used to remove the filter: `time:Last week`, `modality:audio`, `person:Carlos`...
   final String key;
 
   /// Plain text for the chip, such as `Voice notes` or `Carlos`.
@@ -126,13 +126,17 @@ class QueryPlan {
   /// The interpreted filters in a fixed order, for the chip row.
   List<QueryFilter> get filters => [
     if (timeRange != null)
-      QueryFilter(kind: FilterKind.time, key: 'time', label: timeLabel ?? 'Time'),
+      QueryFilter(kind: FilterKind.time, key: 'time:$timeLabel', label: timeLabel ?? 'Time'),
     for (final m in modalities.sortedBy<num>((m) => m.index))
       QueryFilter(kind: FilterKind.modality, key: 'modality:${m.name}', label: modalityLabel(m)),
     for (final p in people) QueryFilter(kind: FilterKind.person, key: 'person:$p', label: p),
     for (final p in places) QueryFilter(kind: FilterKind.place, key: 'place:$p', label: p),
     if (weather.isNotEmpty)
-      QueryFilter(kind: FilterKind.weather, key: 'weather', label: weatherLabel ?? 'Weather'),
+      QueryFilter(
+        kind: FilterKind.weather,
+        key: 'weather:$weatherLabel',
+        label: weatherLabel ?? 'Weather',
+      ),
     for (final d in dayParts.sortedBy<num>((d) => d.index))
       QueryFilter(kind: FilterKind.dayPart, key: 'daypart:${d.name}', label: dayPartLabel(d)),
     for (final v in moods.sortedBy<num>((v) => v.index))
@@ -147,8 +151,8 @@ class QueryPlan {
     return QueryPlan(
       original: original,
       terms: terms,
-      timeRange: key == 'time' ? null : timeRange,
-      timeLabel: key == 'time' ? null : timeLabel,
+      timeRange: key == 'time:$timeLabel' ? null : timeRange,
+      timeLabel: key == 'time:$timeLabel' ? null : timeLabel,
       modalities: {
         for (final m in modalities)
           if ('modality:${m.name}' != key) m,
@@ -161,8 +165,8 @@ class QueryPlan {
         for (final p in places)
           if ('place:$p' != key) p,
       ],
-      weather: key == 'weather' ? const {} : weather,
-      weatherLabel: key == 'weather' ? null : weatherLabel,
+      weather: key == 'weather:$weatherLabel' ? const {} : weather,
+      weatherLabel: key == 'weather:$weatherLabel' ? null : weatherLabel,
       dayParts: {
         for (final d in dayParts)
           if ('daypart:${d.name}' != key) d,

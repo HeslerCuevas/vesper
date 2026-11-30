@@ -281,7 +281,7 @@ void main() {
 
     test('filters come out in a fixed order, with plain labels and no punctuation chains', () {
       final plan = parse('voice notes mentioning Carlos last week');
-      expect(plan.filters.map((f) => f.key), ['time', 'modality:audio', 'person:Carlos']);
+      expect(plan.filters.map((f) => f.key), ['time:Last week', 'modality:audio', 'person:Carlos']);
       expect(plan.filters.map((f) => f.label), ['Last week', 'Voice notes', 'Carlos']);
     });
 

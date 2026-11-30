@@ -32,6 +32,7 @@ export 'src/scribe/scribe.dart';
 export 'src/scribe/temporal_resolver.dart';
 export 'src/scribe/url_extractor.dart';
 export 'src/search/hash_embedding.dart';
+export 'src/search/highlight.dart';
 export 'src/search/lexicons.dart';
 export 'src/search/query_parser.dart';
 export 'src/search/query_plan.dart';

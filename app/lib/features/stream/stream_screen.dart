@@ -12,6 +12,9 @@ import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
 import '../inspection/inspection_actions.dart';
+import '../search/search_area.dart';
+import '../search/search_controller.dart';
+import '../search/search_results.dart';
 import 'index_card.dart';
 import 'lane_header.dart';
 import 'quiet_timestamp.dart';
@@ -70,6 +73,8 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
     final now = ref.watch(nowProvider);
     final selectedId = ref.watch(selectedCardIdProvider);
     final compact = bp.isCompact;
+    // While a search is in use its results take the place of the hero, the tabs and the stream.
+    final searching = ref.watch(searchControllerProvider.select((s) => s.active));
     final gap = compact ? VesperMetrics.cardGapCompact : VesperMetrics.cardGapWide;
     final viewInsets = MediaQuery.paddingOf(context);
 
@@ -136,7 +141,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                           duration: VesperMetrics.standard,
                           curve: VesperMetrics.standardCurve,
                           alignment: Alignment.topCenter,
-                          child: _searchOpen
+                          child: (_searchOpen || searching)
                               ? const Padding(
                                   padding: EdgeInsets.only(top: VesperMetrics.s2),
                                   child: SearchField(showShortcut: false),
@@ -145,36 +150,44 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                         ),
                         const SizedBox(height: VesperMetrics.s5),
                       ] else
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: VesperMetrics.s10),
-                          child: WideTopBar(),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: searching ? VesperMetrics.s4 : VesperMetrics.s10,
+                          ),
+                          child: const WideTopBar(),
                         ),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          compact ? 'Keep the moments that matter.' : greetingFor(now),
-                          style: type.hero,
+                      const SearchArea(),
+                      if (searching) const SearchSummaryLine(),
+                      if (!searching) ...[
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            compact ? 'Keep the moments that matter.' : greetingFor(now),
+                            style: type.hero,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: VesperMetrics.s2),
-                      Text(
-                        compact
-                            ? 'A quiet place for the things you want to remember.'
-                            : 'A small archive of the things you chose to keep.',
-                        style: type.bodyLarge.copyWith(
-                          fontSize: compact ? 14 : 16,
-                          color: type.body.color,
+                        const SizedBox(height: VesperMetrics.s2),
+                        Text(
+                          compact
+                              ? 'A quiet place for the things you want to remember.'
+                              : 'A small archive of the things you chose to keep.',
+                          style: type.bodyLarge.copyWith(
+                            fontSize: compact ? 14 : 16,
+                            color: type.body.color,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
-                      StreamTabs(pill: compact),
-                      SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
+                        SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
+                        StreamTabs(pill: compact),
+                        SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
+                      ],
                     ],
                   ),
                 ),
                 top: compact ? viewInsets.top + VesperMetrics.s2 : VesperMetrics.s6,
               ),
-              if (list.isEmpty)
+              if (searching)
+                pad(const SearchResultsSliver())
+              else if (list.isEmpty)
                 pad(
                   SliverToBoxAdapter(
                     child: Padding(
