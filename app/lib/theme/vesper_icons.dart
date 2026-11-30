@@ -42,6 +42,13 @@ abstract final class VesperIcons {
   /// The subtle "try the failed steps again" mark on a partly digested card.
   static const IconData retry = LucideIcons300.rotateCw;
 
+  /// A saved link, and the stand-in when its favicon cannot be shown.
+  static const IconData link = LucideIcons300.link;
+
+  /// Opening and saving an original in the inspection view.
+  static const IconData openOriginal = LucideIcons300.externalLink;
+  static const IconData download = LucideIcons300.download;
+
   /// Pinning keeps a memory crisp. It replaces "archive": nothing in Vesper is
   /// archived away (GR-03).
   static const IconData pin = LucideIcons300.pin;

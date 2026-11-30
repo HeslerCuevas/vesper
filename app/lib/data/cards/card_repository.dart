@@ -208,12 +208,17 @@ class CardRepository {
   }
 
   static List<String> _stepsFor(List<Modality> modalities) => [
-    DigestStep.archivist.name,
-    if (modalities.contains(Modality.image)) DigestStep.seer.name,
-    if (modalities.contains(Modality.audio)) DigestStep.medium.name,
-    DigestStep.chronomancer.name,
-    DigestStep.oracle.name,
-    DigestStep.embed.name,
+    for (final step in stepsFor(modalities)) step.name,
+  ];
+
+  /// The crew steps a capture of [modalities] runs.
+  static List<DigestStep> stepsFor(List<Modality> modalities) => [
+    DigestStep.archivist,
+    if (modalities.contains(Modality.image)) DigestStep.seer,
+    if (modalities.contains(Modality.audio)) DigestStep.medium,
+    DigestStep.chronomancer,
+    DigestStep.oracle,
+    DigestStep.embed,
   ];
 
   Future<void> _writeFts(MemoryCard card) async {

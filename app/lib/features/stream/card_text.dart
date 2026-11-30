@@ -29,8 +29,42 @@ String cardTitle(MemoryCard card) {
   }
   if (isVoiceCard(card)) return 'Voice note';
   if (card.modalities.contains(Modality.image)) return 'A picture';
+  final link = firstLink(card);
+  if (link != null) return link.title ?? link.domain;
   if (card.modalities.contains(Modality.url)) return 'A saved link';
   return 'A thought';
+}
+
+/// A link the card kept: its address, domain, archived title and favicon.
+typedef CardLink = ({String url, String domain, String? title, String? faviconUrl});
+
+/// The domain of [url] without a leading www., or null when it has no host.
+String? domainOf(String url) {
+  final host = Uri.tryParse(url)?.host.toLowerCase();
+  if (host == null || host.isEmpty) return null;
+  return host.startsWith('www.') ? host.substring(4) : host;
+}
+
+/// The first link of a card: from its archive when digestion has one, else from its raw
+/// url inputs, so a link card reads well while it is still being digested.
+CardLink? firstLink(MemoryCard card) {
+  final archive = card.linkArchives?.firstOrNull;
+  if (archive != null) {
+    final title = archive.title?.trim();
+    return (
+      url: archive.url,
+      domain: domainOf(archive.url) ?? archive.url,
+      title: title == null || title.isEmpty ? null : title,
+      faviconUrl: archive.faviconUrl,
+    );
+  }
+  for (final raw in card.rawInputs) {
+    final url = raw.sourceUrl;
+    if (raw.kind == Modality.url && url != null) {
+      return (url: url, domain: domainOf(url) ?? url, title: null, faviconUrl: null);
+    }
+  }
+  return null;
 }
 
 /// The two or three line excerpt: the summary, else the raw text.
@@ -88,9 +122,17 @@ bool isDivining(MemoryCard card) => card.digestion.status == DigestionStatus.div
 bool hasFailedSteps(MemoryCard card) =>
     card.digestion.status == DigestionStatus.indexed && card.digestion.failedSteps.isNotEmpty;
 
+/// Whether the card should offer the retry icon: some steps did not finish, or the whole
+/// digestion failed. Its raw content stays fully readable either way (spec 03, 1.5).
+bool offersRetry(MemoryCard card) =>
+    hasFailedSteps(card) || card.digestion.status == DigestionStatus.failed;
+
 /// The drawer's plain sentence about steps that did not finish, or null.
 String? failedStepsSentence(MemoryCard card) {
-  if (!hasFailedSteps(card)) return null;
+  if (!offersRetry(card)) return null;
+  if (card.digestion.status == DigestionStatus.failed) {
+    return 'The digestion did not finish. It can run again.';
+  }
   return card.digestion.mode == DigestionMode.local
       ? 'Kept with a quick local read. The full digestion can run again.'
       : 'Part of the digestion did not finish. It can run again.';

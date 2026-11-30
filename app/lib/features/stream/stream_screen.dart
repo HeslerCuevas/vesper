@@ -153,8 +153,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                       final start = row * bp.columns;
                       Widget cardAt(int i) => IndexCard(
                         key: ValueKey(list[i].id),
-                        card: list[i],
-                        now: now,
+                        cardId: list[i].id,
                         selected: bp.hasSidebar && list[i].id == selectedId,
                         fillHeight: bp.columns > 1,
                         onTap: () => openCard(context, ref, list[i].id),

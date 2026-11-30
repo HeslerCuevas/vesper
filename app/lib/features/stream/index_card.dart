@@ -4,25 +4,28 @@ import 'package:vesper_core/vesper_core.dart';
 
 import '../../app/breakpoints.dart';
 import '../../app/motion.dart';
+import '../../app/providers.dart';
 import '../../fx/lantern.dart';
 import '../../fx/mist_text.dart';
 import '../../fx/mist_veil.dart';
 import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
-import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
-import 'card_text.dart';
+import 'card_bodies.dart';
+import 'card_view_model.dart';
 import 'divining_line.dart';
 import 'quiet_timestamp.dart';
 import 'retry_mark.dart';
-import 'waveform_bars.dart';
 
 final _never = ValueNotifier<int>(0);
 
-/// One memory as an archival index card: a serif title, a two or three line excerpt,
-/// a warm-stone waveform for voice notes and a quiet timestamp. A hairline border and
-/// nothing else. Actions live in the detail drawer, never on the card.
+/// One memory as an archival index card: a serif title, a short preview (or a table, a
+/// picture, a link header), a warm-stone waveform for voice notes and a quiet timestamp. A
+/// hairline border and nothing else. Actions live in the detail drawer, never on a resting
+/// card.
+///
+/// The card watches only its own [CardViewModel], so one changed memory rebuilds one card.
 ///
 /// Decay is visual only (GR-03). A card that has not been touched for days gathers mist
 /// in its margins and its text fades, never below 4.5:1 contrast. Hover, keyboard focus,
@@ -30,18 +33,14 @@ final _never = ValueNotifier<int>(0);
 /// 120 ms (instantly under reduced motion).
 class IndexCard extends ConsumerWidget {
   const IndexCard({
-    required this.card,
-    required this.now,
+    required this.cardId,
     required this.onTap,
     this.selected = false,
     this.fillHeight = false,
     super.key,
   });
 
-  final MemoryCard card;
-
-  /// The current time, for the timestamp ("Today", "Yesterday") and for decay.
-  final DateTime now;
+  final String cardId;
   final VoidCallback onTap;
 
   /// The card is open in the detail drawer.
@@ -53,20 +52,24 @@ class IndexCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final model = ref.watch(cardViewModelProvider(cardId));
+    if (model == null) return const SizedBox.shrink();
+    // The current time, for "Today" / "Yesterday" and for decay.
+    final now = ref.watch(nowProvider);
     final lantern = LanternScope.maybeOf(context);
     final reduced = ref.watch(motionPolicyProvider).isReduced;
-    final decayed = Decay.ofCard(card, now: now);
+    final decayed = model.prominenceAt(now);
 
     return ReadingBand(
       builder: (context, inBand) => ListenableBuilder(
         listenable: lantern ?? _never,
         builder: (context, _) {
-          final pressLit = lantern?.pressedCardId == card.id;
+          final pressLit = lantern?.pressedCardId == cardId;
           return Pressable(
             onTap: onTap,
-            onLongPress: lantern == null ? null : () => lantern.pressCard(card.id),
+            onLongPress: lantern == null ? null : () => lantern.pressCard(cardId),
             radius: VesperMetrics.radiusCard,
-            semanticLabel: '${cardTitle(card)}. ${quietTimestamp(card.createdAt, now: now)}',
+            semanticLabel: '${model.title}. ${quietTimestamp(model.createdAt, now: now)}',
             selected: selected,
             builder: (context, state) {
               final lit = state.hovered || state.focused || selected || inBand || pressLit;
@@ -75,7 +78,7 @@ class IndexCard extends ConsumerWidget {
                 duration: reduced ? Duration.zero : VesperMetrics.micro,
                 curve: VesperMetrics.microCurve,
                 builder: (context, prominence, _) => _CardBody(
-                  card: card,
+                  model: model,
                   now: now,
                   prominence: prominence,
                   raised: state.hovered || selected,
@@ -92,14 +95,14 @@ class IndexCard extends ConsumerWidget {
 
 class _CardBody extends StatelessWidget {
   const _CardBody({
-    required this.card,
+    required this.model,
     required this.now,
     required this.prominence,
     required this.raised,
     required this.fillHeight,
   });
 
-  final MemoryCard card;
+  final CardViewModel model;
   final DateTime now;
   final double prominence;
   final bool raised;
@@ -108,37 +111,39 @@ class _CardBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final type = VesperTypography.of(context);
-    final padding = Breakpoint.of(context).isCompact
-        ? VesperMetrics.cardPaddingCompact
-        : VesperMetrics.cardPaddingWide;
-    final excerpt = cardExcerpt(card);
-    final voice = isVoiceCard(card);
-    final mistedCaption = mistedStyle(type.caption, TextRole.secondary, prominence);
-    final marker = cardMarker(card);
+    final compact = Breakpoint.of(context).isCompact;
+    final padding = compact ? VesperMetrics.cardPaddingCompact : VesperMetrics.cardPaddingWide;
+    final excerpt = model.excerpt;
+    final marker = model.marker;
+    final link = model.link;
+    final imageId = model.imageMediaId;
+    final voice = model.voice;
+    final table = model.table;
+    final muted = mistedColor(VesperColors.textSecondary, TextRole.secondary, prominence);
+
     final timestamp = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(quietTimestamp(card.createdAt, now: now), style: mistedCaption),
+        Text(
+          quietTimestamp(model.createdAt, now: now),
+          style: mistedStyle(type.caption, TextRole.secondary, prominence),
+        ),
         if (marker != null) ...[
           const SizedBox(width: VesperMetrics.s3),
-          Icon(
-            marker,
-            size: VesperMetrics.iconSmall,
-            color: mistedColor(VesperColors.textSecondary, TextRole.secondary, prominence),
-          ),
+          Icon(marker, size: VesperMetrics.iconSmall, color: muted),
         ],
-        if (isDivining(card)) ...[const SizedBox(width: VesperMetrics.s3), const DiviningLine()],
-        if (hasFailedSteps(card)) ...[
+        if (model.divining) ...[const SizedBox(width: VesperMetrics.s3), const DiviningLine()],
+        if (model.canRetry && !model.divining) ...[
           const SizedBox(width: VesperMetrics.s2),
-          RetryMark(
-            cardId: card.id,
-            color: mistedColor(VesperColors.textSecondary, TextRole.secondary, prominence),
-          ),
+          RetryMark(cardId: model.id, color: muted),
         ],
       ],
     );
     // The hairline fades with the mist, to half its strength at the floor.
     final strength = 1 - 0.5 * Decay.mistIntensity(prominence);
+
+    // A table replaces the text preview; everything else keeps the two-line preview.
+    final showExcerpt = excerpt.isNotEmpty && table == null;
 
     return AnimatedContainer(
       duration: VesperMetrics.micro,
@@ -152,7 +157,7 @@ class _CardBody extends StatelessWidget {
       ),
       child: MistVeil(
         prominence: prominence,
-        seed: card.id,
+        seed: model.id,
         child: Padding(
           padding: EdgeInsets.all(padding),
           child: Column(
@@ -160,37 +165,35 @@ class _CardBody extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                cardTitle(card),
+                model.title,
                 style: mistedStyle(type.cardTitle, TextRole.primary, prominence),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              if (excerpt.isNotEmpty) ...[
+              if (link != null) ...[
+                const SizedBox(height: VesperMetrics.s2),
+                CardLinkHeader(link: link, headline: model.title, prominence: prominence),
+              ],
+              if (imageId != null) ...[
+                const SizedBox(height: VesperMetrics.s3),
+                CardImageThumbnail(mediaId: imageId, prominence: prominence),
+              ],
+              if (table != null) ...[
+                const SizedBox(height: VesperMetrics.s3),
+                CardTablePreview(preview: table, prominence: prominence),
+              ],
+              if (showExcerpt) ...[
                 const SizedBox(height: VesperMetrics.s3),
                 Text(
                   excerpt,
                   style: mistedStyle(type.body, TextRole.secondary, prominence),
-                  maxLines: 3,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ],
-              if (voice) ...[
-                const SizedBox(height: VesperMetrics.s4),
-                Row(
-                  children: [
-                    Icon(
-                      VesperIcons.voice,
-                      size: VesperMetrics.iconSmall,
-                      color: mistedColor(
-                        VesperColors.textSecondary,
-                        TextRole.secondary,
-                        prominence,
-                      ),
-                    ),
-                    const SizedBox(width: VesperMetrics.s2),
-                    Flexible(child: WaveformBars(heights: waveformHeights(card.id))),
-                  ],
-                ),
+              if (voice != null) ...[
+                const SizedBox(height: VesperMetrics.s2),
+                MiniEvp(cardId: model.id, voice: voice, prominence: prominence),
               ],
               if (fillHeight)
                 Expanded(

@@ -164,8 +164,15 @@ class OutboxWorker {
   /// The retry icon (Requirement 7.4): re-queues only the card's failed steps.
   Future<bool> retryFailed(String cardId) async {
     final card = await cards.get(cardId);
-    if (card == null || card.digestion.failedSteps.isEmpty) return false;
-    final queued = await outbox.requeue(cardId, card.digestion.failedSteps);
+    if (card == null) return false;
+    // A card whose whole digestion failed has no step list: run every step again.
+    final steps = card.digestion.failedSteps.isNotEmpty
+        ? card.digestion.failedSteps
+        : (card.digestion.status == DigestionStatus.failed
+              ? CardRepository.stepsFor(card.modalities)
+              : const <DigestStep>[]);
+    if (steps.isEmpty) return false;
+    final queued = await outbox.requeue(cardId, steps);
     if (!queued) return false;
     // Back to "Divining..." while it runs; the crew fields already on the card stay.
     await cards.writeDerived(

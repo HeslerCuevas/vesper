@@ -4,14 +4,14 @@ Target window: **Nov 28 – Nov 29, 2026** (in parallel with spec 04 search). De
 spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed to
 `develop`.
 
-- [ ] 1. Full Index Card anatomy
-  - [ ] 1.1 `CardViewModel` + selector providers (per-card rebuilds)
+- [x] 1. Full Index Card anatomy
+  - [x] 1.1 `CardViewModel` + selector providers (per-card rebuilds)
     - _Requirements: 1.1_
-  - [ ] 1.2 Card body variants: text preview, table preview, thumbnail, link header (favicon/domain/title), `MiniEvp`
+  - [x] 1.2 Card body variants: text preview, table preview, thumbnail, link header (favicon/domain/title), `MiniEvp`
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
-  - [ ] 1.3 Failed and partial digestion state with the retry icon
+  - [x] 1.3 Failed and partial digestion state with the retry icon
     - _Requirements: 1.5_
-  - [ ] 1.4 Widget and golden tests per modality and state
+  - [x] 1.4 Widget and golden tests per modality and state
     - _Requirements: 1.1–1.5_
 
 - [ ] 2. Inspection view

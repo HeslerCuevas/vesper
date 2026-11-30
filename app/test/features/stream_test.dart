@@ -11,6 +11,7 @@ import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/features/capture/capture_widgets.dart';
+import 'package:vesper/features/stream/card_bodies.dart';
 import 'package:vesper/features/stream/card_detail_screen.dart';
 import 'package:vesper/features/stream/detail_drawer.dart';
 import 'package:vesper/features/stream/index_card.dart';
@@ -172,7 +173,7 @@ void main() {
       expect(rain, findsOneWidget);
       expect(find.descendant(of: rain, matching: find.byType(Chip)), findsNothing);
       expect(find.descendant(of: rain, matching: find.byType(Switch)), findsNothing);
-      expect(find.descendant(of: rain, matching: find.byType(WaveformBars)), findsNothing);
+      expect(find.descendant(of: rain, matching: find.byType(MiniEvp)), findsNothing);
     });
 
     stream('a long title and excerpt are truncated, not overflowed', (tester) async {
@@ -190,7 +191,8 @@ void main() {
       await _pumpStream(tester);
       await _openAll(tester);
       final voice = find.widgetWithText(IndexCard, 'Voice note');
-      expect(find.descendant(of: voice, matching: find.byType(WaveformBars)), findsOneWidget);
+      expect(find.descendant(of: voice, matching: find.byType(MiniEvp)), findsOneWidget);
+      expect(find.descendant(of: voice, matching: find.byType(CustomPaint)), findsWidgets);
       expect(find.text('Yesterday, 6:18 PM'), findsOneWidget);
     });
 
