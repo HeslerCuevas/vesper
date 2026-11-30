@@ -6,6 +6,7 @@ import '../data/digest/digest_applier.dart';
 import '../data/digest/local_digest.dart';
 import '../data/digest/outbox_repository.dart';
 import '../data/digest/outbox_worker.dart';
+import '../data/dossiers/dossier_service.dart';
 import '../data/threads/contradiction_ingest.dart';
 import '../data/threads/memory_connector.dart';
 import '../data/threads/thread_weaver.dart';
@@ -31,6 +32,11 @@ final localDigestProvider = Provider<LocalDigest>(
   (ref) => LocalDigest(ref.watch(cardRepositoryProvider)),
 );
 
+/// People Dossiers: built after every digestion, renamed and merged by the user.
+final dossierServiceProvider = Provider<DossierService>(
+  (ref) => DossierService(ref.watch(databaseProvider)),
+);
+
 /// Threads, contradictions and dossiers, grown from every digested card (spec 04, tasks 6 to 8).
 final memoryConnectorProvider = Provider<MemoryConnector>(
   (ref) => MemoryConnector(
@@ -39,6 +45,7 @@ final memoryConnectorProvider = Provider<MemoryConnector>(
       ref.watch(databaseProvider),
       ref.watch(cardRepositoryProvider),
     ),
+    dossiers: ref.watch(dossierServiceProvider),
   ),
 );
 

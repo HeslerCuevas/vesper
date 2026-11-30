@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/digest/digest_applier.dart';
+import 'package:vesper/data/dossiers/dossier_service.dart';
 import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/data/threads/contradiction_ingest.dart';
 import 'package:vesper/data/threads/memory_connector.dart';
@@ -211,6 +212,7 @@ void main() {
         onOracle: MemoryConnector(
           weaver: weaver,
           contradictions: ContradictionIngest(db, cards),
+          dossiers: DossierService(db),
         ).onOracle,
       );
       final outcome = await applier.apply(
@@ -239,6 +241,7 @@ void main() {
         onOracle: MemoryConnector(
           weaver: weaver,
           contradictions: ContradictionIngest(db, cards),
+          dossiers: DossierService(db),
         ).onOracle,
       );
       DigestResult result(String why) => DigestResult(
@@ -267,6 +270,7 @@ void main() {
         onOracle: MemoryConnector(
           weaver: _BrokenWeaver(db),
           contradictions: ContradictionIngest(db, cards),
+          dossiers: DossierService(db),
           log: logged.add,
         ).onOracle,
       );

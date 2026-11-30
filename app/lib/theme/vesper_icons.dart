@@ -93,4 +93,12 @@ abstract final class VesperIcons {
 
   /// The citation and answer mark (spec 04, task 5).
   static const IconData quote = LucideIcons300.quote;
+
+  // People Dossiers (spec 04, task 8): what a person shared, and the optional rename and merge.
+  static const IconData recommendBook = LucideIcons300.bookMarked;
+  static const IconData recommendTool = LucideIcons300.wrench;
+  static const IconData recommendPlace = LucideIcons300.mapPin;
+  static const IconData recommendOrganization = LucideIcons300.building2;
+  static const IconData renamePerson = LucideIcons300.userPen;
+  static const IconData mergePeople = LucideIcons300.merge;
 }

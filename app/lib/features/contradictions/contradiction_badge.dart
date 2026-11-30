@@ -66,16 +66,32 @@ class _ContradictionBadgeState extends ConsumerState<ContradictionBadge> {
     }
   }
 
+  /// Decides where the ghost goes, from the room inside the overlay it will be drawn in (on a wide
+  /// layout that is the column left of the inspection pane, not the whole window): beside the card
+  /// when it fits, else below it. Below, it is pushed sideways just enough to stay inside.
   void _chooseSide() {
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
-    final compact = Breakpoint.of(context).isCompact;
+    final overlay = Overlay.maybeOf(context)?.context.findRenderObject();
     final screen = MediaQuery.sizeOf(context);
-    final right = box.localToGlobal(Offset(box.size.width, 0)).dx;
-    final room = screen.width - right - VesperMetrics.s4;
-    _below = compact || room < ContradictionBadge.ghostWidth + VesperMetrics.s6;
+    var left = 0.0;
+    var right = screen.width;
+    if (overlay is RenderBox && overlay.hasSize) {
+      left = overlay.localToGlobal(Offset.zero).dx;
+      right = overlay.localToGlobal(Offset(overlay.size.width, 0)).dx;
+    }
+    final badgeRight = box.localToGlobal(Offset(box.size.width, 0)).dx;
+    final margin = VesperMetrics.s4;
+    _width = math.min(ContradictionBadge.ghostWidth, right - left - 2 * margin);
+    final room = right - badgeRight - margin;
+    final compact = Breakpoint.of(context).isCompact;
+    _below = compact || room < _width + VesperMetrics.s6;
+    // Below, the ghost's right edge sits under the badge; slide it right if that leaves the overlay.
+    _shift = _below ? math.max(0.0, left + margin - (badgeRight - _width)) : 0;
   }
 
+  double _width = ContradictionBadge.ghostWidth;
+  double _shift = 0;
   void _close() {
     _closeTimer?.cancel();
     _pinned = false;
@@ -106,7 +122,7 @@ class _ContradictionBadgeState extends ConsumerState<ContradictionBadge> {
         targetAnchor: Alignment.bottomRight,
         followerAnchor: _below ? Alignment.topRight : Alignment.bottomLeft,
         offset: _below
-            ? const Offset(0, VesperMetrics.s3)
+            ? Offset(_shift, VesperMetrics.s3)
             : const Offset(VesperMetrics.s6, VesperMetrics.s2),
         child: Align(
           alignment: _below ? Alignment.topRight : Alignment.bottomLeft,
@@ -131,12 +147,7 @@ class _ContradictionBadgeState extends ConsumerState<ContradictionBadge> {
                   return KeyEventResult.ignored;
                 },
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: math.min(
-                      ContradictionBadge.ghostWidth,
-                      MediaQuery.sizeOf(context).width - 2 * VesperMetrics.s4,
-                    ),
-                  ),
+                  constraints: BoxConstraints(maxWidth: _width),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.end,

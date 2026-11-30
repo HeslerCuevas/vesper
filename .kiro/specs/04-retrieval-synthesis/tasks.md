@@ -64,12 +64,12 @@ task ends with a commit pushed to `develop`.
   - [x] 7.3 Dismiss / Resolve actions (no deletion), plus the Contradiction Alerts section in the inspection view
     - _Requirements: 10.4, 10.5_
 
-- [ ] 8. People Dossiers
-  - [ ] 8.1 `DossierBuilder` (normalize, alias match, ≥ 2 mentions, traits with sources, open items join)
+- [x] 8. People Dossiers
+  - [x] 8.1 `DossierBuilder` (normalize, alias match, ≥ 2 mentions, traits with sources, open items join)
     - _Requirements: 12.1, 12.2_
-  - [ ] 8.2 Dossiers section (wax-sealed cards, recency sort) and dossier detail (traits, recommendations, open items, chronological feed)
+  - [x] 8.2 Dossiers section (wax-sealed cards, recency sort) and dossier detail (traits, recommendations, open items, chronological feed)
     - _Requirements: 12.2, 12.3_
-  - [ ] 8.3 Optional rename/merge
+  - [x] 8.3 Optional rename/merge
     - _Requirements: 12.4_
 
 - [ ] 9. The Astral Sea

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:vesper_core/vesper_core.dart';
 
+import '../dossiers/dossier_service.dart';
 import 'contradiction_ingest.dart';
 import 'thread_weaver.dart';
 
@@ -16,18 +17,21 @@ class MemoryConnector {
   MemoryConnector({
     required this.weaver,
     required this.contradictions,
+    required this.dossiers,
     void Function(String message)? log,
   }) : _log = log ?? ((m) => debugPrint('connector: $m'));
 
   final ThreadWeaver weaver;
   final ContradictionIngest contradictions;
+  final DossierService dossiers;
   final void Function(String message) _log;
 
   /// Matches `DigestApplier.onOracle`. [oracle] is empty when the Oracle did not answer, and the
-  /// cosine and entity links still apply.
+  /// cosine and entity links and the dossiers still apply.
   Future<void> onOracle(MemoryCard card, OracleResult oracle) async {
     await _stage('threads', () => weaver.weave(card, oracle));
     await _stage('contradictions', () => contradictions.apply(card, oracle));
+    await _stage('dossiers', () => dossiers.rebuild(card, oracle));
   }
 
   Future<void> _stage(String name, Future<Object?> Function() body) async {

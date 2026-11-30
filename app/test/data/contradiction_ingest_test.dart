@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/digest/digest_applier.dart';
+import 'package:vesper/data/dossiers/dossier_service.dart';
 import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/data/threads/contradiction_ingest.dart';
 import 'package:vesper/data/threads/memory_connector.dart';
@@ -231,7 +232,11 @@ void main() {
       final applier = DigestApplier(
         db: db,
         cards: cards,
-        onOracle: MemoryConnector(weaver: ThreadWeaver(db), contradictions: ingest).onOracle,
+        onOracle: MemoryConnector(
+          weaver: ThreadWeaver(db),
+          contradictions: ingest,
+          dossiers: DossierService(db),
+        ).onOracle,
       );
       await applier.apply(
         DigestResult(

@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/dossiers/dossier_detail_screen.dart';
+import '../features/dossiers/dossiers_screen.dart';
 import '../features/inspection/card_detail_screen.dart';
 import '../features/placeholders/placeholder_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -54,10 +56,13 @@ GoRouter buildRouter({String initialLocation = '/stream'}) => GoRouter(
           routes: [
             GoRoute(
               path: VesperSections.dossiers.path,
-              builder: (c, s) => const PlaceholderScreen(
-                title: 'People Dossiers',
-                line: 'What you know about the people in your memories will gather here.',
-              ),
+              builder: (c, s) => const DossiersScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (c, s) => DossierDetailScreen(dossierId: s.pathParameters['id']!),
+                ),
+              ],
             ),
           ],
         ),

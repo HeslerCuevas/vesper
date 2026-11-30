@@ -7,6 +7,8 @@ import '../connections/connected_memory_tile.dart';
 import '../connections/connection_providers.dart';
 import '../contradictions/contradiction_ghost.dart';
 import '../contradictions/contradiction_providers.dart';
+import '../dossiers/dossier_providers.dart';
+import '../dossiers/linked_dossier_tile.dart';
 import 'inspection_widgets.dart';
 
 // The three parts of the inspection view that spec 04 (retrieval and synthesis) fills in:
@@ -108,8 +110,22 @@ class DossiersSlot extends ConsumerWidget {
   final String cardId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      const _Slot(title: 'People', empty: 'No one is mentioned here yet.');
+  Widget build(BuildContext context, WidgetRef ref) {
+    final people = ref.watch(dossiersOfCardProvider(cardId));
+    if (people.isEmpty) {
+      return const _Slot(title: 'People', empty: 'No one is mentioned here yet.');
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: VesperMetrics.s4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const InspectionHeading('People'),
+          for (final e in people) LinkedDossierTile(key: ValueKey(e.dossier.id), entry: e),
+        ],
+      ),
+    );
+  }
 }
 
 class _Slot extends StatelessWidget {

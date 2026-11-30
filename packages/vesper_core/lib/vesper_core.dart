@@ -17,6 +17,7 @@ export 'src/digest/chronomancer_validation.dart';
 export 'src/digest/table_validation.dart';
 export 'src/expiry/expiry.dart';
 export 'src/graph/contradictions.dart';
+export 'src/graph/dossier_builder.dart';
 export 'src/graph/thread_graph.dart';
 export 'src/graph/thread_planner.dart';
 export 'src/media/media_mime.dart';
