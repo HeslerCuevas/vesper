@@ -49,6 +49,9 @@ abstract final class VesperIcons {
   static const IconData openOriginal = LucideIcons300.externalLink;
   static const IconData download = LucideIcons300.download;
 
+  /// The date control of a to-do.
+  static const IconData dueDate = LucideIcons300.calendarDays;
+
   /// Pinning keeps a memory crisp. It replaces "archive": nothing in Vesper is
   /// archived away (GR-03).
   static const IconData pin = LucideIcons300.pin;

@@ -17,6 +17,18 @@ const _months = [
   'Dec',
 ];
 
+/// 8:12 PM for a local time.
+String clockTime(DateTime local) => _clock(local);
+
+/// The full weekday name of a local date (Monday).
+String weekdayName(DateTime local) => _weekdays[local.weekday - 1];
+
+/// Nov 24, with the year (Nov 24, 2027) when it is not [now]'s year.
+String monthDay(DateTime local, {required DateTime now}) {
+  final date = '${_months[local.month - 1]} ${local.day}';
+  return local.year == now.toLocal().year ? date : '$date, ${local.year}';
+}
+
 String _clock(DateTime local) {
   final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
   final minute = local.minute.toString().padLeft(2, '0');

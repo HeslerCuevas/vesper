@@ -83,6 +83,21 @@ abstract final class VesperTheme {
         ),
         textStyle: type.caption.copyWith(color: VesperColors.textPrimary),
       ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: VesperColors.elevated,
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
+          side: hairline,
+        ),
+        textStyle: type.label,
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: VesperColors.surface,
+        surfaceTintColor: const Color(0x00000000),
+        elevation: 0,
+        shape: cardShape,
+      ),
       focusColor: VesperColors.accent.withValues(alpha: 0.2),
       hoverColor: VesperColors.elevated,
       splashFactory: NoSplash.splashFactory,

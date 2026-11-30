@@ -1,0 +1,389 @@
+import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:vesper_core/vesper_core.dart';
+
+import '../../app/motion.dart';
+import '../../app/providers.dart';
+import '../../fx/mist_text.dart';
+import '../../theme/pressable.dart';
+import '../../theme/vesper_colors.dart';
+import '../../theme/vesper_icons.dart';
+import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_typography.dart';
+import '../inspection/inspection_widgets.dart';
+import 'action_providers.dart';
+import 'action_text.dart';
+
+// The controls for a card's tasks (spec 03, task 4.1): `Mark done`, a date control that
+// offers `+1 day`, `+1 week` and "Pick date", `Dismiss`, `+N more` and a five second `Undo`.
+// They live in the inspection drawer and appear on a card on hover or focus. A resting card
+// never carries them (design system: no rows of pills).
+
+/// A small outlined control, 28 dp tall: hairline border, no fill until hovered.
+class ActionControlButton extends StatelessWidget {
+  const ActionControlButton({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.semanticLabel,
+    super.key,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final IconData? icon;
+  final String? semanticLabel;
+
+  static const double height = 28;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = VesperTypography.of(context);
+    return Pressable(
+      onTap: onPressed,
+      semanticLabel: semanticLabel ?? label,
+      builder: (context, state) => AnimatedContainer(
+        duration: VesperMetrics.micro,
+        height: height,
+        padding: const EdgeInsets.symmetric(horizontal: VesperMetrics.s3),
+        decoration: BoxDecoration(
+          color: state.hovered ? VesperColors.canvas : null,
+          borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
+          border: Border.all(color: VesperColors.hairline),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              Icon(icon, size: 14, color: VesperColors.textPrimary),
+              const SizedBox(width: VesperMetrics.s1 + 2),
+            ],
+            Text(label, style: type.label.copyWith(fontSize: 12, fontWeight: FontWeight.w500)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+enum _Reschedule { plusDay, plusWeek, pickDate }
+
+/// The date control of an item: its due date as a word ("Tomorrow"), opening a compact menu
+/// with `+1 day`, `+1 week` and "Pick date". Nothing in it is required.
+class DueDateControl extends ConsumerWidget {
+  const DueDateControl({required this.item, super.key});
+
+  final ActionItem item;
+
+  Future<void> _open(BuildContext context, WidgetRef ref) async {
+    final box = context.findRenderObject();
+    final overlay = Overlay.of(context).context.findRenderObject();
+    if (box is! RenderBox || overlay is! RenderBox) return;
+    final position = RelativeRect.fromRect(
+      box.localToGlobal(Offset.zero, ancestor: overlay) & box.size,
+      Offset.zero & overlay.size,
+    );
+    final pick = await showMenu<_Reschedule>(
+      context: context,
+      position: position,
+      items: const [
+        PopupMenuItem(value: _Reschedule.plusDay, child: Text('+1 day')),
+        PopupMenuItem(value: _Reschedule.plusWeek, child: Text('+1 week')),
+        PopupMenuItem(value: _Reschedule.pickDate, child: Text('Pick date')),
+      ],
+    );
+    if (pick == null || !context.mounted) return;
+    final controller = ref.read(actionItemsControllerProvider.notifier);
+    final now = clock.now();
+    switch (pick) {
+      case _Reschedule.plusDay:
+        await controller.reschedule(
+          item,
+          ActionDates.plusDays(item.dueDate, item.dueGranularity, 1, now: now),
+        );
+      case _Reschedule.plusWeek:
+        await controller.reschedule(
+          item,
+          ActionDates.plusDays(item.dueDate, item.dueGranularity, 7, now: now),
+        );
+      case _Reschedule.pickDate:
+        final today = DateTime(now.toLocal().year, now.toLocal().month, now.toLocal().day);
+        final due = item.dueDate?.toLocal();
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: due != null && !due.isBefore(today) ? due : today,
+          firstDate: today,
+          lastDate: DateTime(today.year + 5, today.month, today.day),
+        );
+        if (picked != null) {
+          await controller.reschedule(
+            item,
+            ActionDates.onDay(picked, item.dueDate, item.dueGranularity),
+          );
+        }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(nowProvider);
+    final label = dateControlLabel(item.dueDate, item.dueGranularity, now: now);
+    // The button needs its own context to anchor the menu.
+    return Builder(
+      builder: (anchor) => ActionControlButton(
+        label: label,
+        icon: VesperIcons.dueDate,
+        semanticLabel: 'Change the date of ${item.title}. Now: $label',
+        onPressed: () => _open(anchor, ref),
+      ),
+    );
+  }
+}
+
+/// `Undo`, offered for the five seconds after a change. It takes itself away when the time
+/// is up, without a timer: an animation counts the remaining time down.
+class UndoControl extends ConsumerStatefulWidget {
+  const UndoControl({required this.row, super.key});
+
+  final ActionRow row;
+
+  @override
+  ConsumerState<UndoControl> createState() => _UndoControlState();
+}
+
+class _UndoControlState extends ConsumerState<UndoControl> with SingleTickerProviderStateMixin {
+  late final AnimationController _countdown;
+
+  @override
+  void initState() {
+    super.initState();
+    final left = widget.row.overlay?.undoUntil.difference(clock.now()) ?? Duration.zero;
+    _countdown =
+        AnimationController(
+          vsync: this,
+          duration: left > Duration.zero ? left : const Duration(milliseconds: 1),
+        )..addStatusListener((status) {
+          if (status == AnimationStatus.completed && mounted) setState(() {});
+        });
+    if (left > Duration.zero) _countdown.forward();
+  }
+
+  @override
+  void dispose() {
+    _countdown.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.row.canUndo(clock.now())) return const SizedBox.shrink();
+    final item = widget.row.item;
+    return ActionControlButton(
+      label: 'Undo',
+      semanticLabel: 'Undo for ${item.title}',
+      onPressed: () => ref.read(actionItemsControllerProvider.notifier).undo(item.id),
+    );
+  }
+}
+
+/// The controls of one item: `Mark done`, the date control and `Dismiss`, or `Undo` while a
+/// change can still be taken back.
+class ActionItemControls extends ConsumerWidget {
+  const ActionItemControls({required this.row, super.key});
+
+  final ActionRow row;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final controller = ref.read(actionItemsControllerProvider.notifier);
+    final item = row.item;
+    if (!row.isOpen) return UndoControl(row: row);
+    return Wrap(
+      spacing: VesperMetrics.s2,
+      runSpacing: VesperMetrics.s2,
+      children: [
+        ActionControlButton(
+          label: 'Mark done',
+          semanticLabel: 'Mark done: ${item.title}',
+          onPressed: () => controller.markDone(item),
+        ),
+        DueDateControl(item: item),
+        ActionControlButton(
+          label: 'Dismiss',
+          semanticLabel: 'Dismiss: ${item.title}',
+          onPressed: () => controller.dismiss(item),
+        ),
+      ],
+    );
+  }
+}
+
+/// A done item as a struck-through line.
+TextStyle struck(TextStyle base) => base.copyWith(
+  decoration: TextDecoration.lineThrough,
+  decorationColor: VesperColors.textSecondary,
+  color: VesperColors.textSecondary,
+);
+
+/// The drawer's "To do": up to two items with their controls, then `+N more`.
+class ActionItemsSection extends ConsumerStatefulWidget {
+  const ActionItemsSection({required this.cardId, super.key});
+
+  final String cardId;
+
+  static const shownAtFirst = 2;
+
+  @override
+  ConsumerState<ActionItemsSection> createState() => _ActionItemsSectionState();
+}
+
+class _ActionItemsSectionState extends ConsumerState<ActionItemsSection> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final now = ref.watch(nowProvider);
+    final rows = [
+      for (final row in ref.watch(cardActionRowsProvider(widget.cardId)))
+        if (row.visibleAt(now)) row,
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final type = VesperTypography.of(context);
+    final shown = _all ? rows : rows.take(ActionItemsSection.shownAtFirst).toList();
+    final more = rows.length - shown.length;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: VesperMetrics.s5),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const InspectionHeading('To do'),
+          for (final row in shown) ...[
+            _ItemTile(row: row, now: now, type: type),
+            const SizedBox(height: VesperMetrics.s4),
+          ],
+          if (more > 0)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: ActionControlButton(
+                label: '+$more more',
+                semanticLabel: 'Show $more more to-dos',
+                onPressed: () => setState(() => _all = true),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemTile extends StatelessWidget {
+  const _ItemTile({required this.row, required this.now, required this.type});
+
+  final ActionRow row;
+  final DateTime now;
+  final VesperTypography type;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = row.item;
+    final done = !row.isOpen;
+    final base = type.bodyLarge.copyWith(fontSize: 15);
+    final status = row.isDone
+        ? 'Done'
+        : row.isDismissed
+        ? 'Dismissed'
+        : dueSentence(item.dueDate, item.dueGranularity, now: now);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(item.title, style: done ? struck(base) : base),
+        const SizedBox(height: VesperMetrics.s1),
+        Text(status, style: type.caption),
+        if (row.isOpen || row.canUndo(now)) ...[
+          const SizedBox(height: VesperMetrics.s2),
+          ActionItemControls(row: row),
+        ],
+      ],
+    );
+  }
+}
+
+/// The strip under a card's preview. At rest it is the one quiet line about the card's open
+/// task or its expiry; while the card is hovered or has keyboard focus it becomes the
+/// controls for its first open task, with `+N more` when there are others. It keeps a fixed
+/// height so the stream never shifts when it appears.
+class CardActionSlot extends ConsumerWidget {
+  const CardActionSlot({
+    required this.cardId,
+    required this.showControls,
+    required this.prominence,
+    super.key,
+  });
+
+  final String cardId;
+  final bool showControls;
+  final double prominence;
+
+  static const double height = 28;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final now = ref.watch(nowProvider);
+    final rows = ref.watch(cardActionRowsProvider(cardId));
+    final note = ref.watch(cardNoteProvider(cardId));
+    final open = rows.where((r) => r.isOpen).toList();
+    final undoable = open.isEmpty ? rows.firstWhereOrNull((r) => r.canUndo(now)) : null;
+    final first = open.firstOrNull ?? undoable;
+    if (note == null && first == null) return const SizedBox.shrink();
+
+    final type = VesperTypography.of(context);
+    final reduced = ref.watch(motionPolicyProvider).isReduced;
+    final String kind;
+    final Widget child;
+    if (showControls && first != null) {
+      kind = 'controls';
+      child = FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (first.isOpen) ...[
+              ActionItemControls(row: first),
+              if (open.length > 1) ...[
+                const SizedBox(width: VesperMetrics.s3),
+                Text('+${open.length - 1} more', style: type.caption),
+              ],
+            ] else ...[
+              Text(first.item.title, style: struck(type.caption)),
+              const SizedBox(width: VesperMetrics.s3),
+              UndoControl(row: first),
+            ],
+          ],
+        ),
+      );
+    } else if (note != null) {
+      kind = 'note';
+      child = Text(
+        note,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: mistedStyle(type.caption, TextRole.secondary, prominence),
+      );
+    } else {
+      kind = 'empty';
+      child = const SizedBox.shrink();
+    }
+    return SizedBox(
+      height: height,
+      child: AnimatedSwitcher(
+        duration: reduced ? Duration.zero : VesperMetrics.micro,
+        layoutBuilder: (current, previous) =>
+            Stack(alignment: Alignment.centerLeft, children: [...previous, ?current]),
+        child: Align(alignment: Alignment.centerLeft, key: ValueKey(kind), child: child),
+      ),
+    );
+  }
+}

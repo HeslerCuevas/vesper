@@ -38,10 +38,10 @@ spec 01 and spec 02 tasks 3 and 6. Each top-level task ends with a commit pushed
   - [x] 3.5 Transcript list with live highlight and tap-to-seek; `openAt(cardId, seconds)` API
     - _Requirements: 7.4, 7.5_
 
-- [ ] 4. Action item controls (UI side)
-  - [ ] 4.1 Controls for up to 2 items + "+N more" in the drawer and on card hover/focus (resting cards keep one quiet inline line), date picker (`+1 day`, `+1 week`, "Pick date"), 5 s Undo
+- [x] 4. Action item controls (UI side)
+  - [x] 4.1 Controls for up to 2 items + "+N more" in the drawer and on card hover/focus (resting cards keep one quiet inline line), date picker (`+1 day`, `+1 week`, "Pick date"), 5 s Undo
     - _Requirements: 3.1, 3.3, 3.4_
-  - [ ] 4.2 Wire chips to `ActionItemReducer` commands (implemented in spec 05 task 1; stub the interface first)
+  - [x] 4.2 Wire chips to `ActionItemReducer` commands (implemented in spec 05 task 1; stub the interface first)
     - _Requirements: 3.2_
 
 - [ ] 5. Urgency and Cursed Embers

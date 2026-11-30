@@ -12,6 +12,7 @@ import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import '../actions/action_controls.dart';
 import 'card_bodies.dart';
 import 'card_view_model.dart';
 import 'divining_line.dart';
@@ -82,6 +83,7 @@ class IndexCard extends ConsumerWidget {
                   now: now,
                   prominence: prominence,
                   raised: state.hovered || selected,
+                  showControls: state.hovered || state.focused,
                   fillHeight: fillHeight,
                 ),
               );
@@ -99,6 +101,7 @@ class _CardBody extends StatelessWidget {
     required this.now,
     required this.prominence,
     required this.raised,
+    required this.showControls,
     required this.fillHeight,
   });
 
@@ -106,6 +109,9 @@ class _CardBody extends StatelessWidget {
   final DateTime now;
   final double prominence;
   final bool raised;
+
+  /// Hovered or keyboard focused: the card's task controls replace its quiet note.
+  final bool showControls;
   final bool fillHeight;
 
   @override
@@ -195,6 +201,7 @@ class _CardBody extends StatelessWidget {
                 const SizedBox(height: VesperMetrics.s2),
                 MiniEvp(cardId: model.id, voice: voice, prominence: prominence),
               ],
+              CardActionSlot(cardId: model.id, showControls: showControls, prominence: prominence),
               if (fillHeight)
                 Expanded(
                   child: Padding(

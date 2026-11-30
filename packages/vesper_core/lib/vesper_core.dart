@@ -4,6 +4,7 @@
 /// property-tested with `dart test` and reused by the vesper-vault MCP server.
 library;
 
+export 'src/actions/reschedule.dart';
 export 'src/audio/peak_envelope.dart';
 export 'src/decay/decay.dart';
 export 'src/design/contrast.dart';

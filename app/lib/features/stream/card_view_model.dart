@@ -83,6 +83,7 @@ class CardViewModel {
     required this.isPinned,
     required this.divining,
     required this.canRetry,
+    this.expiresAt,
     this.marker,
     this.table,
     this.imageMediaId,
@@ -104,6 +105,7 @@ class CardViewModel {
       isPinned: card.isPinned,
       divining: isDivining(card),
       canRetry: offersRetry(card),
+      expiresAt: card.expiresAt,
       marker: cardMarker(card),
       table: table == null || table.headers.isEmpty ? null : TablePreview.of(table),
       imageMediaId: card.rawInputs
@@ -140,6 +142,9 @@ class CardViewModel {
   /// Some steps (or the whole digestion) failed: the card shows the subtle retry icon.
   final bool canRetry;
 
+  /// When the card dissolves, or null for a permanent one (GR-03).
+  final DateTime? expiresAt;
+
   /// The one restrained mark a table or combo card may carry. Never a badge.
   final IconData? marker;
   final TablePreview? table;
@@ -162,6 +167,7 @@ class CardViewModel {
       other.isPinned == isPinned &&
       other.divining == divining &&
       other.canRetry == canRetry &&
+      other.expiresAt == expiresAt &&
       other.marker == marker &&
       other.table == table &&
       other.imageMediaId == imageMediaId &&
@@ -178,6 +184,7 @@ class CardViewModel {
     isPinned,
     divining,
     canRetry,
+    expiresAt,
     marker,
     table,
     imageMediaId,

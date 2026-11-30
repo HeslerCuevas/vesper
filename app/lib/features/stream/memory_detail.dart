@@ -9,6 +9,7 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import '../actions/action_controls.dart';
 import '../inspection/connection_slots.dart';
 import '../inspection/derived_section.dart';
 import '../inspection/inspection_widgets.dart';
@@ -182,6 +183,7 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                     Text(combo, style: type.caption),
                     const SizedBox(height: VesperMetrics.s3),
                   ],
+                  ActionItemsSection(cardId: card.id),
                   const InspectionHeading('As you kept it'),
                   RawSection(
                     card: card,
