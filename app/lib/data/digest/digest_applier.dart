@@ -39,9 +39,10 @@ class DigestApplier {
   final VesperDatabase db;
   final CardRepository cards;
 
-  /// Called inside the transaction with the Oracle's output (contradictions, threads,
-  /// dossier traits). Turning those into stored threads is spec 04's ThreadWeaver; until
-  /// it exists this stays null and the Oracle's output is not persisted.
+  /// Called inside the transaction, after the card is stored, with the Oracle's output
+  /// (contradictions, threads, dossier traits). It is called for every apply, with an empty
+  /// [OracleResult] when the Oracle gave nothing, because the Memory Threads and People
+  /// Dossiers also grow from the card's own embedding and entities (spec 04, tasks 6 to 8).
   final Future<void> Function(MemoryCard card, OracleResult oracle)? onOracle;
 
   /// Applies [result]. [requestedSteps] are the steps the request asked for: any of them
@@ -117,8 +118,7 @@ class DigestApplier {
       children.addAll(await _createBrainDumpChildren(merged, topics, now: now));
     }
 
-    final oracle = result.oracle;
-    if (oracle != null) await onOracle?.call(merged, oracle);
+    await onOracle?.call(merged, result.oracle ?? const OracleResult());
 
     return ApplyOutcome(failedSteps: failedSteps, childCardIds: children);
   });

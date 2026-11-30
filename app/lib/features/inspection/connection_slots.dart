@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import '../connections/connected_memory_tile.dart';
+import '../connections/connection_providers.dart';
 import 'inspection_widgets.dart';
 
 // The three parts of the inspection view that spec 04 (retrieval and synthesis) fills in:
@@ -17,10 +19,26 @@ class ConnectedMemoriesSlot extends ConsumerWidget {
   final String cardId;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => const _Slot(
-    title: 'Connected memories',
-    empty: 'Nothing here is connected to another memory yet.',
-  );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final connections = ref.watch(connectedMemoriesProvider(cardId)).value ?? const [];
+    if (connections.isEmpty) {
+      return const _Slot(
+        title: 'Connected memories',
+        empty: 'Nothing here is connected to another memory yet.',
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: VesperMetrics.s4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const InspectionHeading('Connected memories'),
+          for (final c in connections)
+            ConnectedMemoryTile(key: ValueKey(c.threadId), connection: c),
+        ],
+      ),
+    );
+  }
 }
 
 /// Contradictions against older memories (Phantom Double-Exposure).

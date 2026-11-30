@@ -48,12 +48,12 @@ task ends with a commit pushed to `develop`.
   - [x] 5.3 `AnswerCard` with `[n]` badges → scroll + pulse; hidden on failure; no follow-up input
     - _Requirements: 6.2, 6.4, 6.5_
 
-- [ ] 6. Memory Threads
-  - [ ] 6.1 `ThreadGraph` in `vesper_core` + PBT **P6** (stateful)
+- [x] 6. Memory Threads
+  - [x] 6.1 `ThreadGraph` in `vesper_core` + PBT **P6** (stateful)
     - _Requirements: 8.2_
-  - [ ] 6.2 Drift constraints (`a_id < b_id` CHECK, UNIQUE) and the `ThreadWeaver` on apply (cosine ≥ 0.78 or ≥ 2 shared entities, ≤ 5 edges, Oracle explanations)
+  - [x] 6.2 Drift constraints (`a_id < b_id` CHECK, UNIQUE) and the `ThreadWeaver` on apply (cosine ≥ 0.78 or ≥ 2 shared entities, ≤ 5 edges, Oracle explanations)
     - _Requirements: 8.1, 8.2_
-  - [ ] 6.3 Connected Memories section in the inspection view
+  - [x] 6.3 Connected Memories section in the inspection view
     - _Requirements: 8.3_
 
 - [ ] 7. Contradiction Detector + Phantom Double-Exposure

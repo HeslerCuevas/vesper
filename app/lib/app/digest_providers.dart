@@ -6,6 +6,8 @@ import '../data/digest/digest_applier.dart';
 import '../data/digest/local_digest.dart';
 import '../data/digest/outbox_repository.dart';
 import '../data/digest/outbox_worker.dart';
+import '../data/threads/memory_connector.dart';
+import '../data/threads/thread_weaver.dart';
 import '../features/capture/context_stamper.dart' show apiBaseUrlProvider;
 import 'providers.dart';
 
@@ -28,8 +30,17 @@ final localDigestProvider = Provider<LocalDigest>(
   (ref) => LocalDigest(ref.watch(cardRepositoryProvider)),
 );
 
+/// Threads, contradictions and dossiers, grown from every digested card (spec 04, tasks 6 to 8).
+final memoryConnectorProvider = Provider<MemoryConnector>(
+  (ref) => MemoryConnector(weaver: ThreadWeaver(ref.watch(databaseProvider))),
+);
+
 final digestApplierProvider = Provider<DigestApplier>(
-  (ref) => DigestApplier(db: ref.watch(databaseProvider), cards: ref.watch(cardRepositoryProvider)),
+  (ref) => DigestApplier(
+    db: ref.watch(databaseProvider),
+    cards: ref.watch(cardRepositoryProvider),
+    onOracle: ref.watch(memoryConnectorProvider).onOracle,
+  ),
 );
 
 /// The one outbox worker. Capturing wakes it; `main` starts it.
