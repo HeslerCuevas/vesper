@@ -65,6 +65,7 @@ final Map<String, ModelCodec> modelCodecs = {
   'memory_card': (fromJson: MemoryCard.fromJson, toJson: (o) => (o as MemoryCard).toJson()),
   'memory_thread': (fromJson: MemoryThread.fromJson, toJson: (o) => (o as MemoryThread).toJson()),
   'action_item': (fromJson: ActionItem.fromJson, toJson: (o) => (o as ActionItem).toJson()),
+  'insights': (fromJson: InsightsFile.fromJson, toJson: (o) => (o as InsightsFile).toJson()),
   'person_dossier': (
     fromJson: PersonDossier.fromJson,
     toJson: (o) => (o as PersonDossier).toJson(),

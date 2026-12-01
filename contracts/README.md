@@ -16,6 +16,7 @@ the `contract-sync` hook keeps the layers in step.
 | `digest_request.schema.json` | `POST /v1/digest` body |
 | `digest_result.schema.json` | `GET /v1/digest/{jobId}` response |
 | `vault_snapshot.schema.json` | Whole-vault document (Guest Vault seed, exports, MCP input) |
+| `insights.schema.json` | `.vesper-insights.json` from the Seance Crew: additive threads, contradictions, dossier traits, serendipity pairs and Memory Echo digests. No cards, no raw inputs, no resolutions. Dart model: `InsightsFile` |
 | `upload_request` / `upload_response` | `POST /v1/uploads` presign (normalized MIME, one presigned PUT) |
 | `embed_request` / `embed_response` | `POST /v1/embed` (non-blank text in, 512-d Titan V2 vector out) |
 | `compile_request` / `compile_response` | `POST /v1/compile` (a mode and 2 to 20 cards in, Markdown with `[n]` citations out) |

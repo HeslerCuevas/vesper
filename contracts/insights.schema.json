@@ -1,0 +1,106 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/insights.schema.json",
+  "title": "Insights",
+  "description": "What the vesper-crew Seance Crew found in an exported vault (a .vesper-insights.json file, spec 06 Requirement 5). Additive only: new threads, contradictions, dossier traits, serendipity pairs and Memory Echo digests, each pointing at cards that already exist. It carries no cards, no raw inputs and no edits, so importing it can never delete or overwrite anything the person made.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["source", "schemaVersion", "generatedAt", "vaultVersion", "threads", "contradictions", "dossierTraits", "echoes"],
+  "properties": {
+    "source": { "const": "vesper-crew" },
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "generatedAt": { "$ref": "common.schema.json#/definitions/dateTime" },
+    "vaultVersion": {
+      "description": "The VaultSnapshot schemaVersion of the export the crew read.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "threads": {
+      "description": "New semantic links between existing cards.",
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/definitions/semanticThread" }
+    },
+    "contradictions": {
+      "description": "New contradictions: confidence at least 0.7, with the two conflicting quotes.",
+      "type": "array",
+      "maxItems": 50,
+      "items": { "$ref": "#/definitions/contradictionThread" }
+    },
+    "dossierTraits": {
+      "description": "Traits to add to a person's dossier, each read from one card that mentions the person.",
+      "type": "array",
+      "maxItems": 200,
+      "items": { "$ref": "#/definitions/dossierTrait" }
+    },
+    "serendipity": {
+      "description": "Pairs for the Serendipity bottle: one old memory and one recent one.",
+      "type": "array",
+      "maxItems": 3,
+      "items": { "$ref": "#/definitions/serendipityThread" }
+    },
+    "echoes": {
+      "description": "Memory Echo digests: a nudge about memories that belong together.",
+      "type": "array",
+      "maxItems": 3,
+      "items": { "$ref": "#/definitions/echo" }
+    }
+  },
+  "definitions": {
+    "semanticThread": {
+      "allOf": [
+        { "$ref": "memory_thread.schema.json" },
+        {
+          "properties": { "relationshipType": { "const": "semantic_link" } },
+          "not": { "anyOf": [{ "required": ["quotes"] }, { "required": ["resolution"] }] }
+        }
+      ]
+    },
+    "contradictionThread": {
+      "description": "The thread contract already demands quotes and confidence of at least 0.7 for a contradiction. A resolution is the person's own decision and is never imported.",
+      "allOf": [
+        { "$ref": "memory_thread.schema.json" },
+        {
+          "properties": { "relationshipType": { "const": "contradiction" } },
+          "not": { "required": ["resolution"] }
+        }
+      ]
+    },
+    "serendipityThread": {
+      "allOf": [
+        { "$ref": "memory_thread.schema.json" },
+        {
+          "properties": { "relationshipType": { "const": "serendipity" } },
+          "not": { "anyOf": [{ "required": ["quotes"] }, { "required": ["resolution"] }] }
+        }
+      ]
+    },
+    "dossierTrait": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["personName", "text", "sourceCardId"],
+      "properties": {
+        "personName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sourceCardId": { "$ref": "common.schema.json#/definitions/id" }
+      }
+    },
+    "echo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "contextLine", "cardIds"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "contextLine": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "cardIds": {
+          "description": "The memories the digest is about. The first one is the card the alert opens.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/definitions/id" }
+        }
+      }
+    }
+  }
+}

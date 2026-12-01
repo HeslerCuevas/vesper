@@ -13,6 +13,9 @@ import '../db/vesper_database.dart';
 /// Oracle proposed, best first. At most five `semantic_link` threads touch any one card, on
 /// either end. The Oracle's explanation for a target is stored with its thread.
 ///
+/// [importThread] adds a thread somebody else found (the Seance Crew's insights file) under the
+/// same rules.
+///
 /// The `threads` table makes the rest impossible: `a_id < b_id`, UNIQUE `(a_id, b_id, type)`,
 /// and a cascade from `cards`. Weaving twice for the same card gives the same threads.
 class ThreadWeaver {
@@ -111,4 +114,77 @@ class ThreadWeaver {
     }
     return [for (final p in plan) p.targetId];
   }
+
+  /// Adds [thread], a `semantic_link` or `serendipity` found elsewhere (spec 06, task 3.2),
+  /// without touching any thread that exists. It follows the rules of [weave]: one thread per
+  /// unordered pair and type, no self-links, both cards must exist, and a card holds at most
+  /// [ThreadPlanner.maxLinks] semantic links. The thread keeps its own time and words.
+  ///
+  /// Contradictions go through `ContradictionIngest`, which checks their quotes.
+  Future<ThreadImport> importThread(MemoryThread thread) {
+    final type = switch (thread.relationshipType) {
+      RelationshipType.semanticLink => _type,
+      RelationshipType.serendipity => 'serendipity',
+      RelationshipType.contradiction => throw ArgumentError.value(
+        thread,
+        'thread',
+        'contradictions are imported by ContradictionIngest',
+      ),
+    };
+    final source = thread.sourceCardId;
+    final target = thread.targetCardId;
+    if (source == target) return Future.value(ThreadImport.invalid);
+    final a = source.compareTo(target) < 0 ? source : target;
+    final b = a == source ? target : source;
+    return _db.transaction(() async {
+      final cards =
+          await (_db.selectOnly(_db.cards)
+                ..addColumns([_db.cards.id])
+                ..where(_db.cards.id.isIn([a, b])))
+              .get();
+      if (cards.length != 2) return ThreadImport.invalid;
+      final same = await (_db.select(
+        _db.threads,
+      )..where((t) => t.aId.equals(a) & t.bId.equals(b) & t.type.equals(type))).getSingleOrNull();
+      if (same != null) return ThreadImport.duplicate;
+      if (type == _type) {
+        for (final id in [a, b]) {
+          final held = await (_db.select(
+            _db.threads,
+          )..where((t) => t.type.equals(_type) & (t.aId.equals(id) | t.bId.equals(id)))).get();
+          if (held.length >= ThreadPlanner.maxLinks) return ThreadImport.full;
+        }
+      }
+      await _db
+          .into(_db.threads)
+          .insert(
+            ThreadsCompanion.insert(
+              id: 'thread_${type}_${a}_$b',
+              aId: a,
+              bId: b,
+              sourceCardId: source,
+              type: type,
+              explanation: Value(thread.explanation),
+              confidence: thread.confidenceScore.clamp(0.0, 1.0),
+              createdAt: thread.createdAt.toUtc(),
+            ),
+          );
+      return ThreadImport.added;
+    });
+  }
+}
+
+/// What [ThreadWeaver.importThread] did with a thread.
+enum ThreadImport {
+  /// Stored.
+  added,
+
+  /// The pair already has a thread of this type: nothing changed.
+  duplicate,
+
+  /// One of the cards already holds the most semantic links it may.
+  full,
+
+  /// A self-link, or a card the vault does not have.
+  invalid,
 }

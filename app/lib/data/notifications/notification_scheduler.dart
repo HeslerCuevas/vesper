@@ -71,6 +71,32 @@ class NotificationScheduler {
     return stored;
   }
 
+  /// Stores an alert that somebody else made (a Memory Echo from the Seance Crew's insights
+  /// file) and shows it through the system notifier, which keeps a digest inside the app. The
+  /// same [dedupeKey] stores it once. Returns the alert, or null when it was already there.
+  Future<NotificationEvent?> deliver({
+    required String dedupeKey,
+    required NotificationType type,
+    required String title,
+    required String contextLine,
+    required String sourceCardId,
+    List<String>? relatedCardIds,
+    DateTime? now,
+  }) async {
+    final at = (now ?? clock.now()).toUtc();
+    final event = await _repository.insert(
+      dedupeKey: dedupeKey,
+      type: type,
+      title: title,
+      contextLine: contextLine,
+      sourceCardId: sourceCardId,
+      relatedCardIds: relatedCardIds,
+      at: at,
+    );
+    if (event != null) await _system.show(event);
+    return event;
+  }
+
   /// The alert the demo sends: the soonest open task that has a date (the seeded concert
   /// flyer's, in the Guest Vault), worded as its next alert would be; else any memory.
   /// Null when the vault holds nothing to attach an alert to.

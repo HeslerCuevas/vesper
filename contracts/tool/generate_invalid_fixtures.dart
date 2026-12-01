@@ -257,6 +257,73 @@ final _cases = <String, (String, Mutation)>{
       },
     ),
   ),
+  'insights.wrong_source': (
+    'insights.nightly_seance',
+    (d) => d['source'] = 'someone-else',
+  ),
+  'insights.wrong_schema_version': (
+    'insights.nightly_seance',
+    (d) => d['schemaVersion'] = 2,
+  ),
+  'insights.missing_vault_version': (
+    'insights.nightly_seance',
+    (d) => d.remove('vaultVersion'),
+  ),
+  'insights.carries_cards': (
+    'insights.nightly_seance',
+    (d) => d['cards'] = <Object?>[],
+  ),
+  'insights.thread_wrong_type': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['threads']).first)['relationshipType'] = 'serendipity',
+  ),
+  'insights.thread_bad_card_id': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['threads']).first)['targetCardId'] = 'not a card id',
+  ),
+  'insights.thread_with_resolution': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['threads']).first)['resolution'] = {
+      'state': 'dismissed',
+      'at': '2026-12-02T02:30:00Z',
+    },
+  ),
+  'insights.contradiction_low_confidence': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['contradictions']).first)['confidenceScore'] = 0.5,
+  ),
+  'insights.contradiction_without_quotes': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['contradictions']).first).remove('quotes'),
+  ),
+  'insights.contradiction_with_resolution': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['contradictions']).first)['resolution'] = {
+      'state': 'resolved',
+      'at': '2026-12-02T02:30:00Z',
+    },
+  ),
+  'insights.trait_empty_text': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['dossierTraits']).first)['text'] = '',
+  ),
+  'insights.trait_without_source_card': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['dossierTraits']).first).remove('sourceCardId'),
+  ),
+  'insights.serendipity_wrong_type': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['serendipity']).first)['relationshipType'] =
+        'semantic_link',
+  ),
+  'insights.echo_without_cards': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['echoes']).first)['cardIds'] = <Object?>[],
+  ),
+  'insights.echo_duplicate_cards': (
+    'insights.nightly_seance',
+    (d) => _map(_list(d['echoes']).first)['cardIds'] = ['card_a', 'card_a'],
+  ),
   'vault_snapshot.wrong_schema_version': (
     'vault_snapshot.minimal',
     (d) => d['schemaVersion'] = 2,

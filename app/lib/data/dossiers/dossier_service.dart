@@ -53,6 +53,34 @@ class DossierService {
     }
   }
 
+  /// Adds [proposals], traits somebody else read (the Seance Crew's insights file), to the people
+  /// they name. A trait lands only on a dossier that already exists, only when its source card
+  /// really mentions the person, and never twice. Nothing else about a dossier changes: no
+  /// rename, no merge, no mention. Returns how many traits were added.
+  Future<int> addTraits(List<TraitProposal> proposals) async {
+    if (proposals.isEmpty) return 0;
+    final existing = await load();
+    final built = DossierBuilder.build(
+      mentions: await _mentions(),
+      existing: existing,
+      traits: proposals,
+      now: clock.now().toUtc(),
+    );
+    final before = {for (final d in existing) d.id: d};
+    var added = 0;
+    for (final d in built) {
+      final had = before[d.id];
+      if (had == null) continue;
+      // A dossier holds at most 40 traits (the contract).
+      final traits = d.aggregatedTraits.take(40).toList();
+      final grew = traits.length - had.aggregatedTraits.length;
+      if (grew <= 0) continue;
+      added += grew;
+      await _write(had.copyWith(aggregatedTraits: traits, lastUpdatedAt: d.lastUpdatedAt));
+    }
+    return added;
+  }
+
   /// Every dossier with its mentions, as stored.
   Future<List<PersonDossier>> load() async {
     final rows = await _db.select(_db.dossiers).get();

@@ -27,9 +27,9 @@ top-level task ends with a commit pushed to `develop`. Tasks marked 👤 need th
     - _Requirements: 2.1_
 
 - [ ] 3. Vault export and insights import
-  - [ ] 3.1 `contracts/insights.schema.json` + fixtures
+  - [x] 3.1 `contracts/insights.schema.json` + fixtures
     - _Requirements: 5.2_
-  - [ ] 3.2 Export vault (JSON + media zip) and `InsightsImporter` (validate, skip unknown, additive apply, report counts)
+  - [x] 3.2 Export vault (JSON + media zip) and `InsightsImporter` (validate, skip unknown, additive apply, report counts)
     - _Requirements: 5.1, 5.3, 5.4_
 
 - [ ] 4. Polish passes

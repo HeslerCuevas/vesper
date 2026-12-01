@@ -23,6 +23,7 @@ export 'src/graph/serendipity_picker.dart';
 export 'src/graph/thread_graph.dart';
 export 'src/graph/thread_planner.dart';
 export 'src/ids/ulid.dart';
+export 'src/insights/insights.dart';
 export 'src/map/astral_layout.dart';
 export 'src/map/spatial_grid.dart';
 export 'src/media/media_mime.dart';
