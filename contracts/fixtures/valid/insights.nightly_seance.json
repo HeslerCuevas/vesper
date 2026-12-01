@@ -1,0 +1,63 @@
+{
+  "source": "vesper-crew",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T02:30:00Z",
+  "vaultVersion": 1,
+  "threads": [
+    {
+      "id": "thread_link_crew_01",
+      "sourceCardId": "card_voice_landing",
+      "targetCardId": "card_combo_01",
+      "relationshipType": "semantic_link",
+      "explanation": "Both are about the landing page layout.",
+      "confidenceScore": 0.81,
+      "createdAt": "2026-12-02T02:30:00Z"
+    },
+    {
+      "id": "thread_link_crew_02",
+      "sourceCardId": "card_carlos_02",
+      "targetCardId": "card_carlos_03",
+      "relationshipType": "semantic_link",
+      "explanation": "Carlos recommends the same place twice.",
+      "confidenceScore": 0.74,
+      "createdAt": "2026-12-02T02:30:00Z"
+    }
+  ],
+  "contradictions": [
+    {
+      "id": "thread_contra_crew_01",
+      "sourceCardId": "card_today_framework",
+      "targetCardId": "card_old_framework",
+      "relationshipType": "contradiction",
+      "explanation": "Three months ago you said you hated Framework X; today you plan to build with it.",
+      "confidenceScore": 0.86,
+      "createdAt": "2026-12-02T02:30:00Z",
+      "quotes": {
+        "sourceSpan": "Let's build our project in Framework X",
+        "targetSpan": "I hate Framework X"
+      }
+    }
+  ],
+  "dossierTraits": [
+    { "personName": "Carlos Mena", "text": "Knows every small family restaurant in the old town", "sourceCardId": "card_carlos_01" },
+    { "personName": "Carlos", "text": "Answers voice notes the same day", "sourceCardId": "card_carlos_02" }
+  ],
+  "serendipity": [
+    {
+      "id": "thread_serendipity_crew_01",
+      "sourceCardId": "card_combo_01",
+      "targetCardId": "card_harbor_old",
+      "relationshipType": "serendipity",
+      "explanation": "A blue crate, a blue cup. Six months apart.",
+      "confidenceScore": 0.62,
+      "createdAt": "2026-12-02T02:30:00Z"
+    }
+  ],
+  "echoes": [
+    {
+      "title": "Three notes about the landing page",
+      "contextLine": "You wrote them this week and have not opened them since.",
+      "cardIds": ["card_voice_landing", "card_combo_01", "card_text_01"]
+    }
+  ]
+}

@@ -12,6 +12,17 @@ import 'package:vesper_vault_mcp/vesper_vault_mcp.dart';
 final _seed = File('../../app/assets/seed/guest_vault.json');
 final _contracts = Directory('../../contracts');
 
+/// What the bundled Guest Vault holds, read from the file so a new seed memory never makes these
+/// tests stale.
+final _vault = jsonDecode(_seed.readAsStringSync()) as Map<String, Object?>;
+final _cardRows = (_vault['cards']! as List).cast<Map<String, Object?>>();
+final _total = _cardRows.length;
+final _permanent = _cardRows.where((c) => c['expiresAt'] == null).length;
+final _imageIds = [
+  for (final c in _cardRows)
+    if ((c['modalities']! as List).contains('image')) c['id']! as String,
+];
+
 /// A client wired to a [VesperVaultServer] in the same process.
 class _Session {
   _Session._(this.client, this.connection, this.server);
@@ -78,17 +89,17 @@ void main() {
   group('vault_stats', () {
     test('counts the Guest Vault', () async {
       final r = await s.ok('vault_stats');
-      expect(r['cards'], 28);
-      expect(r['threads'], 6);
-      expect(r['actionItems'], 8);
-      expect(r['dossiers'], 2);
+      expect(r['cards'], _total);
+      expect(r['threads'], (_vault['threads']! as List).length);
+      expect(r['actionItems'], (_vault['actionItems']! as List).length);
+      expect(r['dossiers'], (_vault['dossiers']! as List).length);
       expect(r['goals'], 1);
       expect(r['pinned'], 1);
       expect(r['withExpiry'], 1);
-      expect(r['permanent'], 27);
+      expect(r['permanent'], _permanent);
       expect(r['brainDumpChildren'], 3);
       expect((r['cardsByModality']! as Map)['audio'], greaterThanOrEqualTo(7));
-      expect(r['seedVersion'], 2);
+      expect(r['seedVersion'], _vault['seedVersion']);
     });
   });
 
@@ -96,7 +107,7 @@ void main() {
     test('lists newest first with a total', () async {
       final r = await s.ok('list_cards');
       final cards = _rows(r['cards']);
-      expect(r['total'], 28);
+      expect(r['total'], _total);
       final times = [for (final c in cards) DateTime.parse(c['createdAt']! as String)];
       final newestFirst = <DateTime>[...times]..sort((a, b) => b.compareTo(a));
       expect(times, orderedEquals(newestFirst));
@@ -105,10 +116,7 @@ void main() {
 
     test('filters by modality', () async {
       final r = await s.ok('list_cards', {'modality': 'image'});
-      expect(
-        _rows(r['cards']).map((c) => c['id']),
-        unorderedEquals(['card_flight', 'card_receipt', 'card_trail']),
-      );
+      expect(_rows(r['cards']).map((c) => c['id']), unorderedEquals(_imageIds));
     });
 
     test('filters by age, measured at the vault date', () async {
@@ -133,14 +141,14 @@ void main() {
       final pinned = await s.ok('list_cards', {'pinned': true});
       expect(_rows(pinned['cards']).map((c) => c['id']), ['card_worth']);
       final unpinned = await s.ok('list_cards', {'pinned': false});
-      expect(unpinned['total'], 27);
+      expect(unpinned['total'], _total - 1);
     });
 
     test('limits the result and says how many matched', () async {
       final r = await s.ok('list_cards', {'limit': 5});
       expect(_rows(r['cards']), hasLength(5));
       expect(r['returned'], 5);
-      expect(r['total'], 28);
+      expect(r['total'], _total);
     });
 
     test('rejects an unknown modality', () async {
@@ -307,7 +315,7 @@ void main() {
     test('permanent cards never appear, however far ahead you look', () async {
       final r = await s.ok('preview_expiry', {'at': '2099-01-01'});
       expect(_rows(r['wouldDissolve']), hasLength(1));
-      expect(r['permanent'], 27);
+      expect(r['permanent'], _permanent);
     });
 
     test('needs a valid date', () async {
@@ -368,7 +376,7 @@ void main() {
     final tools = await connection.listTools(ListToolsRequest());
     expect(tools.tools, hasLength(6));
     final stats = await connection.callTool(CallToolRequest(name: 'vault_stats'));
-    expect(stats.structuredContent!['cards'], 28);
+    expect(stats.structuredContent!['cards'], _total);
     final valid = await connection.callTool(CallToolRequest(name: 'validate_vault'));
     expect(valid.structuredContent!['valid'], isTrue, reason: 'contracts/ is found automatically');
     await client.shutdown();

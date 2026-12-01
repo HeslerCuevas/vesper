@@ -14,6 +14,7 @@ import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../expiry/expiry_controls.dart';
 import '../inspection/inspection_widgets.dart';
+import '../microsteps/goal_steps_panel.dart';
 import '../stream/card_view_model.dart';
 import 'action_providers.dart';
 import 'action_text.dart';
@@ -30,6 +31,7 @@ class ActionControlButton extends StatelessWidget {
     required this.onPressed,
     this.icon,
     this.semanticLabel,
+    this.selected = false,
     super.key,
   });
 
@@ -37,6 +39,9 @@ class ActionControlButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
   final String? semanticLabel;
+
+  /// A chosen option of a pair: a filled surface instead of the bare hairline.
+  final bool selected;
 
   static const double height = 28;
 
@@ -51,7 +56,7 @@ class ActionControlButton extends StatelessWidget {
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: VesperMetrics.s3),
         decoration: BoxDecoration(
-          color: state.hovered ? VesperColors.canvas : null,
+          color: selected ? VesperColors.elevated : (state.hovered ? VesperColors.canvas : null),
           borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
           border: Border.all(color: VesperColors.hairline),
         ),
@@ -71,6 +76,24 @@ class ActionControlButton extends StatelessWidget {
 }
 
 enum _Reschedule { plusDay, plusWeek, pickDate }
+
+/// "Pick date" / "Reschedule": opens a calendar and moves [item] to the day chosen. A timed
+/// task keeps its time of day. Nothing happens when the picker is dismissed.
+Future<void> pickDateAndReschedule(BuildContext context, WidgetRef ref, ActionItem item) async {
+  final now = clock.now();
+  final today = DateTime(now.toLocal().year, now.toLocal().month, now.toLocal().day);
+  final due = item.dueDate?.toLocal();
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: due != null && !due.isBefore(today) ? due : today,
+    firstDate: today,
+    lastDate: DateTime(today.year + 5, today.month, today.day),
+  );
+  if (picked == null) return;
+  await ref
+      .read(actionItemsControllerProvider.notifier)
+      .reschedule(item, ActionDates.onDay(picked, item.dueDate, item.dueGranularity));
+}
 
 /// The date control of an item: its due date as a word ("Tomorrow"), opening a compact menu
 /// with `+1 day`, `+1 week` and "Pick date". Nothing in it is required.
@@ -98,33 +121,13 @@ class DueDateControl extends ConsumerWidget {
     );
     if (pick == null || !context.mounted) return;
     final controller = ref.read(actionItemsControllerProvider.notifier);
-    final now = clock.now();
     switch (pick) {
       case _Reschedule.plusDay:
-        await controller.reschedule(
-          item,
-          ActionDates.plusDays(item.dueDate, item.dueGranularity, 1, now: now),
-        );
+        await controller.snooze(item, const Duration(days: 1));
       case _Reschedule.plusWeek:
-        await controller.reschedule(
-          item,
-          ActionDates.plusDays(item.dueDate, item.dueGranularity, 7, now: now),
-        );
+        await controller.snooze(item, const Duration(days: 7));
       case _Reschedule.pickDate:
-        final today = DateTime(now.toLocal().year, now.toLocal().month, now.toLocal().day);
-        final due = item.dueDate?.toLocal();
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: due != null && !due.isBefore(today) ? due : today,
-          firstDate: today,
-          lastDate: DateTime(today.year + 5, today.month, today.day),
-        );
-        if (picked != null) {
-          await controller.reschedule(
-            item,
-            ActionDates.onDay(picked, item.dueDate, item.dueGranularity),
-          );
-        }
+        await pickDateAndReschedule(context, ref, item);
     }
   }
 
@@ -161,7 +164,7 @@ class _UndoControlState extends ConsumerState<UndoControl> with SingleTickerProv
   @override
   void initState() {
     super.initState();
-    final left = widget.row.overlay?.undoUntil.difference(clock.now()) ?? Duration.zero;
+    final left = widget.row.offer?.until.difference(clock.now()) ?? Duration.zero;
     _countdown =
         AnimationController(
           vsync: this,
@@ -303,6 +306,7 @@ class _ItemTile extends StatelessWidget {
         Text(item.title, style: done ? struck(base) : base),
         const SizedBox(height: VesperMetrics.s1),
         Text(status, style: type.caption),
+        GoalStepsPanel(item: item),
         if (row.isOpen || row.canUndo(now)) ...[
           const SizedBox(height: VesperMetrics.s2),
           ActionItemControls(row: row),

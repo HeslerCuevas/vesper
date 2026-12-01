@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/microsteps_response.schema.json",
+  "title": "MicroStepsResponse",
+  "description": "POST /v1/compile response when `mode` is \"microsteps\": 3..5 steps in the order to do them. The server also rejects (and repairs once) steps that are not verb-first, are duplicated, numbered, in the first person, or contain HTML or emoji; in that case the route answers 502 `synthesis_unavailable` (api_error) instead.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["steps"],
+  "properties": {
+    "steps": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/definitions/microStep" } }
+  },
+  "definitions": {
+    "microStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 }
+      }
+    }
+  }
+}

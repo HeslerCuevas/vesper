@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../compile/selection_controller.dart';
 import '../expiry/expiry_controls.dart';
 import 'triage_actions.dart';
 
@@ -41,6 +42,12 @@ class CardKeys extends ConsumerWidget {
     }
     final key = event.logicalKey;
     final triage = ref.read(cardTriageProvider);
+    // `X` picks or drops the focused card for Compile (spec 04, task 11.1). A text field with
+    // focus, or a held modifier, never gets here: the check above already ignored the key.
+    if (key == LogicalKeyboardKey.keyX) {
+      ref.read(selectionProvider.notifier).toggle(cardId);
+      return KeyEventResult.handled;
+    }
     if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
       onOpen();
       return KeyEventResult.handled;

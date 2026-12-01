@@ -7,11 +7,19 @@ import 'package:vesper_core/vesper_core.dart';
 import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
 import '../../fx/lantern.dart';
+import '../../fx/result_rect_registry.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
 import '../inspection/inspection_actions.dart';
+import '../search/answer_card.dart';
+import '../search/search_area.dart';
+import '../search/search_controller.dart';
+import '../search/search_filters.dart';
+import '../search/search_results.dart';
+import '../search/search_threads.dart';
+import '../serendipity/serendipity_card.dart';
 import 'index_card.dart';
 import 'lane_header.dart';
 import 'quiet_timestamp.dart';
@@ -70,6 +78,8 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
     final now = ref.watch(nowProvider);
     final selectedId = ref.watch(selectedCardIdProvider);
     final compact = bp.isCompact;
+    // While a search is in use its results take the place of the hero, the tabs and the stream.
+    final searching = ref.watch(searchControllerProvider.select((s) => s.active));
     final gap = compact ? VesperMetrics.cardGapCompact : VesperMetrics.cardGapWide;
     final viewInsets = MediaQuery.paddingOf(context);
 
@@ -136,45 +146,62 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                           duration: VesperMetrics.standard,
                           curve: VesperMetrics.standardCurve,
                           alignment: Alignment.topCenter,
-                          child: _searchOpen
+                          child: (_searchOpen || searching)
                               ? const Padding(
                                   padding: EdgeInsets.only(top: VesperMetrics.s2),
-                                  child: SearchField(showShortcut: false),
+                                  child: Row(
+                                    children: [
+                                      Expanded(child: SearchField(showShortcut: false)),
+                                      SizedBox(width: VesperMetrics.s2),
+                                      FiltersToggle(),
+                                    ],
+                                  ),
                                 )
                               : const SizedBox(width: double.infinity),
                         ),
                         const SizedBox(height: VesperMetrics.s5),
                       ] else
-                        const Padding(
-                          padding: EdgeInsets.only(bottom: VesperMetrics.s10),
-                          child: WideTopBar(),
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: searching ? VesperMetrics.s4 : VesperMetrics.s10,
+                          ),
+                          child: const WideTopBar(),
                         ),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          compact ? 'Keep the moments that matter.' : greetingFor(now),
-                          style: type.hero,
+                      const SearchArea(),
+                      if (searching) const SearchSummaryLine(),
+                      if (searching) const AnswerCardSection(),
+                      if (!searching) ...[
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            compact ? 'Keep the moments that matter.' : greetingFor(now),
+                            style: type.hero,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: VesperMetrics.s2),
-                      Text(
-                        compact
-                            ? 'A quiet place for the things you want to remember.'
-                            : 'A small archive of the things you chose to keep.',
-                        style: type.bodyLarge.copyWith(
-                          fontSize: compact ? 14 : 16,
-                          color: type.body.color,
+                        const SizedBox(height: VesperMetrics.s2),
+                        Text(
+                          compact
+                              ? 'A quiet place for the things you want to remember.'
+                              : 'A small archive of the things you chose to keep.',
+                          style: type.bodyLarge.copyWith(
+                            fontSize: compact ? 14 : 16,
+                            color: type.body.color,
+                          ),
                         ),
-                      ),
-                      SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
-                      StreamTabs(pill: compact),
-                      SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
+                        SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
+                        StreamTabs(pill: compact),
+                        SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
+                        // Today's old and recent memory, when a pairing exists (spec 04, task 10).
+                        const SerendipityCard(),
+                      ],
                     ],
                   ),
                 ),
                 top: compact ? viewInsets.top + VesperMetrics.s2 : VesperMetrics.s6,
               ),
-              if (list.isEmpty)
+              if (searching)
+                pad(const SearchResultsSliver())
+              else if (list.isEmpty)
                 pad(
                   SliverToBoxAdapter(
                     child: Padding(
@@ -254,7 +281,18 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
         // instead of showing around its edges.
         return Stack(
           children: [
-            Positioned.fill(child: scroll),
+            // The Astral Threads pass behind the cards, and the Planchette rests on them (spec 04).
+            if (searching) const Positioned.fill(child: SearchThreadsLayer()),
+            Positioned.fill(
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (_) {
+                  if (searching) ref.read(resultRectRegistryProvider).nudge();
+                  return false;
+                },
+                child: scroll,
+              ),
+            ),
+            if (searching) const Positioned.fill(child: SearchPlanchetteLayer()),
             Positioned(
               left: 0,
               right: 0,

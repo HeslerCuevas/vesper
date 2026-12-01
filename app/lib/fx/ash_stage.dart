@@ -8,10 +8,12 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:vesper_core/vesper_core.dart' show Sfx;
 
 import '../app/motion.dart';
 import '../app/providers.dart';
 import '../data/expiry/expiry_sweeper.dart';
+import '../services/sound/sound_engine.dart';
 import '../services/vesper_log.dart';
 import 'ash_dissolve.dart';
 import 'mist_veil.dart';
@@ -198,9 +200,11 @@ final ashStageProvider = Provider<AshStageController>((ref) {
 });
 
 /// The ember crackle that plays as a card dissolves, when audio is on (spec 03 task 6.5,
-/// Requirement 4.6). The sound itself is synthesized in spec 06; until then this does
-/// nothing, like the chime and the whisper.
-final crackleSoundProvider = Provider<void Function()>((ref) => () {});
+/// Requirement 4.6), synthesized by the sound engine (spec 06).
+final crackleSoundProvider = Provider<void Function()>(
+  (ref) =>
+      () => ref.read(soundEngineProvider).play(Sfx.crackle),
+);
 
 /// The heavy haptic tap of a dissolve. Only phones and tablets have one.
 final dissolveHapticProvider = Provider<Future<void> Function()>(

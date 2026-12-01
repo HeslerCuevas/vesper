@@ -460,6 +460,34 @@ void main() {
       expect(await children(), isEmpty);
     });
 
+    test(
+      'the onOracle hook runs for every apply, with an empty result when the Oracle was silent',
+      () async {
+        await master();
+        final seen = <(String, OracleResult)>[];
+        final hooked = DigestApplier(
+          db: db,
+          cards: cards,
+          onOracle: (card, oracle) async => seen.add((card.id, oracle)),
+        );
+        const oracle = OracleResult(
+          threads: [OracleThread(targetCardId: 'x', explanation: 'why')],
+        );
+        DigestResult withOracle(OracleResult? o) => DigestResult(
+          jobId: 'job1',
+          cardId: 'c1',
+          status: JobStatus.done,
+          steps: {for (final s in allSteps) s: StepStatus.ok},
+          oracle: o,
+        );
+        await hooked.apply(withOracle(null), requestedSteps: allSteps);
+        await hooked.apply(withOracle(oracle), requestedSteps: allSteps);
+        expect(seen.map((s) => s.$1), ['c1', 'c1']);
+        expect(seen.first.$2, const OracleResult());
+        expect(seen.last.$2, oracle);
+      },
+    );
+
     test('children and the master update land in one transaction', () async {
       await master();
       final failing = DigestApplier(

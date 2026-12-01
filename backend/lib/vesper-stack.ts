@@ -21,6 +21,7 @@ import * as logs from 'aws-cdk-lib/aws-logs';
 import * as s3 from 'aws-cdk-lib/aws-s3';
 import type { Construct } from 'constructs';
 import { DEV_WEB_ORIGINS, type DeployConfig } from './deploy-config';
+import { WebHosting } from './web-hosting';
 
 export interface VesperStackProps extends StackProps {
   config: DeployConfig;
@@ -33,6 +34,7 @@ export class VesperStack extends Stack {
   readonly jobsTable: dynamodb.Table;
   readonly httpApi: apigw.HttpApi;
   readonly functions: Record<string, NodejsFunction> = {};
+  readonly web: WebHosting;
 
   constructor(scope: Construct, id: string, props: VesperStackProps) {
     super(scope, id, props);
@@ -177,6 +179,29 @@ export class VesperStack extends Stack {
     embed.addToRolePolicy(bedrockPolicy);
     embed.addToRolePolicy(readsSalt);
 
+    // Synthesis only needs Sonnet: allow that inference profile and its underlying foundation
+    // model (the profile id minus its region prefix, in any region the profile fans out to).
+    const sonnetFoundationId = config.sonnetModelId.replace(/^[a-z]+(?:-[a-z]+)?\.(?=anthropic\.)/, '');
+    const sonnetPolicy = new iam.PolicyStatement({
+      actions: ['bedrock:InvokeModel'],
+      resources: [
+        `arn:aws:bedrock:*::foundation-model/${sonnetFoundationId}`,
+        `arn:aws:bedrock:${this.region}:${this.account}:inference-profile/${config.sonnetModelId}`,
+      ],
+    });
+    // 25 s keeps the Lambda under API Gateway's 29 s integration limit, so a slow model surfaces
+    // as a typed error and not as a gateway 503.
+    const synthesize = makeFn('SynthesizeFn', 'synthesize', { timeout: Duration.seconds(25) });
+    this.jobsTable.grantReadWriteData(synthesize);
+    synthesize.addToRolePolicy(sonnetPolicy);
+    synthesize.addToRolePolicy(readsSalt);
+
+    // Compile writes a longer document than an answer, so the model gets the whole 25 s as well.
+    const compile = makeFn('CompileFn', 'compile', { timeout: Duration.seconds(25) });
+    this.jobsTable.grantReadWriteData(compile);
+    compile.addToRolePolicy(sonnetPolicy);
+    compile.addToRolePolicy(readsSalt);
+
     const context = makeFn('ContextFn', 'context', { timeout: Duration.seconds(15) });
     this.jobsTable.grantReadWriteData(context);
     context.addToRolePolicy(readsSalt);
@@ -209,6 +234,8 @@ export class VesperStack extends Stack {
     route(apigw.HttpMethod.POST, '/v1/digest', digestStart);
     route(apigw.HttpMethod.GET, '/v1/digest/{jobId}', digestStatus);
     route(apigw.HttpMethod.POST, '/v1/embed', embed);
+    route(apigw.HttpMethod.POST, '/v1/synthesize', synthesize);
+    route(apigw.HttpMethod.POST, '/v1/compile', compile);
     route(apigw.HttpMethod.POST, '/v1/context', context);
 
     // --- Cost guardrail -------------------------------------------------------------------
@@ -241,10 +268,38 @@ export class VesperStack extends Stack {
       );
     }
 
+    // --- Web hosting and GitHub OIDC deploy roles (spec 06 task 1) -------------------------
+    // The CSP allows the API and the media bucket by exact origin. The API and media CORS lists
+    // come from VESPER_WEB_ORIGIN instead of the distribution domain: referencing the domain
+    // there would make API -> distribution -> API a dependency cycle.
+    this.web = new WebHosting(this, 'Web', {
+      apiOrigin: this.httpApi.apiEndpoint,
+      mediaHost: this.mediaBucket.bucketRegionalDomainName,
+      githubRepo: config.githubRepo,
+      ...(config.githubOidcProviderArn ? { githubOidcProviderArn: config.githubOidcProviderArn } : {}),
+    });
+
     // --- Outputs --------------------------------------------------------------------------
     new CfnOutput(this, 'ApiUrl', {
       value: stage.url,
       description: 'Public base URL of the API. Pass it to the Flutter app as --dart-define=VESPER_API_URL=...',
+    });
+    new CfnOutput(this, 'WebUrl', {
+      value: `https://${this.web.distribution.distributionDomainName}`,
+      description: 'Public URL of the web app. Set it as VESPER_WEB_ORIGIN and redeploy so the API and media CORS allow it.',
+    });
+    new CfnOutput(this, 'WebBucketName', { value: this.web.bucket.bucketName, description: 'GitHub variable WEB_BUCKET' });
+    new CfnOutput(this, 'DistributionId', {
+      value: this.web.distribution.distributionId,
+      description: 'GitHub variable DISTRIBUTION_ID',
+    });
+    new CfnOutput(this, 'DeployRoleArn', {
+      value: this.web.deployRole.roleArn,
+      description: 'GitHub variable DEPLOY_ROLE_ARN (main)',
+    });
+    new CfnOutput(this, 'StagingDeployRoleArn', {
+      value: this.web.stagingDeployRole.roleArn,
+      description: 'GitHub variable STAGING_DEPLOY_ROLE_ARN (develop, staging/ prefix only)',
     });
     new CfnOutput(this, 'MediaBucketName', { value: this.mediaBucket.bucketName });
     new CfnOutput(this, 'ConductorFunctionName', { value: conductor.functionName });

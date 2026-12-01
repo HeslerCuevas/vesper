@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +15,8 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import '../search/search_controller.dart';
+import '../search/search_filters.dart';
 import 'stream_providers.dart';
 
 /// A 32 dp outline icon button with a 48 dp touch target. [filled] is the terracotta
@@ -96,12 +101,15 @@ class CompactTopBar extends ConsumerWidget {
   );
 }
 
-/// The 40 dp search field. Searching itself arrives with spec 04; the field already
-/// takes focus from `/` and Ctrl or Cmd K.
-class SearchField extends ConsumerWidget {
-  const SearchField({this.showShortcut = true, super.key});
+/// The 40 dp search field (spec 04): typing runs the hybrid search, Esc clears it, and `/` or
+/// Ctrl or Cmd K bring the cursor here.
+class SearchField extends ConsumerStatefulWidget {
+  const SearchField({this.showShortcut = true, this.focusNode, super.key});
 
   final bool showShortcut;
+
+  /// A focus node of its own. By default the shared one is used, so `/` can reach the field.
+  final FocusNode? focusNode;
 
   static String get shortcutLabel => switch (defaultTargetPlatform) {
     TargetPlatform.macOS || TargetPlatform.iOS => '\u2318 K',
@@ -109,45 +117,112 @@ class SearchField extends ConsumerWidget {
   };
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends ConsumerState<SearchField> {
+  late final TextEditingController _text;
+
+  @override
+  void initState() {
+    super.initState();
+    // Open on the query already being searched, for example one handed over by the palette.
+    _text = TextEditingController(text: ref.read(searchControllerProvider).query);
+  }
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  /// Esc empties the field first; with nothing in it, Esc leaves the field.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent || event.logicalKey != LogicalKeyboardKey.escape) {
+      return KeyEventResult.ignored;
+    }
+    if (ref.read(searchControllerProvider).active) {
+      ref.read(searchControllerProvider.notifier).clear();
+    } else {
+      node.unfocus();
+    }
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final type = VesperTypography.of(context);
+    final controller = ref.read(searchControllerProvider.notifier);
+    // The field follows the controller when something else clears or sets the query.
+    ref.listen(searchControllerProvider.select((s) => s.query), (_, query) {
+      if (_text.text != query) {
+        _text.value = TextEditingValue(
+          text: query,
+          selection: TextSelection.collapsed(offset: query.length),
+        );
+      }
+    });
+    final hasText = ref.watch(searchControllerProvider.select((s) => s.query.isNotEmpty));
     return SizedBox(
       height: VesperMetrics.searchHeight,
-      child: TextField(
-        focusNode: ref.watch(searchFocusNodeProvider),
-        style: type.label.copyWith(fontWeight: FontWeight.w400),
-        cursorColor: VesperColors.accent,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: 'Search memories',
-          hintStyle: type.label.copyWith(
-            fontWeight: FontWeight.w400,
-            color: VesperColors.textSecondary,
-          ),
-          prefixIcon: const Icon(
-            VesperIcons.search,
-            size: VesperMetrics.iconSmall,
-            color: VesperColors.textSecondary,
-          ),
-          suffixIcon: showShortcut
-              ? Center(
-                  widthFactor: 1,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: VesperMetrics.s2),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: VesperColors.elevated,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+      child: Focus(
+        canRequestFocus: false,
+        onKeyEvent: _onKey,
+        child: TextField(
+          controller: _text,
+          focusNode: widget.focusNode ?? ref.watch(searchFocusNodeProvider),
+          style: type.label.copyWith(fontWeight: FontWeight.w400),
+          cursorColor: VesperColors.accent,
+          textInputAction: TextInputAction.search,
+          onChanged: controller.setQuery,
+          onSubmitted: (_) => unawaited(controller.flush()),
+          decoration: InputDecoration(
+            hintText: 'Search memories',
+            hintStyle: type.label.copyWith(
+              fontWeight: FontWeight.w400,
+              color: VesperColors.textSecondary,
+            ),
+            prefixIcon: const Icon(
+              VesperIcons.search,
+              size: VesperMetrics.iconSmall,
+              color: VesperColors.textSecondary,
+            ),
+            suffixIcon: hasText
+                ? Pressable(
+                    onTap: controller.clear,
+                    semanticLabel: 'Clear search',
+                    builder: (context, state) => const Center(
+                      widthFactor: 1,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        child: Text(shortcutLabel, style: type.caption),
+                        padding: EdgeInsets.symmetric(horizontal: VesperMetrics.s3),
+                        child: Icon(
+                          VesperIcons.close,
+                          size: VesperMetrics.iconSmall,
+                          color: VesperColors.textSecondary,
+                        ),
                       ),
                     ),
-                  ),
-                )
-              : null,
-          contentPadding: const EdgeInsets.symmetric(vertical: VesperMetrics.s2),
+                  )
+                : widget.showShortcut
+                ? Center(
+                    widthFactor: 1,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: VesperMetrics.s2),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: VesperColors.elevated,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          child: Text(SearchField.shortcutLabel, style: type.caption),
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
+            contentPadding: const EdgeInsets.symmetric(vertical: VesperMetrics.s2),
+          ),
         ),
       ),
     );
@@ -162,6 +237,8 @@ class WideTopBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => Row(
     children: [
       const Expanded(child: SearchField()),
+      const SizedBox(width: VesperMetrics.s2),
+      const FiltersToggle(),
       const SizedBox(width: VesperMetrics.s4),
       CaptureButton(onPressed: ref.read(captureFocusNodeProvider).requestFocus),
     ],

@@ -2,12 +2,12 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://schemas.vesper.invalid/v1/api_error.schema.json",
   "title": "ApiError",
-  "description": "Typed error body returned by every /v1 route with a 4xx or 5xx status (400 invalid_request, 404 not_found, 429 quota_exhausted, 502 upstream_unavailable, 500 internal).",
+  "description": "Typed error body returned by every /v1 route with a 4xx or 5xx status (400 invalid_request, 404 not_found, 429 quota_exhausted, 502 upstream_unavailable, 502 synthesis_unavailable, 500 internal).",
   "type": "object",
   "additionalProperties": false,
   "required": ["code", "message"],
   "properties": {
-    "code": { "type": "string", "enum": ["invalid_request", "not_found", "quota_exhausted", "upstream_unavailable", "internal"] },
+    "code": { "type": "string", "enum": ["invalid_request", "not_found", "quota_exhausted", "upstream_unavailable", "synthesis_unavailable", "internal"] },
     "message": { "type": "string", "maxLength": 500 },
     "issues": {
       "type": "array",

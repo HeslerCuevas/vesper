@@ -17,7 +17,21 @@ final DateTime generatedAt = DateTime.utc(2026, 11, 23, 22);
 
 /// The seed schema version. Bump it when the content changes so an existing vault is
 /// offered the new seed.
-const int seedVersion = 2;
+const int seedVersion = 4;
+
+/// Memories added after the crew last digested the seed (spec 04, task 12.1). The committed seed has
+/// their hand-digested fields and a local hash embedding until `npm run seed` digests them with
+/// the Seance Crew and Titan V2, which turns them into ordinary seed memories.
+const Set<String> handDigestedIds = {
+  'card_gym',
+  'card_pricing',
+  'card_carlos_voice',
+  'card_resto_pilar',
+  'card_resto_dumpling',
+  'card_resto_mill',
+  'card_site',
+  'card_concert',
+};
 
 /// UTC-4 (Santo Domingo), the stamp's local clock.
 const int _offsetMinutes = -240;
@@ -86,6 +100,10 @@ const _names = <int, String>{
   0x8FAF7A: 'sage',
   0x4F7CAC: 'lake blue',
   0xC8553D: 'clay red',
+  0x2B1B4A: 'deep purple',
+  0x6A3FB5: 'violet',
+  0xE9E2F7: 'lavender white',
+  0xB993F0: 'orchid',
 };
 
 _Image _flightImage() {
@@ -161,6 +179,28 @@ _Image _trailImage() {
   );
 }
 
+/// A dark purple landing page: a violet hero band, a pale headline, a button and a row of cards.
+_Image _siteImage() {
+  final r = Raster(720, 440, 0x2B1B4A)
+    ..fill(0, 0, 720, 44, 0x1F1237)
+    ..textLine(28, 16, 120, 12, 0xE9E2F7, 31)
+    ..fill(40, 70, 640, 150, 0x6A3FB5)
+    ..textLine(70, 100, 360, 26, 0xE9E2F7, 32)
+    ..textLine(70, 144, 280, 14, 0xB993F0, 33)
+    ..card(70, 176, 130, 34, 0xB993F0, radius: 10)
+    ..card(40, 250, 200, 150, 0x1F1237, radius: 12)
+    ..card(260, 250, 200, 150, 0x1F1237, radius: 12)
+    ..card(480, 250, 200, 150, 0x1F1237, radius: 12)
+    ..textLine(60, 276, 120, 12, 0xE9E2F7, 34)
+    ..textLine(280, 276, 120, 12, 0xE9E2F7, 35)
+    ..textLine(500, 276, 120, 12, 0xE9E2F7, 36);
+  final bytes = r.encodePng();
+  return _Image(
+    _Media('media_img_site', 'media/purple-site.png', 'image/png', bytes, width: 720, height: 440),
+    r,
+  );
+}
+
 VisualMetadata _visual(Raster r, List<String> layoutTags) {
   final top = r.shares().where((e) => e.value > 0.01).take(4).toList();
   return VisualMetadata(
@@ -168,6 +208,37 @@ VisualMetadata _visual(Raster r, List<String> layoutTags) {
     hexPalette: [for (final e in top) hex(e.key)],
     paletteShares: [for (final e in top) double.parse(e.value.toStringAsFixed(3))],
     layoutTags: layoutTags,
+  );
+}
+
+/// A concert flyer: a dark poster with a clay-red banner, a cream headline and the details in
+/// grey lines. It carries no date, because the concert's day is placed by the calendar when the
+/// vault is imported (`SeedAnchors.guestVaultActions`).
+_Image _flyerImage() {
+  final r = Raster(600, 800, 0x24201C)
+    ..fill(0, 0, 600, 28, 0xC8553D)
+    ..fill(0, 772, 600, 28, 0xC8553D)
+    ..card(60, 90, 480, 120, 0xC8553D, radius: 10)
+    ..textLine(90, 120, 400, 30, 0xF6F1E7, 41)
+    ..textLine(90, 166, 280, 16, 0xF6F1E7, 42)
+    ..circle(300, 400, 120, 0xF6F1E7)
+    ..circle(300, 400, 84, 0x24201C)
+    ..circle(300, 400, 30, 0xC8553D)
+    ..textLine(90, 570, 420, 18, 0xF6F1E7, 43)
+    ..textLine(90, 610, 340, 14, 0x8D99AE, 44)
+    ..textLine(90, 640, 380, 14, 0x8D99AE, 45)
+    ..textLine(90, 690, 260, 14, 0x8D99AE, 46);
+  final bytes = r.encodePng();
+  return _Image(
+    _Media(
+      'media_img_flyer',
+      'media/concert-flyer.png',
+      'image/png',
+      bytes,
+      width: 600,
+      height: 800,
+    ),
+    r,
   );
 }
 
@@ -217,10 +288,17 @@ SeedBundle buildGuestVault() {
     (start: 9.8, end: 13.4),
   ], 105);
 
+  final carlosCall = addAudio('media_audio_carlos', 'media/carlos-call.wav', 10, [
+    (start: 0.6, end: 4.2),
+    (start: 5.0, end: 9.2),
+  ], 106);
+
   final flight = _flightImage();
   final receipt = _receiptImage();
   final trail = _trailImage();
-  media.addAll([flight.media, receipt.media, trail.media]);
+  final site = _siteImage();
+  final flyer = _flyerImage();
+  media.addAll([flight.media, receipt.media, trail.media, site.media, flyer.media]);
 
   final cards = <MemoryCard>[];
   MemoryCard add(MemoryCard c) {
@@ -319,6 +397,7 @@ SeedBundle buildGuestVault() {
 
   const marisol = Entity(type: EntityType.person, name: 'Marisol Vega');
   const teo = Entity(type: EntityType.person, name: 'Teo Alvarez');
+  const carlos = Entity(type: EntityType.person, name: 'Carlos');
 
   // ---------------------------------------------------------------- today
   note(
@@ -915,7 +994,162 @@ SeedBundle buildGuestVault() {
     weather: WeatherCondition.clear,
     temp: 28,
   );
-
+  // ---------------------------------------------------------------- the SRS sample queries
+  // These seven memories exist so that every sample query of the requirements finds its card
+  // (spec 04, task 12.1). The receipt (last Tuesday) and the three restaurant notes (earlier this
+  // month) are placed by the calendar on import: see SeedAnchors.
+  note(
+    'card_gym',
+    ago(d: 6, h: 3),
+    headline: 'Leg day in the rain',
+    body:
+        'Notes from the gym: squats felt heavy today and the rain kept the place nearly empty. '
+        'Try five sets of five next week.',
+    summary: 'Gym notes from a rainy evening: heavy squats, five sets of five next week.',
+    tags: ['gym', 'fitness', 'rain'],
+    vibe: Vibe.reflective,
+    place: 'Gym',
+    weather: WeatherCondition.rain,
+    temp: 25,
+  );
+  note(
+    'card_pricing',
+    ago(d: 12, h: 2),
+    headline: 'Pricing models for the quiet app',
+    body:
+        'Ideas about pricing models for the quiet app: a one-time purchase, a small yearly plan, '
+        'or pay what you want. The free version stays fully usable.',
+    summary: 'Three pricing models for the quiet app, with a free version that stays usable.',
+    tags: ['pricing', 'product', 'ideas'],
+    vibe: Vibe.curious,
+    place: 'Santo Domingo',
+    weather: WeatherCondition.clear,
+    temp: 29,
+  );
+  voice(
+    'card_carlos_voice',
+    ago(d: 8, h: 4),
+    clip: carlosCall,
+    headline: 'Carlos and the studio booking',
+    summary: 'Carlos can hold the studio until Friday. Ask him about the deposit.',
+    transcript: [
+      seg('Carlos called about the studio booking.', 0.6, 4.2),
+      seg('He can hold the room until Friday, so ask him about the deposit.', 5.0, 9.2),
+    ],
+    tags: ['studio', 'booking', 'call'],
+    vibe: Vibe.calm,
+    entities: [carlos],
+    place: 'Santo Domingo',
+    weather: WeatherCondition.cloudy,
+    temp: 28,
+  );
+  note(
+    'card_resto_pilar',
+    ago(d: 12, h: 6),
+    headline: 'Casa Pilar for the tasting menu',
+    body:
+        'Restaurant recommendation: Casa Pilar has a tasting menu worth the wait. Book the late '
+        'table on a weekday.',
+    summary:
+        'A restaurant recommendation: the tasting menu at Casa Pilar, late table on a weekday.',
+    tags: ['restaurant', 'recommendation', 'dinner'],
+    vibe: Vibe.excited,
+    entities: const [Entity(type: EntityType.organization, name: 'Casa Pilar')],
+    place: 'Santo Domingo',
+  );
+  note(
+    'card_resto_dumpling',
+    ago(d: 10, h: 5),
+    headline: 'Dumplings by the harbor',
+    body:
+        'Restaurant recommendation from Carlos: the dumpling place by the harbor. Go before '
+        'seven and order the pork and chive.',
+    summary: 'A restaurant recommendation from Carlos: dumplings by the harbor, go before seven.',
+    tags: ['restaurant', 'recommendation', 'lunch'],
+    vibe: Vibe.funny,
+    entities: [
+      carlos,
+      const Entity(type: EntityType.organization, name: 'Harbor Dumpling House'),
+    ],
+    place: 'Santo Domingo',
+  );
+  note(
+    'card_resto_mill',
+    ago(d: 8, h: 7),
+    headline: 'The rooftop at the old mill',
+    body:
+        'Restaurant recommendation: the rooftop restaurant at the old mill. Ask for the corner '
+        'table at sunset.',
+    summary: 'A restaurant recommendation: the old mill rooftop, corner table at sunset.',
+    tags: ['restaurant', 'recommendation', 'sunset'],
+    vibe: Vibe.calm,
+    entities: const [Entity(type: EntityType.organization, name: 'The Old Mill')],
+    place: 'Santo Domingo',
+  );
+  add(
+    MemoryCard(
+      id: 'card_site',
+      createdAt: ago(d: 15, h: 5),
+      lastInteractedAt: ago(d: 15, h: 5),
+      rawInputs: [
+        RawInput(
+          id: 'card_site_img',
+          kind: Modality.image,
+          order: 0,
+          mediaId: site.media.id,
+          mime: 'image/png',
+          fileName: 'purple-site.png',
+        ),
+      ],
+      modalities: const [Modality.image],
+      digestion: digested(ago(d: 15, h: 5)),
+      headline: 'The dark purple studio site',
+      summary: 'A website with a dark purple page, a violet hero and a pale headline.',
+      ocrText: 'Nightfall Studio Design that glows in the dark Book a call Work Journal About',
+      visualDescription:
+          'A dark purple website: a violet hero band with a pale headline and a light button, and '
+          'three dark cards below.',
+      visualMetadata: _visual(site.raster, const ['website', 'landing page', 'dark']),
+      contextStamp: _stamp(ago(d: 15, h: 5), place: 'Santo Domingo'),
+      moodProfile: const MoodProfile(primaryVibe: Vibe.inspired),
+      topicTags: const ['website', 'design', 'inspiration'],
+      entities: const [Entity(type: EntityType.organization, name: 'Nightfall Studio')],
+    ),
+  );
+  add(
+    MemoryCard(
+      id: 'card_concert',
+      createdAt: ago(d: 1, h: 3),
+      lastInteractedAt: ago(d: 1, h: 3),
+      rawInputs: [
+        RawInput(
+          id: 'card_concert_img',
+          kind: Modality.image,
+          order: 0,
+          mediaId: flyer.media.id,
+          mime: 'image/png',
+          fileName: 'concert-flyer.png',
+        ),
+      ],
+      modalities: const [Modality.image],
+      digestion: digested(ago(d: 1, h: 3)),
+      headline: 'The Quiet Hours at Lantern Hall',
+      summary: 'A concert flyer for The Quiet Hours at Lantern Hall: doors at 7 PM, show at 8 PM.',
+      ocrText:
+          'Lantern Hall presents The Quiet Hours live Doors 7 PM Show 8 PM Tickets at the door',
+      visualDescription:
+          'A dark concert poster with a clay-red banner and a cream headline, a large ring in the '
+          'middle and three lines of details below.',
+      visualMetadata: _visual(flyer.raster, const ['poster', 'flyer', 'dark']),
+      contextStamp: _stamp(ago(d: 1, h: 3), place: 'Santo Domingo'),
+      moodProfile: const MoodProfile(primaryVibe: Vibe.excited),
+      topicTags: const ['concert', 'music', 'flyer'],
+      entities: const [
+        Entity(type: EntityType.organization, name: 'Lantern Hall'),
+        Entity(type: EntityType.organization, name: 'The Quiet Hours'),
+      ],
+    ),
+  );
   // ---------------------------------------------------------------- derived data
   final byId = {for (final c in cards) c.id: c};
   final embedded = [
@@ -1086,6 +1320,15 @@ SeedBundle buildGuestVault() {
       granularity: DueGranularity.day,
     ),
     action(
+      'task_concert',
+      'card_concert',
+      'Go to The Quiet Hours concert',
+      'Doors at 7 PM, show at 8 PM.',
+      // Placed by the calendar when the vault is imported (SeedAnchors.guestVaultActions).
+      due: ahead(d: 2, h: 2),
+      granularity: DueGranularity.time,
+    ),
+    action(
       'task_gift',
       'card_dump_gift',
       'Buy a field notebook for Teo',
@@ -1102,26 +1345,10 @@ SeedBundle buildGuestVault() {
       granularity: DueGranularity.day,
       isGoal: true,
       steps: [
-        MicroStep(
-          id: 'step_story_1',
-          title: 'Reread the last page you wrote',
-          scheduledSlot: ahead(h: 15),
-        ),
-        MicroStep(
-          id: 'step_story_2',
-          title: 'List the three scenes still missing',
-          scheduledSlot: ahead(h: 15, m: 30),
-        ),
-        MicroStep(
-          id: 'step_story_3',
-          title: 'Write two rough sentences of the next scene',
-          scheduledSlot: ahead(d: 1, h: 15),
-        ),
-        MicroStep(
-          id: 'step_story_4',
-          title: 'Name the ending in one line',
-          scheduledSlot: ahead(d: 1, h: 15, m: 30),
-        ),
+        MicroStep(id: 'step_story_1', title: 'Reread the last page you wrote'),
+        MicroStep(id: 'step_story_2', title: 'List the three scenes still missing'),
+        MicroStep(id: 'step_story_3', title: 'Write two rough sentences of the next scene'),
+        MicroStep(id: 'step_story_4', title: 'Name the ending in one line'),
       ],
     ),
   ];
@@ -1135,6 +1362,7 @@ SeedBundle buildGuestVault() {
     'card_print_fair',
   ];
   const teoCards = ['card_standup', 'card_dump_gift', 'card_coffee_new'];
+  const carlosCards = ['card_carlos_voice', 'card_resto_dumpling'];
   final dossiers = [
     PersonDossier(
       id: 'dossier_marisol',
@@ -1164,6 +1392,18 @@ SeedBundle buildGuestVault() {
       mentionedInCardIds: teoCards,
       openActionItemIds: const [],
       lastUpdatedAt: byId['card_coffee_new']!.createdAt,
+    ),
+    PersonDossier(
+      id: 'dossier_carlos',
+      name: 'Carlos',
+      aliases: const [],
+      aggregatedTraits: const [
+        DossierTrait(text: 'Handles the studio booking', sourceCardId: 'card_carlos_voice'),
+        DossierTrait(text: 'Recommends the harbor dumplings', sourceCardId: 'card_resto_dumpling'),
+      ],
+      mentionedInCardIds: carlosCards,
+      openActionItemIds: const [],
+      lastUpdatedAt: byId['card_resto_dumpling']!.createdAt,
     ),
   ];
 

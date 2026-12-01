@@ -1,8 +1,6 @@
-import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:vesper_core/vesper_core.dart';
 
 import '../../app/providers.dart';
 import '../actions/action_providers.dart';
@@ -53,13 +51,9 @@ class CardTriage {
   Future<bool> snoozeFirstTask(String id) async {
     final row = firstOpenTask(id);
     if (row == null) return false;
-    final item = row.item;
     await _ref
         .read(actionItemsControllerProvider.notifier)
-        .reschedule(
-          item,
-          ActionDates.plusDays(item.dueDate, item.dueGranularity, 1, now: clock.now()),
-        );
+        .snooze(row.item, const Duration(days: 1));
     return true;
   }
 }

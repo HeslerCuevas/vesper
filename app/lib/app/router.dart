@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/astral/astral_sea_screen.dart';
+import '../features/dossiers/dossier_detail_screen.dart';
+import '../features/dossiers/dossiers_screen.dart';
+import '../features/grimoire/grimoire_screen.dart';
 import '../features/inspection/card_detail_screen.dart';
-import '../features/placeholders/placeholder_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/stream/stream_screen.dart';
 import '../theme/vesper_metrics.dart';
@@ -30,23 +33,14 @@ GoRouter buildRouter({String initialLocation = '/stream'}) => GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(
-              path: VesperSections.grimoire.path,
-              builder: (c, s) => const PlaceholderScreen(
-                title: 'Temporal Grimoire',
-                line: 'Dates, tasks and reminders from your memories will gather here.',
-              ),
-            ),
+            GoRoute(path: VesperSections.grimoire.path, builder: (c, s) => const GrimoireScreen()),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: VesperSections.astralSea.path,
-              builder: (c, s) => const PlaceholderScreen(
-                title: 'Astral Sea',
-                line: 'A map of everything you kept, grouped by what it is about.',
-              ),
+              builder: (c, s) => const AstralSeaScreen(),
             ),
           ],
         ),
@@ -54,10 +48,13 @@ GoRouter buildRouter({String initialLocation = '/stream'}) => GoRouter(
           routes: [
             GoRoute(
               path: VesperSections.dossiers.path,
-              builder: (c, s) => const PlaceholderScreen(
-                title: 'People Dossiers',
-                line: 'What you know about the people in your memories will gather here.',
-              ),
+              builder: (c, s) => const DossiersScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (c, s) => DossierDetailScreen(dossierId: s.pathParameters['id']!),
+                ),
+              ],
             ),
           ],
         ),

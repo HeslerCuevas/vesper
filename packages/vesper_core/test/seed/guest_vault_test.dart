@@ -201,8 +201,24 @@ void main() {
       final goal = vault.actionItems.firstWhere((a) => a.isGoal);
       expect(goal.microSteps.length, inInclusiveRange(3, 5));
       expect(goal.microSteps.every((s) => s.estimatedMinutes == 10), isTrue);
-      final slots = [for (final s in goal.microSteps) s.scheduledSlot!];
-      expect(slots.toSet().length, slots.length, reason: 'no two steps share a slot');
+      // The steps arrive unplaced, so the Micro-Step Splitter can put them on the calendar live.
+      expect(goal.microSteps.every((s) => s.scheduledSlot == null), isTrue);
+    });
+
+    test('has a concert flyer with a timed task, which the calendar places two days off', () {
+      final flyer = vault.cards.firstWhere((c) => c.id == 'card_concert');
+      expect(flyer.modalities, [Modality.image]);
+      expect(flyer.ocrText, contains('Lantern Hall'));
+      final concert = vault.actionItems.firstWhere((a) => a.sourceCardId == 'card_concert');
+      expect(concert.dueGranularity, DueGranularity.time);
+      expect(concert.status, ActionStatus.open);
+      final now = DateTime(2026, 12, 2, 9, 41);
+      final placed = vault
+          .rebasedTo(now)
+          .anchoredTo(now)
+          .actionItems
+          .firstWhere((a) => a.id == concert.id);
+      expect(placed.dueDate!.toLocal(), DateTime(2026, 12, 4, 20));
     });
 
     test('has a note expiring within 10 minutes, and no other card can ever be deleted', () {
@@ -218,6 +234,7 @@ void main() {
     test('every card is digested by the crew with a 512-d Titan V2 embedding', () {
       for (final c in vault.cards) {
         expect(c.digestion.status, DigestionStatus.indexed, reason: c.id);
+        if (handDigestedIds.contains(c.id)) continue; // checked below
         expect(c.digestion.mode, DigestionMode.remote, reason: c.id);
         expect(c.headline, isNotEmpty, reason: c.id);
         expect(c.headline!.split(RegExp(r'\s+')).length, inInclusiveRange(3, 7), reason: c.id);
@@ -228,6 +245,19 @@ void main() {
         expect(c.embedding!.vector, hasLength(512), reason: c.id);
       }
     });
+    test('the memories added since the last crew run are hand-digested, with a hash embedding', () {
+      final ids = {for (final c in vault.cards) c.id};
+      expect(ids, containsAll(handDigestedIds));
+      for (final c in vault.cards.where((c) => handDigestedIds.contains(c.id))) {
+        expect(c.digestion.status, DigestionStatus.indexed, reason: c.id);
+        expect(c.digestion.mode, DigestionMode.local, reason: c.id);
+        expect(c.headline!.split(RegExp(r'\s+')).length, inInclusiveRange(3, 7), reason: c.id);
+        expect(c.topicTags, hasLength(inInclusiveRange(2, 5)), reason: c.id);
+        expect(c.moodProfile, isNotNull, reason: c.id);
+        expect(c.embedding!.model, HashEmbedding.model, reason: c.id);
+      }
+    });
+
     test('threads have no self links and no duplicate pairs, and point at real cards', () {
       final ids = {for (final c in vault.cards) c.id};
       final pairs = <String>{};

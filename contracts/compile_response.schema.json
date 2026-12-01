@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://schemas.vesper.invalid/v1/compile_response.schema.json",
+  "title": "CompileResponse",
+  "description": "POST /v1/compile response: one Markdown document whose bullets cite `ref` numbers of the request as [n]. The server removes citations to refs that were not sent and rejects a document with no valid citation, first-person voice, or an essay or email shape; in those cases the route answers 502 `synthesis_unavailable` (api_error) instead. The client validates the citations again before it shows anything.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["markdown"],
+  "properties": {
+    "markdown": { "type": "string", "minLength": 1, "maxLength": 8000 }
+  }
+}

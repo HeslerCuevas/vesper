@@ -12,6 +12,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   not_found: 404,
   quota_exhausted: 429,
   upstream_unavailable: 502,
+  synthesis_unavailable: 502,
   internal: 500,
 };
 

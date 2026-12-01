@@ -41,6 +41,32 @@ String dateControlLabel(DateTime? due, DueGranularity? granularity, {required Da
   };
 }
 
+/// What the `Undo` bar says after [command] changed an item to [after]: "Marked done",
+/// "Dismissed", "Moved to Friday". Plain prose, no separators.
+String undoMessage(ActionCommand command, ActionItem after, {required DateTime now}) {
+  switch (command) {
+    case Complete():
+      return 'Marked done';
+    case Dismiss():
+      return 'Dismissed';
+    case Reopen():
+      return 'Reopened';
+    case Snooze() || Reschedule():
+      final due = after.dueDate;
+      if (due == null) return 'Date cleared';
+      final words = dueWords(due, after.dueGranularity, now: now);
+      return words == 'overdue' ? 'Moved, still overdue' : 'Moved to $words';
+    case AddMicroSteps(:final steps):
+      return '${steps.length} steps added';
+    case ScheduleMicroStep(:final slot):
+      return slot == null ? 'Step taken off the calendar' : 'Step rescheduled';
+    case CompleteMicroStep():
+      return 'Step done';
+    case UncompleteMicroStep():
+      return 'Step reopened';
+  }
+}
+
 /// "Expires in 3 hours", "Expires in 2 days", "Expired".
 String expiryPhrase(DateTime expiresAt, {required DateTime now}) {
   final left = expiresAt.difference(now);

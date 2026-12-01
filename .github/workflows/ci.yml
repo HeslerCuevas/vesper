@@ -40,6 +40,8 @@ jobs:
           fi
       - name: Analyze hook scripts
         run: dart analyze --fatal-infos tool
+      - name: Deploy script sets cache headers and MIME types
+        run: bash tool/test_deploy_web.sh
 
   dart:
     name: vesper_core + vesper_vault_mcp
@@ -66,6 +68,8 @@ jobs:
         env:
           KIRI_RUNS: '300'
         run: dart test --reporter expanded
+      - name: contracts tooling — format
+        run: dart format --output=none --set-exit-if-changed contracts/tool
       - name: vesper_vault_mcp — get, format, analyze, test
         working-directory: tools/vesper_vault_mcp
         run: |
@@ -95,9 +99,106 @@ jobs:
       - name: Widget tests
         run: flutter test
       - name: Build web (WASM)
-        run: flutter build web --wasm --release
+        # Same flags as deploy-web.yml (minus the API URL), so a deploy never meets a new failure.
+        run: flutter build web --wasm --release --no-web-resources-cdn
       - uses: actions/upload-artifact@v4
         with:
           name: vesper-web
           path: app/build/web
           retention-days: 7
+
+  apk:
+    name: Android release APK (unsigned)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # There is no android/key.properties here, so Gradle falls back to the debug key.
+      # release.yml is the only workflow that signs.
+      - name: Build release APK
+        run: flutter build apk --release
+      - name: No signing file leaked into the checkout
+        run: test ! -e android/key.properties
+
+  backend:
+    name: Backend (typecheck, tests, cdk synth)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # The stack refuses to synthesize without a real-looking address. This one never mails.
+      VESPER_BUDGET_EMAIL: ci@vesper.invalid
+      AWS_REGION: us-east-1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests (includes the contract suites)
+        run: npm test
+      - name: CDK synth
+        run: npx cdk synth --quiet
+
+  crew:
+    name: Crew contracts (prompt bundle, schemas, fixtures)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Bundled prompts and schemas match crew/
+        working-directory: backend
+        run: node scripts/gen-crew.mjs --check
+      # The agent output schemas in crew/schemas and every contracts/ schema, judged by Ajv
+      # and by the runtime zod mirrors. Live model evals (npm run eval) need Bedrock access
+      # and cost money, so they stay manual.
+      - name: Schema and fixture contract tests
+        working-directory: backend
+        run: npm run test:contract
+
+  ios:
+    name: iOS build (no codesign)
+    # A macOS minute costs ten Linux minutes: only build when a change is on its way to main.
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Build iOS without code signing
+        run: flutter build ios --release --no-codesign

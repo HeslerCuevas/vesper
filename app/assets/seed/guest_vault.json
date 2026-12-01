@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-11-23T22:00:00.000Z",
-  "seedVersion": 2,
+  "seedVersion": 4,
   "cards": [
     {
       "id": "card_rain",
@@ -1907,6 +1907,514 @@
       "expiresAt": null,
       "brainDumpParentId": null,
       "summary": "Had an evening espresso with Teo and found it worthwhile. Decided that coffee after 3 pm is fine as long as it's kept small."
+    },
+    {
+      "id": "card_gym",
+      "createdAt": "2026-11-17T19:00:00.000Z",
+      "lastInteractedAt": "2026-11-17T19:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_gym_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Notes from the gym: squats felt heavy today and the rain kept the place nearly empty. Try five sets of five next week."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-17T19:00:09.000Z"
+      },
+      "headline": "Leg day in the rain",
+      "summary": "Gym notes from a rainy evening: heavy squats, five sets of five next week.",
+      "contextStamp": {
+        "locationName": "Gym",
+        "weatherCondition": "rain",
+        "tempC": 25.0,
+        "dayOfWeek": "tue",
+        "timeOfDay": "15:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "reflective",
+        "tags": []
+      },
+      "topicTags": [
+        "gym",
+        "fitness",
+        "rain"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1513,0.0,0.0,0.0,0.0,0.1513,0.0,0.0,0.1513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2561,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2561,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1513,0.0,0.0,0.0,0.2561,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3175,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.361,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2561,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3175,0.0,0.0,0.2561,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2561,0.0,0.0,0.0,0.0,0.0,-0.1513,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1513,-0.1513,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_pricing",
+      "createdAt": "2026-11-11T20:00:00.000Z",
+      "lastInteractedAt": "2026-11-11T20:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_pricing_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Ideas about pricing models for the quiet app: a one-time purchase, a small yearly plan, or pay what you want. The free version stays fully usable."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-11T20:00:09.000Z"
+      },
+      "headline": "Pricing models for the quiet app",
+      "summary": "Three pricing models for the quiet app, with a free version that stays usable.",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "clear",
+        "tempC": 29.0,
+        "dayOfWeek": "wed",
+        "timeOfDay": "16:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "curious",
+        "tags": []
+      },
+      "topicTags": [
+        "pricing",
+        "product",
+        "ideas"
+      ],
+      "entities": [],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1392,0.0,0.0,0.0,0.0,-0.2921,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4312,0.0,0.0,0.1392,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3321,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1392,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1392,0.0,-0.4312,0.1392,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2356,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1392,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2356,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1392,0.0,0.0,0.0,0.0,0.0,0.2356,0.0,0.2356,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.2356,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1392,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_carlos_voice",
+      "createdAt": "2026-11-15T18:00:00.000Z",
+      "lastInteractedAt": "2026-11-15T18:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_carlos_voice_audio",
+          "kind": "audio",
+          "order": 0,
+          "mediaId": "media_audio_carlos",
+          "mime": "audio/wav",
+          "durationSec": 10.0
+        }
+      ],
+      "modalities": [
+        "audio"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-15T18:00:09.000Z"
+      },
+      "headline": "Carlos and the studio booking",
+      "summary": "Carlos can hold the studio until Friday. Ask him about the deposit.",
+      "transcriptSegments": [
+        {
+          "text": "Carlos called about the studio booking.",
+          "startSec": 0.6,
+          "endSec": 4.2
+        },
+        {
+          "text": "He can hold the room until Friday, so ask him about the deposit.",
+          "startSec": 5.0,
+          "endSec": 9.2
+        }
+      ],
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "weatherCondition": "cloudy",
+        "tempC": 28.0,
+        "dayOfWeek": "sun",
+        "timeOfDay": "14:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "studio",
+        "booking",
+        "call"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Carlos"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,-0.4229,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3001,0.3719,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1772,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1772,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3001,0.0,0.0,0.3001,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1772,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3719,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_resto_pilar",
+      "createdAt": "2026-11-11T16:00:00.000Z",
+      "lastInteractedAt": "2026-11-11T16:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_resto_pilar_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Restaurant recommendation: Casa Pilar has a tasting menu worth the wait. Book the late table on a weekday."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-11T16:00:09.000Z"
+      },
+      "headline": "Casa Pilar for the tasting menu",
+      "summary": "A restaurant recommendation: the tasting menu at Casa Pilar, late table on a weekday.",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "wed",
+        "timeOfDay": "12:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "excited",
+        "tags": []
+      },
+      "topicTags": [
+        "restaurant",
+        "recommendation",
+        "dinner"
+      ],
+      "entities": [
+        {
+          "type": "organization",
+          "name": "Casa Pilar"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.271,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3359,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3359,0.0,0.1601,0.0,0.3359,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1601,0.0,0.3359,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1601,0.1601,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3359,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.271,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.271,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3359,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_resto_dumpling",
+      "createdAt": "2026-11-13T17:00:00.000Z",
+      "lastInteractedAt": "2026-11-13T17:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_resto_dumpling_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Restaurant recommendation from Carlos: the dumpling place by the harbor. Go before seven and order the pork and chive."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-13T17:00:09.000Z"
+      },
+      "headline": "Dumplings by the harbor",
+      "summary": "A restaurant recommendation from Carlos: dumplings by the harbor, go before seven.",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "fri",
+        "timeOfDay": "13:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "funny",
+        "tags": []
+      },
+      "topicTags": [
+        "restaurant",
+        "recommendation",
+        "lunch"
+      ],
+      "entities": [
+        {
+          "type": "person",
+          "name": "Carlos"
+        },
+        {
+          "type": "organization",
+          "name": "Harbor Dumpling House"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1805,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1805,0.0,0.0,0.0,0.0,0.0,0.0,-0.3789,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3789,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3057,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1805,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3057,0.0,0.0,0.1805,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3789,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3057,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1805,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1805,0.0,-0.3057,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_resto_mill",
+      "createdAt": "2026-11-15T15:00:00.000Z",
+      "lastInteractedAt": "2026-11-15T15:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_resto_mill_text",
+          "kind": "text",
+          "order": 0,
+          "text": "Restaurant recommendation: the rooftop restaurant at the old mill. Ask for the corner table at sunset."
+        }
+      ],
+      "modalities": [
+        "text"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-15T15:00:09.000Z"
+      },
+      "headline": "The rooftop at the old mill",
+      "summary": "A restaurant recommendation: the old mill rooftop, corner table at sunset.",
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "sun",
+        "timeOfDay": "11:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "calm",
+        "tags": []
+      },
+      "topicTags": [
+        "restaurant",
+        "recommendation",
+        "sunset"
+      ],
+      "entities": [
+        {
+          "type": "organization",
+          "name": "The Old Mill"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3576,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1704,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3576,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.4066,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2885,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3576,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3576,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3576,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2885,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_site",
+      "createdAt": "2026-11-08T17:00:00.000Z",
+      "lastInteractedAt": "2026-11-08T17:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_site_img",
+          "kind": "image",
+          "order": 0,
+          "mediaId": "media_img_site",
+          "mime": "image/png",
+          "fileName": "purple-site.png"
+        }
+      ],
+      "modalities": [
+        "image"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-08T17:00:09.000Z"
+      },
+      "headline": "The dark purple studio site",
+      "summary": "A website with a dark purple page, a violet hero and a pale headline.",
+      "ocrText": "Nightfall Studio Design that glows in the dark Book a call Work Journal About",
+      "visualDescription": "A dark purple website: a violet hero band with a pale headline and a light button, and three dark cards below.",
+      "visualMetadata": {
+        "dominantColors": [
+          "#1F1237",
+          "deep purple",
+          "violet",
+          "lavender white"
+        ],
+        "hexPalette": [
+          "#1F1237",
+          "#2B1B4A",
+          "#6A3FB5",
+          "#E9E2F7"
+        ],
+        "paletteShares": [
+          0.366,
+          0.314,
+          0.253,
+          0.042
+        ],
+        "layoutTags": [
+          "website",
+          "landing page",
+          "dark"
+        ]
+      },
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "sun",
+        "timeOfDay": "13:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "inspired",
+        "tags": []
+      },
+      "topicTags": [
+        "website",
+        "design",
+        "inspiration"
+      ],
+      "entities": [
+        {
+          "type": "organization",
+          "name": "Nightfall Studio"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,-0.3151,0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1861,0.0,0.0,0.0,0.0,0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3906,0.0,0.0,0.0,-0.1861,0.0,0.0,0.0,0.0,-0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.1861,0.0,0.0,0.0,-0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1861,0.0,-0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3151,0.0,0.0,0.0,0.0,-0.3151,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1861,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.3151]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
+    },
+    {
+      "id": "card_concert",
+      "createdAt": "2026-11-22T19:00:00.000Z",
+      "lastInteractedAt": "2026-11-22T19:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_concert_img",
+          "kind": "image",
+          "order": 0,
+          "mediaId": "media_img_flyer",
+          "mime": "image/png",
+          "fileName": "concert-flyer.png"
+        }
+      ],
+      "modalities": [
+        "image"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-22T19:00:09.000Z"
+      },
+      "headline": "The Quiet Hours at Lantern Hall",
+      "summary": "A concert flyer for The Quiet Hours at Lantern Hall: doors at 7 PM, show at 8 PM.",
+      "ocrText": "Lantern Hall presents The Quiet Hours live Doors 7 PM Show 8 PM Tickets at the door",
+      "visualDescription": "A dark concert poster with a clay-red banner and a cream headline, a large ring in the middle and three lines of details below.",
+      "visualMetadata": {
+        "dominantColors": [
+          "#24201C",
+          "clay red",
+          "cream",
+          "slate grey"
+        ],
+        "hexPalette": [
+          "#24201C",
+          "#C8553D",
+          "#F6F1E7",
+          "#8D99AE"
+        ],
+        "paletteShares": [
+          0.718,
+          0.166,
+          0.091,
+          0.025
+        ],
+        "layoutTags": [
+          "poster",
+          "flyer",
+          "dark"
+        ]
+      },
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "sun",
+        "timeOfDay": "15:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "excited",
+        "tags": []
+      },
+      "topicTags": [
+        "concert",
+        "music",
+        "flyer"
+      ],
+      "entities": [
+        {
+          "type": "organization",
+          "name": "Lantern Hall"
+        },
+        {
+          "type": "organization",
+          "name": "The Quiet Hours"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3595,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1713,0.0,0.0,0.0,0.0,0.0,0.0,-0.1713,0.0,0.0,0.0,0.0,0.0,0.3595,0.0,0.0,0.3595,0.0,-0.3595,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1713,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.29,0.1713,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1713,0.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
     }
   ],
   "threads": [
@@ -2061,6 +2569,21 @@
       "updatedAt": "2026-11-02T13:01:00.000Z"
     },
     {
+      "id": "task_concert",
+      "sourceCardId": "card_concert",
+      "title": "Go to The Quiet Hours concert",
+      "contextSnippet": "Doors at 7 PM, show at 8 PM.",
+      "dueDate": "2026-11-26T00:00:00.000Z",
+      "dueGranularity": "time",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-22T19:01:00.000Z",
+      "updatedAt": "2026-11-22T19:01:00.000Z"
+    },
+    {
       "id": "task_gift",
       "sourceCardId": "card_dump_gift",
       "title": "Buy a field notebook for Teo",
@@ -2089,28 +2612,28 @@
           "id": "step_story_1",
           "title": "Reread the last page you wrote",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-24T13:00:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         },
         {
           "id": "step_story_2",
           "title": "List the three scenes still missing",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-24T13:30:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         },
         {
           "id": "step_story_3",
           "title": "Write two rough sentences of the next scene",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-25T13:00:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         },
         {
           "id": "step_story_4",
           "title": "Name the ending in one line",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-25T13:30:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         }
       ],
@@ -2181,6 +2704,27 @@
       ],
       "openActionItemIds": [],
       "lastUpdatedAt": "2026-11-21T17:00:00.000Z"
+    },
+    {
+      "id": "dossier_carlos",
+      "name": "Carlos",
+      "aliases": [],
+      "aggregatedTraits": [
+        {
+          "text": "Handles the studio booking",
+          "sourceCardId": "card_carlos_voice"
+        },
+        {
+          "text": "Recommends the harbor dumplings",
+          "sourceCardId": "card_resto_dumpling"
+        }
+      ],
+      "mentionedInCardIds": [
+        "card_carlos_voice",
+        "card_resto_dumpling"
+      ],
+      "openActionItemIds": [],
+      "lastUpdatedAt": "2026-11-13T17:00:00.000Z"
     }
   ],
   "notifications": [
@@ -2223,31 +2767,37 @@
       "id": "media_audio_walk",
       "mime": "audio/wav",
       "path": "media/walk-home.wav",
-      "durationSec": 12
+      "durationSec": 12.0
     },
     {
       "id": "media_audio_standup",
       "mime": "audio/wav",
       "path": "media/standup.wav",
-      "durationSec": 18
+      "durationSec": 18.0
     },
     {
       "id": "media_audio_apartments",
       "mime": "audio/wav",
       "path": "media/apartments.wav",
-      "durationSec": 12
+      "durationSec": 12.0
     },
     {
       "id": "media_audio_dump",
       "mime": "audio/wav",
       "path": "media/brain-dump.wav",
-      "durationSec": 36
+      "durationSec": 36.0
     },
     {
       "id": "media_audio_idea",
       "mime": "audio/wav",
       "path": "media/quiet-app-idea.wav",
-      "durationSec": 14
+      "durationSec": 14.0
+    },
+    {
+      "id": "media_audio_carlos",
+      "mime": "audio/wav",
+      "path": "media/carlos-call.wav",
+      "durationSec": 10.0
     },
     {
       "id": "media_img_flight",
@@ -2269,6 +2819,20 @@
       "path": "media/trail-map.png",
       "width": 720,
       "height": 480
+    },
+    {
+      "id": "media_img_site",
+      "mime": "image/png",
+      "path": "media/purple-site.png",
+      "width": 720,
+      "height": 440
+    },
+    {
+      "id": "media_img_flyer",
+      "mime": "image/png",
+      "path": "media/concert-flyer.png",
+      "width": 600,
+      "height": 800
     }
   ]
 }

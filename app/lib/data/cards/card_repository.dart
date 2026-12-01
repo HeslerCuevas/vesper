@@ -65,12 +65,16 @@ class CardRepository {
   /// stated expiry, to-dos with `origin = scribe`), the card with
   /// `digestionStatus = divining`, its search document and the outbox job. It never
   /// waits for the network: the card is on screen as soon as this returns.
+  ///
+  /// [expiresAt] sets the card's Smart Expiry (the Séance Demo Controls use it); without it the
+  /// Scribe's own reading of the text decides.
   Future<MemoryCard> insertCapture(
     CaptureDraft draft, {
     DateTime? now,
     Duration? utcOffset,
     String? timezone,
     String? id,
+    DateTime? expiresAt,
   }) async {
     final moment = (now ?? clock.now());
     final offset = utcOffset ?? moment.timeZoneOffset;
@@ -93,7 +97,7 @@ class CardRepository {
       headline: scribe.headline.isEmpty ? null : scribe.headline,
       contextStamp: scribe.contextStamp,
       topicTags: scribe.tags,
-      expiresAt: scribe.expiry?.expiresAt,
+      expiresAt: expiresAt?.toUtc() ?? scribe.expiry?.expiresAt,
     );
 
     await _db.transaction(() async {

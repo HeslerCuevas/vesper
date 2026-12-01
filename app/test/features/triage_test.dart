@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper/app/providers.dart';
 import 'package:vesper/app/shell/vesper_shell.dart';
-import 'package:vesper/data/actions/action_item_reducer.dart';
+import 'package:vesper/data/actions/action_command_bus.dart';
+import 'package:vesper/data/actions/action_item_repository.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/media/media_store.dart';
@@ -34,11 +35,17 @@ import '../support/card_factory.dart';
 /// (`Enter`, `P`, `D`, `E`) that never fires while a text field has focus.
 final _now = DateTime(2025, 11, 19, 21, 30);
 
-class _Reducer implements ActionItemReducer {
+/// The real bus that remembers what it was sent and stores nothing.
+class _Reducer extends ActionCommandBus {
+  _Reducer(super.repository);
+
   final commands = <ActionCommand>[];
 
   @override
-  Future<void> dispatch(ActionCommand command) async => commands.add(command);
+  Future<ApplyResult?> dispatch(ActionCommand command) async {
+    commands.add(command);
+    return null;
+  }
 }
 
 ActionItemsCompanion _task(String id, String cardId, String title) => ActionItemsCompanion.insert(
@@ -105,7 +112,7 @@ void main() {
   }) async {
     db = memoryDatabase();
     repo = CardRepository(db, MediaStore(db));
-    reducer = _Reducer();
+    reducer = _Reducer(ActionItemRepository(db));
     await tester.runAsync(() async {
       await storeAll(repo, cards);
       for (final t in tasks) {
@@ -117,7 +124,7 @@ void main() {
       screen: screen,
       database: db,
       overrides: [
-        actionItemReducerProvider.overrideWithValue(reducer),
+        actionCommandBusProvider.overrideWithValue(reducer),
         selectionHapticProvider.overrideWithValue(() async => ticks.add('tick')),
         ...overrides,
       ],
@@ -319,7 +326,7 @@ void main() {
       await _frames(tester);
       await tester.tap(find.text('Done'));
       await _settle(tester);
-      expect(reducer.commands.single, isA<MarkDoneCommand>());
+      expect(reducer.commands.single, isA<Complete>());
       expect(find.text('Snooze'), findsNothing, reason: 'the tray closed');
     });
 
@@ -333,8 +340,17 @@ void main() {
       await _frames(tester);
       await tester.tap(find.text('Snooze'));
       await _settle(tester);
-      final sent = reducer.commands.single as RescheduleCommand;
-      expect(sent.due.toLocal(), DateTime(2025, 11, 21), reason: 'the task was due Nov 20');
+      final sent = reducer.commands.single as Snooze;
+      expect(sent.by, const Duration(days: 1));
+      expect(
+        ProviderScope.containerOf(tester.element(find.byType(VesperShell)))
+            .read(shownActionItemsProvider)
+            .single
+            .dueDate!
+            .toLocal(),
+        DateTime(2025, 11, 21),
+        reason: 'the task was due Nov 20',
+      );
     });
 
     triage('Expire opens the expiry presets', (tester) async {
@@ -441,7 +457,7 @@ void main() {
       await focusCard(tester, 'maya');
       await tester.sendKeyEvent(LogicalKeyboardKey.keyD);
       await _settle(tester);
-      expect(reducer.commands.single, isA<MarkDoneCommand>());
+      expect(reducer.commands.single, isA<Complete>());
     });
 
     triage('E opens the expiry presets for the focused card', (tester) async {

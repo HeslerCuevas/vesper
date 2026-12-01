@@ -56,15 +56,15 @@ void main() {
       expect(result.cards, greaterThanOrEqualTo(24));
       expect(await h.cards.count(), result.cards);
       expect(await h.count('threads'), 6);
-      expect(await h.count('action_items'), 8);
+      expect(await h.count('action_items'), 9);
       expect(await h.count('micro_steps'), 4);
-      expect(await h.count('dossiers'), 2);
-      expect(await h.count('dossier_mentions'), 9);
+      expect(await h.count('dossiers'), 3);
+      expect(await h.count('dossier_mentions'), 11);
       expect(await h.count('notifications'), 3);
       expect(await h.count('embeddings'), result.cards);
       // The Brain Dump children share the master's audio, which is stored once.
-      expect(await h.count('media'), 8);
-      expect(await h.settings.get(SettingKeys.seedVersion), '2');
+      expect(await h.count('media'), 11);
+      expect(await h.settings.get(SettingKeys.seedVersion), '4');
     });
 
     test('stores the original media bytes unmodified (GR-04)', () async {
@@ -130,9 +130,33 @@ void main() {
       for (final row in due) {
         expect(row.read<int>('due_date'), greaterThan(nowMicros));
       }
+      // The goal's steps arrive unplaced: the Micro-Step Splitter puts them on the calendar.
       final steps = await h.db.customSelect('SELECT slot_start FROM micro_steps').get();
-      for (final row in steps) {
-        expect(row.read<int>('slot_start'), greaterThan(nowMicros));
+      expect(steps, hasLength(4));
+      expect(steps.every((row) => row.read<int?>('slot_start') == null), isTrue);
+    });
+
+    test('the concert flyer\'s task is placed two days off at 8 PM local, on any day', () async {
+      for (final importedAt in [
+        DateTime(2031, 6, 15, 16),
+        DateTime(2031, 12, 30, 23, 30),
+        DateTime(2032, 2, 27, 6),
+      ]) {
+        h = _Harness();
+        await withClock(Clock.fixed(importedAt), h.importer.importIfEmpty);
+        final row = await h.db
+            .customSelect(
+              "SELECT due_date, due_granularity, source_card_id FROM action_items WHERE id = 'task_concert'",
+            )
+            .getSingle();
+        final due = DateTime.fromMicrosecondsSinceEpoch(
+          row.read<int>('due_date'),
+          isUtc: true,
+        ).toLocal();
+        expect(due, DateTime(importedAt.year, importedAt.month, importedAt.day + 2, 20));
+        expect(row.read<String>('due_granularity'), 'time');
+        expect(row.read<String>('source_card_id'), 'card_concert');
+        await h.db.close();
       }
     });
   });
@@ -199,7 +223,7 @@ void main() {
       expect(again.outcome, SeedOutcome.skipped);
       final after = await h.cards.watchAll().first;
       expect(after.map((c) => c.toJson()), before.map((c) => c.toJson()));
-      expect(await h.count('media'), 8);
+      expect(await h.count('media'), 11);
     });
 
     test('a vault with the user\'s own cards is never mixed with sample data', () async {
@@ -305,7 +329,7 @@ void main() {
       // The user's own memory is exactly as it was.
       expect((await h.cards.get('mine'))!.headline, 'Mine');
       expect(await h.cards.count(), result.cards + 1);
-      expect(await h.count('media'), 8, reason: 'media is not duplicated');
+      expect(await h.count('media'), 11, reason: 'media is not duplicated');
       expect(await h.count('threads'), 6);
     });
 

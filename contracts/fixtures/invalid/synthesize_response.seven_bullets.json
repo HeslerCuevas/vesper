@@ -1,0 +1,46 @@
+{
+  "bullets": [
+    {
+      "text": "Bullet 0",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "text": "Bullet 1",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "text": "Bullet 2",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "text": "Bullet 3",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "text": "Bullet 4",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "text": "Bullet 5",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "text": "Bullet 6",
+      "refs": [
+        1
+      ]
+    }
+  ]
+}

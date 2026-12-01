@@ -96,7 +96,9 @@ class SeedImporter {
         throw const FormatException('The seed is not a JSON object');
       }
       final importedAt = clock.now();
-      final rebased = VaultSnapshot.fromJson(raw).rebasedTo(importedAt);
+      // Everything moves by one amount, then the few memories a sample query depends on ("last
+      // Tuesday", "earlier this month") are placed by the calendar (spec 04, task 12.1).
+      final rebased = VaultSnapshot.fromJson(raw).rebasedTo(importedAt).anchoredTo(importedAt);
       // The note that fades away is pinned to the moment of import, not only to the
       // rebase: it always has exactly [expiringNoteLifetime] left, so the Ash Dissolve
       // happens on screen a few minutes after the first load (spec 03 task 8.1).

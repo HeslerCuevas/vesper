@@ -1,0 +1,27 @@
+{
+  "question": "Where did Carlos say the apartment deposit should be paid?",
+  "now": "2026-11-30T09:15:00-04:00",
+  "timezone": "America/Santo_Domingo",
+  "cards": [
+    {
+      "ref": 13,
+      "id": "card_carlos_deposit",
+      "headline": "Call Carlos about the apartment deposit",
+      "summary": "Carlos wants the deposit paid by bank transfer before the 5th.",
+      "snippets": [
+        "Remember to call Carlos about the apartment deposit.",
+        "Transfer to Banreservas, not cash."
+      ],
+      "createdAt": "2026-11-20T18:02:00-04:00"
+    },
+    {
+      "ref": 2,
+      "id": "card_lease_photo",
+      "headline": "Lease agreement photo",
+      "snippets": [
+        "Deposit: two months rent, refundable."
+      ],
+      "createdAt": "2026-11-12T10:30:00-04:00"
+    }
+  ]
+}

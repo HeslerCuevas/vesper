@@ -1,0 +1,154 @@
+{
+  "mode": "checklist",
+  "now": "2026-11-30T09:15:00-04:00",
+  "timezone": "UTC-04:00",
+  "cards": [
+    {
+      "ref": 1,
+      "id": "card_0",
+      "headline": "Card 0",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 2,
+      "id": "card_1",
+      "headline": "Card 1",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 3,
+      "id": "card_2",
+      "headline": "Card 2",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 4,
+      "id": "card_3",
+      "headline": "Card 3",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 5,
+      "id": "card_4",
+      "headline": "Card 4",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 6,
+      "id": "card_5",
+      "headline": "Card 5",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 7,
+      "id": "card_6",
+      "headline": "Card 6",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 8,
+      "id": "card_7",
+      "headline": "Card 7",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 9,
+      "id": "card_8",
+      "headline": "Card 8",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 10,
+      "id": "card_9",
+      "headline": "Card 9",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 11,
+      "id": "card_10",
+      "headline": "Card 10",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 12,
+      "id": "card_11",
+      "headline": "Card 11",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 13,
+      "id": "card_12",
+      "headline": "Card 12",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 14,
+      "id": "card_13",
+      "headline": "Card 13",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 15,
+      "id": "card_14",
+      "headline": "Card 14",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 16,
+      "id": "card_15",
+      "headline": "Card 15",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 17,
+      "id": "card_16",
+      "headline": "Card 16",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 18,
+      "id": "card_17",
+      "headline": "Card 17",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 19,
+      "id": "card_18",
+      "headline": "Card 18",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 20,
+      "id": "card_19",
+      "headline": "Card 19",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    },
+    {
+      "ref": 21,
+      "id": "card_20",
+      "headline": "Card 20",
+      "snippets": [],
+      "createdAt": "2026-11-20T17:00:00-04:00"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "mode": "checklist",
+  "now": "2026-11-30T09:15:00-04:00",
+  "timezone": "UTC-04:00",
+  "cards": [
+    {
+      "ref": 21,
+      "id": "card_mockups",
+      "headline": "Review Marisol's mockups",
+      "summary": "Review the checkout flow by tomorrow evening and send Marisol comments.",
+      "snippets": [
+        "Marisol sent the revised mockups."
+      ],
+      "createdAt": "2026-11-23T16:55:00-04:00"
+    },
+    {
+      "ref": 2,
+      "id": "card_dump_dentist",
+      "headline": "Call the dentist",
+      "snippets": [
+        "Call the dentist to reschedule the cleaning."
+      ],
+      "createdAt": "2026-11-20T17:00:41-04:00"
+    }
+  ]
+}

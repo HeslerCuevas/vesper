@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/notifications/notification_center.dart';
 import '../../features/stream/card_text.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
@@ -9,6 +10,7 @@ import '../../theme/vesper_typography.dart';
 import '../providers.dart';
 import '../sections.dart';
 import 'brand_lockup.dart';
+import 'sound_toggle.dart';
 
 /// The 232 dp desktop sidebar: lockup, navigation with a 2 dp terracotta indicator,
 /// recent memories, and the private-space footer.
@@ -43,8 +45,20 @@ class VesperSidebar extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(VesperMetrics.s2, 0, VesperMetrics.s2, VesperMetrics.s6),
-            child: BrandLockup(),
+            padding: EdgeInsets.fromLTRB(VesperMetrics.s2, 0, 0, VesperMetrics.s4),
+            child: Row(
+              children: [
+                Expanded(
+                  // Scales down only when large text leaves less room than the lockup needs.
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: BrandLockup()),
+                  ),
+                ),
+                SoundToggle(),
+                NotificationBell(),
+              ],
+            ),
           ),
           for (final (i, section) in VesperSections.all.indexed)
             _SidebarTile(

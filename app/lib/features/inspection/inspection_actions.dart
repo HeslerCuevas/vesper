@@ -9,14 +9,18 @@ import '../../app/breakpoints.dart';
 import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
+import '../../services/sound/sound_engine.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../stream/stream_providers.dart';
 import 'inspection_sheet.dart';
 
-/// The soft paper whisper that plays when a memory opens (REQ-POL-01). The sound itself is
-/// synthesized in spec 06; until then this does nothing, like the chime hook.
-final whisperSoundProvider = Provider<void Function()>((ref) => () {});
+/// The soft paper whisper that plays when a memory opens (REQ-POL-01). The caller checks the
+/// Sound setting; the engine is muted as well while the setting is off.
+final whisperSoundProvider = Provider<void Function()>(
+  (ref) =>
+      () => ref.read(soundEngineProvider).play(Sfx.whisper),
+);
 
 /// The card after (+1) or before (-1) [current] in [ids], or null at either end. With no
 /// current card, stepping forward opens the first and stepping back opens nothing.

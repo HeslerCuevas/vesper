@@ -2,13 +2,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/astral/astral_providers.dart';
+import '../../features/compile/selection_bar.dart';
+import '../../features/grimoire/grimoire_providers.dart';
 import '../../features/inspection/inspection_view.dart';
+import '../../features/notifications/notification_center.dart';
+import '../../features/notifications/notification_toast.dart';
+import '../../theme/vesper_metrics.dart';
 import '../breakpoints.dart';
 import '../providers.dart';
 import '../sections.dart';
 import 'bottom_nav.dart';
 import 'icon_rail.dart';
 import 'sidebar.dart';
+import 'sound_toggle.dart';
 import 'storage_banner.dart';
 
 /// The responsive frame around every section: a translucent bottom bar on phones, an
@@ -25,13 +32,35 @@ class VesperShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bp = Breakpoint.of(context);
     final index = navigationShell.currentIndex;
-    final content = Column(
+    final content = Stack(
       children: [
-        const StorageBanner(),
-        Expanded(child: navigationShell),
+        Positioned.fill(
+          child: Column(
+            children: [
+              const StorageBanner(),
+              Expanded(child: navigationShell),
+            ],
+          ),
+        ),
+        // The Compile bar floats above everything while two or more memories are picked.
+        const Positioned.fill(child: SelectionBar()),
+        // Phones have no sidebar or rail, so the sound toggle and the bell sit in the top corner.
+        if (bp.isCompact)
+          Positioned(
+            top: MediaQuery.paddingOf(context).top,
+            right: VesperMetrics.s1,
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [SoundToggle(), NotificationBell()],
+            ),
+          ),
+        // An alert that just came due.
+        const Positioned.fill(child: NotificationToastHost()),
       ],
     );
     final streamIndex = VesperSections.all.indexOf(VesperSections.stream);
+    final astralIndex = VesperSections.all.indexOf(VesperSections.astralSea);
+    final grimoireIndex = VesperSections.all.indexOf(VesperSections.grimoire);
 
     switch (bp) {
       case Breakpoint.compact:
@@ -69,7 +98,12 @@ class VesperShell extends ConsumerWidget {
                 },
               ),
               Expanded(child: content),
-              if (index == streamIndex) const InspectionView(),
+              // The stream always has the pane. The Astral Sea and the Grimoire show it once a
+              // memory was opened from them.
+              if (index == streamIndex ||
+                  (index == astralIndex && ref.watch(astralInspectingProvider)) ||
+                  (index == grimoireIndex && ref.watch(grimoireInspectingProvider)))
+                const InspectionView(),
             ],
           ),
         );
