@@ -5,17 +5,17 @@ top-level task ends with a commit pushed to `develop`. Tasks marked 👤 need th
 (credentials, accounts, recording or publishing).
 
 - [ ] 1. Deploy pipeline (pulled forward to Nov 26 so the live URL exists early)
-  - [ ] 1.1 CDK hosting constructs: private web bucket, CloudFront + OAC, SPA error responses, headers policy/CSP, wasm MIME
+  - [x] 1.1 CDK hosting constructs: private web bucket, CloudFront + OAC, SPA error responses, headers policy/CSP, wasm MIME
     - _Requirements: 1.3, 1.5_
-  - [ ] 1.2 CDK GitHub OIDC provider + deploy role scoped to `main`
+  - [x] 1.2 CDK GitHub OIDC provider + deploy role scoped to `main`
     - _Requirements: 1.3_
   - [ ] 1.3 👤 The user runs `cdk deploy` with their own AWS credentials and sets the repo variables `API_URL`, `WEB_BUCKET`, `DISTRIBUTION_ID` and `DEPLOY_ROLE_ARN`
     - _Requirements: 1.3, 1.6_
-  - [ ] 1.4 `deploy-web.yml` with cache headers and invalidation; staging dry run from `develop`
+  - [x] 1.4 `deploy-web.yml` with cache headers and invalidation; staging dry run from `develop`
     - _Requirements: 1.3, 1.5_
-  - [ ] 1.5 Extend `ci.yml`: backend + crew jobs, APK build, macOS `ios --no-codesign` job on PRs to `main`
+  - [x] 1.5 Extend `ci.yml`: backend + crew jobs, APK build, macOS `ios --no-codesign` job on PRs to `main`
     - _Requirements: 1.1, 1.2_
-  - [ ] 1.6 👤 The user generates the upload keystore and adds `ANDROID_KEYSTORE_B64` and the key passwords as GitHub secrets; `release.yml` builds signed APKs on `v*` tags
+  - [ ] 1.6 👤 The user generates the upload keystore and adds `ANDROID_KEYSTORE_B64` and the key passwords as GitHub secrets; `release.yml` builds signed APKs on `v*` tags (workflow and Gradle signing are written; the keystore and secrets are still the user's)
     - _Requirements: 1.4_
 
 - [ ] 2. Procedural sound

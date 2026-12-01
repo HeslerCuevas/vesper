@@ -1,0 +1,128 @@
+name: Deploy web
+
+# Publishes the Flutter WASM build to the private S3 bucket behind CloudFront. AWS access is
+# GitHub OIDC only: no stored keys. Needs repository variables (Settings > Secrets and
+# variables > Actions > Variables):
+#   API_URL                   public API base URL, no trailing slash (CDK output ApiUrl)
+#   WEB_BUCKET                CDK output WebBucketName
+#   DISTRIBUTION_ID           CDK output DistributionId
+#   DEPLOY_ROLE_ARN           CDK output DeployRoleArn, assumable from main only
+#   STAGING_DEPLOY_ROLE_ARN   CDK output StagingDeployRoleArn, develop only, staging/ prefix only
+#   WEB_URL                   (optional) CDK output WebUrl, enables the header smoke test
+#   AWS_REGION                (optional) defaults to us-east-1
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'production (main only) or a staging dry run under /staging/ (develop)'
+        type: choice
+        options: [staging, production]
+        default: staging
+
+# One deploy at a time, and a running deploy is never cancelled half way through its upload.
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+
+jobs:
+  deploy:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Resolve target
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          INPUT_TARGET: ${{ inputs.target }}
+          REF: ${{ github.ref }}
+          PROD_ROLE: ${{ vars.DEPLOY_ROLE_ARN }}
+          STAGING_ROLE: ${{ vars.STAGING_DEPLOY_ROLE_ARN }}
+        run: |
+          target=production
+          if [ "$EVENT" = workflow_dispatch ]; then target="$INPUT_TARGET"; fi
+          if [ "$target" = production ]; then
+            [ "$REF" = refs/heads/main ] || { echo "::error::Production deploys run from main only (ref is $REF)."; exit 1; }
+            echo "prefix=" >> "$GITHUB_OUTPUT"
+            echo "base_href=/" >> "$GITHUB_OUTPUT"
+            echo "role=$PROD_ROLE" >> "$GITHUB_OUTPUT"
+          else
+            [ "$REF" = refs/heads/develop ] || { echo "::error::The staging dry run runs from develop only (ref is $REF)."; exit 1; }
+            echo "prefix=staging" >> "$GITHUB_OUTPUT"
+            echo "base_href=/staging/" >> "$GITHUB_OUTPUT"
+            echo "role=$STAGING_ROLE" >> "$GITHUB_OUTPUT"
+          fi
+          echo "name=$target" >> "$GITHUB_OUTPUT"
+
+      - name: Check repository variables
+        env:
+          API_URL: ${{ vars.API_URL }}
+          WEB_BUCKET: ${{ vars.WEB_BUCKET }}
+          DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
+          ROLE: ${{ steps.target.outputs.role }}
+        run: |
+          missing=0
+          for name in API_URL WEB_BUCKET DISTRIBUTION_ID ROLE; do
+            if [ -z "${!name}" ]; then echo "::error::Repository variable for $name is not set (see the header of deploy-web.yml)."; missing=1; fi
+          done
+          exit "$missing"
+
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Build web (WASM)
+        working-directory: app
+        env:
+          API_URL: ${{ vars.API_URL }}
+          BASE_HREF: ${{ steps.target.outputs.base_href }}
+        run: |
+          flutter pub get
+          flutter build web --release --wasm --no-web-resources-cdn \
+            --base-href "$BASE_HREF" \
+            --dart-define="VESPER_API_URL=${API_URL%/}"
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ steps.target.outputs.role }}
+          role-session-name: vesper-web-${{ github.run_id }}
+          aws-region: ${{ vars.AWS_REGION || 'us-east-1' }}
+
+      - name: Upload with cache headers
+        env:
+          WEB_BUCKET: ${{ vars.WEB_BUCKET }}
+          PREFIX: ${{ steps.target.outputs.prefix }}
+        run: bash tool/deploy_web.sh app/build/web "$WEB_BUCKET" "$PREFIX"
+
+      # Flutter does not hash its file names by default, so most objects are not immutable.
+      # Invalidate everything under the target prefix so no edge serves the previous build.
+      - name: Invalidate CloudFront
+        env:
+          DISTRIBUTION_ID: ${{ vars.DISTRIBUTION_ID }}
+          PREFIX: ${{ steps.target.outputs.prefix }}
+        run: |
+          path="/*"
+          if [ -n "$PREFIX" ]; then path="/$PREFIX/*"; fi
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "$path" \
+            --query 'Invalidation.{Id:Id,Status:Status}' --output table
+
+      - name: Smoke test headers
+        if: ${{ vars.WEB_URL != '' }}
+        env:
+          WEB_URL: ${{ vars.WEB_URL }}
+          PREFIX: ${{ steps.target.outputs.prefix }}
+        run: bash tool/check_web_headers.sh "${WEB_URL%/}${PREFIX:+/$PREFIX}"

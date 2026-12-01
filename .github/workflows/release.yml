@@ -1,0 +1,130 @@
+name: Release
+
+# Builds the signed Android APKs for a v* tag and attaches them to a GitHub Release.
+# Needs repository secrets (task 1.6; the keystore never enters the repository):
+#   ANDROID_KEYSTORE_B64    base64 of the upload keystore (.jks)
+#   ANDROID_KEYSTORE_PASSWORD
+#   ANDROID_KEY_ALIAS
+#   ANDROID_KEY_PASSWORD
+# and the repository variable API_URL (public API base URL, no trailing slash).
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.50.0'
+
+jobs:
+  apk:
+    name: Signed APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in KEYSTORE_B64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::Secret for $name is not set. A release is never built debug-signed."; missing=1; fi
+          done
+          exit "$missing"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Write the keystore and key.properties
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > android/upload-keystore.jks
+          {
+            echo "storeFile=upload-keystore.jks"
+            printf 'storePassword=%s\n' "$STORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+          } > android/key.properties
+
+      - name: Derive the version from the tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          name="${TAG#v}"
+          [[ "$name" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]] || { echo "::error::Tag $TAG is not vMAJOR.MINOR.PATCH."; exit 1; }
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - run: flutter pub get
+
+      - name: Build split-per-ABI and universal APKs
+        env:
+          API_URL: ${{ vars.API_URL }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          common=(--release --build-name "$VERSION_NAME" --build-number "$BUILD_NUMBER" --dart-define="VESPER_API_URL=${API_URL%/}")
+          flutter build apk "${common[@]}" --split-per-abi
+          flutter build apk "${common[@]}"
+
+      - name: Verify the APKs are signed with the upload key
+        run: |
+          apksigner="$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n1)"
+          for apk in build/app/outputs/flutter-apk/*-release.apk; do
+            "$apksigner" verify --print-certs "$apk" | tee /tmp/cert.txt
+            if grep -qi 'Android Debug' /tmp/cert.txt; then echo "::error::$apk is debug-signed."; exit 1; fi
+          done
+
+      - name: Name the artifacts
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p ../dist
+          cd build/app/outputs/flutter-apk
+          for apk in app-*-release.apk; do
+            abi="${apk#app-}"; abi="${abi%-release.apk}"
+            cp "$apk" "../../../../../dist/vesper-${TAG}-${abi}.apk"
+          done
+          cp app-release.apk "../../../../../dist/vesper-${TAG}-universal.apk"
+          (cd ../../../../../dist && sha256sum *.apk > "vesper-${TAG}-SHA256SUMS.txt" && cat "vesper-${TAG}-SHA256SUMS.txt")
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/upload-keystore.jks android/key.properties
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=()
+          if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" ../dist/* \
+            --repo "$GITHUB_REPOSITORY" --title "Vesper $TAG" --generate-notes --verify-tag "${prerelease[@]}"

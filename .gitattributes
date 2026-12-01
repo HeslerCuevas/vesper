@@ -1,3 +1,4 @@
 # CI runs `dart format --set-exit-if-changed` on Linux, which rejects CRLF.
 # Keep Dart sources LF in the repo and in Windows working trees.
 *.dart text eol=lf
+*.sh text eol=lf

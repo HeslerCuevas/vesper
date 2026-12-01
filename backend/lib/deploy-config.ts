@@ -19,6 +19,14 @@ export interface DeployConfig {
   quotaSaltParam: string;
   /** Burst protection on every route, in requests per second. */
   throttle: { rateLimit: number; burstLimit: number };
+  /** `owner/name` of the GitHub repository whose workflows may assume the deploy roles. */
+  githubRepo: string;
+  /**
+   * ARN of the account's existing GitHub Actions OIDC provider. An account can hold only one
+   * provider per issuer URL, so set this when another stack or a console setup already made it.
+   * Left empty, the stack creates the provider.
+   */
+  githubOidcProviderArn: string | undefined;
 }
 
 /** Dev origins for `flutter run -d chrome --web-port 8080` and the usual static servers. */
@@ -91,5 +99,29 @@ export function loadDeployConfig(env: NodeJS.ProcessEnv = process.env): DeployCo
     budgetEmail,
     quotaSaltParam: '/vesper/quota-salt',
     throttle: { rateLimit: 20, burstLimit: 40 },
+    githubRepo: githubRepo(env.VESPER_GITHUB_REPO),
+    githubOidcProviderArn: oidcProviderArn(env.VESPER_GITHUB_OIDC_PROVIDER_ARN),
   };
+}
+
+const DEFAULT_GITHUB_REPO = 'HeslerCuevas/vesper';
+
+function githubRepo(raw: string | undefined): string {
+  const value = (raw ?? '').trim() || DEFAULT_GITHUB_REPO;
+  // The value lands inside an IAM trust-policy condition: accept exactly `owner/name`.
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/.test(value)) {
+    throw new Error(`VESPER_GITHUB_REPO must look like owner/name, got "${value}"`);
+  }
+  return value;
+}
+
+function oidcProviderArn(raw: string | undefined): string | undefined {
+  const value = (raw ?? '').trim();
+  if (!value) return undefined;
+  if (!/^arn:aws:iam::\d{12}:oidc-provider\/token\.actions\.githubusercontent\.com$/.test(value)) {
+    throw new Error(
+      'VESPER_GITHUB_OIDC_PROVIDER_ARN must be arn:aws:iam::<account>:oidc-provider/token.actions.githubusercontent.com',
+    );
+  }
+  return value;
 }
