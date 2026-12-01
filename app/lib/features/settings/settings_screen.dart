@@ -6,10 +6,11 @@ import '../../app/digest_providers.dart';
 import '../../app/providers.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import 'demo_controls.dart';
 import 'guest_vault_row.dart';
 
-/// Settings: sound and motion toggles (both persisted on the device). The Guest Vault
-/// reset and the demo controls are added by tasks 9.4 and spec 05.
+/// Settings: sound and motion toggles (both persisted on the device), the Guest Vault reset
+/// and the Seance Demo Controls.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -50,6 +51,8 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 const Divider(),
                 const GuestVaultRow(),
+                const Divider(),
+                const DemoControlsPanel(),
                 const Divider(),
                 const LiveAiPausedNote(),
               ],

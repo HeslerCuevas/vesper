@@ -50,8 +50,8 @@ to `develop`.
   - [x] 5.1 `EchoBuilder` (≤ once per 3 days, ≥ 3 unopened cards per topic/thread in 7 days, in-app only) with Review and Compile actions
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 6. Séance Demo Controls
-  - [ ] 6.1 Settings panel with the four triggers using the real code paths
+- [x] 6. Séance Demo Controls
+  - [x] 6.1 Settings panel with the four triggers using the real code paths
     - _Requirements: 8.1, 8.2_
 
 - [ ] 7. Phase checkpoint
