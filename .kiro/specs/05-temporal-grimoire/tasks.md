@@ -4,12 +4,12 @@ Target window: **Nov 30 – Dec 1, 2026**. Task 1 (the reducer) is pulled forwar
 Nov 28 because spec 03 chips depend on it. Each top-level task ends with a commit pushed
 to `develop`.
 
-- [ ] 1. ActionItem reducer and command bus
-  - [ ] 1.1 `ActionCommand` sealed hierarchy and `reduce()` (idempotent via `appliedCommandIds`, snooze from `max(dueDate, now)`, derived open-after-snooze)
+- [x] 1. ActionItem reducer and command bus
+  - [x] 1.1 `ActionCommand` sealed hierarchy and `reduce()` (idempotent via `appliedCommandIds`, snooze from `max(dueDate, now)`, derived open-after-snooze)
     - _Requirements: 1.1, 1.2, 1.4, 1.5_
-  - [ ] 1.2 PBT **P5 (stateful)**: card/Grimoire interleavings converge with a single fold, re-applying a command is a no-op, and snooze strictly increases `dueDate`
+  - [x] 1.2 PBT **P5 (stateful)**: card/Grimoire interleavings converge with a single fold, re-applying a command is a no-op, and snooze strictly increases `dueDate`
     - _Requirements: 1.2, 1.3, 1.4_
-  - [ ] 1.3 `ActionCommandBus` + `ActionItemRepository` (one transaction per command, touches the source card's `lastInteractedAt`)
+  - [x] 1.3 `ActionCommandBus` + `ActionItemRepository` (one transaction per command, touches the source card's `lastInteractedAt`)
     - _Requirements: 1.1, 1.6_
 
 - [ ] 2. Grimoire screen

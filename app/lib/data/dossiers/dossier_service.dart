@@ -112,7 +112,7 @@ class DossierService {
   Future<List<OpenItemRef>> _openItems() async {
     final rows = await (_db.select(
       _db.actionItems,
-    )..where((a) => a.status.equals(ActionStatus.open.name))).get();
+    )..where((a) => a.status.isIn([ActionStatus.open.name, ActionStatus.snoozed.name]))).get();
     return [
       for (final a in rows)
         OpenItemRef(

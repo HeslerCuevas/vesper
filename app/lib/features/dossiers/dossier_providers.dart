@@ -79,7 +79,9 @@ final dossierOpenItemsProvider = StreamProvider.family<List<ActionItemRow>, Stri
   final entry = ref.watch(dossierEntryProvider(id));
   final everyone = [for (final e in ref.watch(dossierEntriesProvider)) e.dossier];
   if (entry == null) return Stream.value(const <ActionItemRow>[]);
-  final query = db.select(db.actionItems)..where((a) => a.status.equals(ActionStatus.open.name));
+  // A snoozed task is still open work: it comes back by itself at its new date.
+  final query = db.select(db.actionItems)
+    ..where((a) => a.status.isIn([ActionStatus.open.name, ActionStatus.snoozed.name]));
   return query.watch().map((rows) {
     final ids = DossierBuilder.openItemsFor(
       entry.dossier,

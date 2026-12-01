@@ -10,7 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper/app/providers.dart';
 import 'package:vesper/app/shell/vesper_shell.dart';
-import 'package:vesper/data/actions/action_item_reducer.dart';
+import 'package:vesper/data/actions/action_command_bus.dart';
+import 'package:vesper/data/actions/action_item_repository.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/media/media_store.dart';
@@ -27,19 +28,25 @@ import '../support/card_factory.dart';
 
 /// Spec 03 tasks 4.1 and 4.2: the controls for a card's tasks. A resting card carries one
 /// quiet line at most; the controls are in the drawer and on card hover or focus; every
-/// press becomes a command for the one `ActionItemReducer`, with `Undo` for five seconds.
+/// press becomes a command for the one `ActionCommandBus` (spec 05), with `Undo` for five seconds.
 
 // Wednesday, Nov 19 2025, 9:30 PM local; the clock moves when a test says so.
 var _clockNow = DateTime(2025, 11, 19, 21, 30);
 
-class RecordingReducer implements ActionItemReducer {
+/// The real bus that remembers what it was sent. By default it stores nothing, so a test sees
+/// the commands and the optimistic change; with [passThrough] it writes to the database too.
+class RecordingBus extends ActionCommandBus {
+  RecordingBus(super.repository);
+
   final commands = <ActionCommand>[];
   bool fail = false;
+  bool passThrough = false;
 
   @override
-  Future<void> dispatch(ActionCommand command) async {
+  Future<ApplyResult?> dispatch(ActionCommand command) async {
     if (fail) throw StateError('refused');
     commands.add(command);
+    return passThrough ? super.dispatch(command) : null;
   }
 }
 
@@ -93,7 +100,7 @@ class Pumped {
   Pumped(this.db, this.reducer);
 
   final VesperDatabase db;
-  final RecordingReducer reducer;
+  final RecordingBus reducer;
 }
 
 Future<Pumped> pumpTasks(
@@ -104,7 +111,7 @@ Future<Pumped> pumpTasks(
   List<Override> overrides = const [],
 }) async {
   final db = memoryDatabase();
-  final reducer = RecordingReducer();
+  final reducer = RecordingBus(ActionItemRepository(db));
   await tester.runAsync(() async {
     await storeAll(CardRepository(db, MediaStore(db)), cards);
     for (final i in items) {
@@ -115,7 +122,7 @@ Future<Pumped> pumpTasks(
     tester,
     screen: screen,
     database: db,
-    overrides: [actionItemReducerProvider.overrideWithValue(reducer), ...overrides],
+    overrides: [actionCommandBusProvider.overrideWithValue(reducer), ...overrides],
   );
   await settle(tester);
   ProviderScope.containerOf(tester.element(find.byType(VesperShell)))
@@ -314,7 +321,7 @@ void main() {
       await hover(tester, cardFinder);
       await tester.tap(find.descendant(of: cardFinder, matching: find.text('Mark done')));
       await settle(tester);
-      expect(reducer.commands.single, isA<MarkDoneCommand>());
+      expect(reducer.commands.single, isA<Complete>());
       expect(containerOf(tester).read(selectedCardIdProvider), 'other');
     });
   });
@@ -366,9 +373,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
 
-      final sent = p.reducer.commands.single as MarkDoneCommand;
+      final sent = p.reducer.commands.single as Complete;
       expect(sent.itemId, 'a1');
-      expect(sent.commandId, startsWith('cmd_'));
+      expect(Ulid.isValid(sent.commandId), isTrue, reason: 'a ULID per tap');
       // Within one frame: struck through, done, and the controls are Undo only.
       final title = tester.widget<Text>(inPane(find.text('Phone Maya')));
       expect(title.style!.decoration, TextDecoration.lineThrough);
@@ -402,13 +409,12 @@ void main() {
       await tester.pump();
 
       expect(p.reducer.commands, hasLength(2));
-      final done = p.reducer.commands[0] as MarkDoneCommand;
-      final undo = p.reducer.commands[1] as UndoCommand;
-      expect(undo.undoes, done.commandId);
+      final done = p.reducer.commands[0] as Complete;
+      // Undo is a compensating command, never a rewrite of history.
+      final undo = p.reducer.commands[1] as Reopen;
       expect(undo.itemId, 'a1');
-      expect(undo.status, ActionStatus.open);
-      expect(undo.dueDate, DateTime(2025, 11, 20).toUtc());
       expect(undo.commandId, isNot(done.commandId));
+      expect(Ulid.isValid(undo.commandId), isTrue);
       expect(inPane(find.text('Mark done')), findsOneWidget);
       expect(inPane(find.text('Undo')), findsNothing);
       expect(
@@ -428,7 +434,7 @@ void main() {
       );
       await tester.tap(inPane(find.text('Dismiss')).first);
       await tester.pump();
-      expect(p.reducer.commands.single, isA<DismissCommand>());
+      expect(p.reducer.commands.single, isA<Dismiss>());
       expect(inPane(find.text('Dismissed')), findsOneWidget);
       expect(inPane(find.text('Undo')), findsOneWidget);
 
@@ -455,18 +461,17 @@ void main() {
 
       await tester.tap(find.text('+1 day'));
       await frames(tester);
-      var sent = p.reducer.commands.last as RescheduleCommand;
-      expect(sent.due.toLocal(), DateTime(2025, 11, 21));
-      expect(sent.granularity, DueGranularity.day);
+      var sent = p.reducer.commands.last as Snooze;
+      expect(sent.by, const Duration(days: 1));
       expect(inPane(find.text('Friday')), findsOneWidget, reason: 'the label follows at once');
-      expect(inPane(find.text('Undo')), findsNothing, reason: 'a reschedule keeps its controls');
+      expect(inPane(find.text('Undo')), findsNothing, reason: 'a snooze keeps its controls');
 
       await tester.tap(inPane(find.text('Friday')));
       await frames(tester);
       await tester.tap(find.text('+1 week'));
       await frames(tester);
-      sent = p.reducer.commands.last as RescheduleCommand;
-      expect(sent.due.toLocal(), DateTime(2025, 11, 28));
+      sent = p.reducer.commands.last as Snooze;
+      expect(sent.by, const Duration(days: 7));
       expect(inPane(find.text('Nov 28')), findsOneWidget);
     });
 
@@ -486,8 +491,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       await tester.tap(find.text('OK'));
       await frames(tester);
-      final sent = p.reducer.commands.single as RescheduleCommand;
-      expect(sent.due.toLocal(), DateTime(2025, 11, 25));
+      final sent = p.reducer.commands.single as Reschedule;
+      expect(sent.to!.toLocal(), DateTime(2025, 11, 25));
       expect(sent.granularity, DueGranularity.day);
     });
 
@@ -502,28 +507,30 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(inPane(find.text('Mark done')), findsOneWidget);
-      expect(containerOf(tester).read(actionItemsControllerProvider), isEmpty);
+      expect(containerOf(tester).read(actionItemsControllerProvider).pending, isEmpty);
     });
 
-    tasks('once the stored item shows the change the session note is dropped', (tester) async {
+    tasks('a tap is written to the vault in one step and the pending note is dropped', (
+      tester,
+    ) async {
       final p = await pumpTasks(
         tester,
         cards: [card('maya', 'Call Maya')],
         items: [item('a1', 'maya', 'Phone Maya', due: DateTime(2025, 11, 20))],
       );
+      p.reducer.passThrough = true;
       await tester.tap(inPane(find.text('Mark done')));
       await tester.pump();
-      expect(containerOf(tester).read(actionItemsControllerProvider), hasLength(1));
-
-      // The reducer (spec 05) writes the same state; the stored item is the truth again.
-      await tester.runAsync(
-        () => (p.db.update(p.db.actionItems)..where((a) => a.id.equals('a1'))).write(
-          ActionItemsCompanion(status: Value(ActionStatus.completed.name)),
-        ),
-      );
       await settle(tester);
-      expect(containerOf(tester).read(actionItemsControllerProvider), isEmpty);
+      final stored = await tester.runAsync(() => ActionItemRepository(p.db).byId('a1'));
+      expect(stored!.status, ActionStatus.completed);
+      expect(stored.appliedCommandIds, [p.reducer.commands.single.commandId]);
+      expect(containerOf(tester).read(actionItemsControllerProvider).pending, isEmpty);
       expect(inPane(find.text('Done')), findsOneWidget, reason: 'now from the stored item');
+      final cardRow = await tester.runAsync(
+        () => (p.db.select(p.db.cards)..where((c) => c.id.equals('maya'))).getSingle(),
+      );
+      expect(cardRow!.lastInteractedAt, _clockNow.toUtc(), reason: 'the source card was touched');
     });
   });
 
@@ -531,20 +538,55 @@ void main() {
     test('command ids are unique and every command carries its item', () {
       final ids = {for (var i = 0; i < 500; i++) ActionCommandIds.next()};
       expect(ids, hasLength(500));
-      const done = MarkDoneCommand(commandId: 'c1', itemId: 'a');
+      const done = Complete(commandId: 'c1', itemId: 'a');
       expect(done.itemId, 'a');
-      const undo = UndoCommand(
-        commandId: 'c2',
-        itemId: 'a',
-        undoes: 'c1',
-        status: ActionStatus.open,
-      );
-      expect(undo.undoes, done.commandId);
+      expect(ids.every(Ulid.isValid), isTrue);
     });
 
-    test('until spec 05 the reducer accepts every command and stores nothing', () async {
-      const reducer = UnwiredActionItemReducer();
-      await reducer.dispatch(const DismissCommand(commandId: 'c', itemId: 'a'));
+    test('the Undo bar says what happened in plain prose', () {
+      final now = DateTime(2025, 11, 19, 21, 30);
+      ActionItem after(DateTime? due) => ActionItem(
+        id: 'a',
+        sourceCardId: 'c',
+        title: 'x',
+        dueDate: due?.toUtc(),
+        dueGranularity: due == null ? null : DueGranularity.day,
+        origin: ActionOrigin.scribe,
+        createdAt: now.toUtc(),
+        updatedAt: now.toUtc(),
+      );
+      expect(
+        undoMessage(
+          const Complete(commandId: 'c', itemId: 'a'),
+          after(null),
+          now: now,
+        ),
+        'Marked done',
+      );
+      expect(
+        undoMessage(
+          const Dismiss(commandId: 'c', itemId: 'a'),
+          after(null),
+          now: now,
+        ),
+        'Dismissed',
+      );
+      expect(
+        undoMessage(
+          const Snooze(commandId: 'c', itemId: 'a', by: Duration(days: 1)),
+          after(DateTime(2025, 11, 21)),
+          now: now,
+        ),
+        'Moved to Friday',
+      );
+      expect(
+        undoMessage(
+          const Reschedule(commandId: 'c', itemId: 'a', to: null),
+          after(null),
+          now: now,
+        ),
+        'Date cleared',
+      );
     });
   });
 }
