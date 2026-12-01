@@ -6,6 +6,7 @@ library;
 
 export 'src/actions/reschedule.dart';
 export 'src/audio/peak_envelope.dart';
+export 'src/audio/synth.dart';
 export 'src/color/color_lexicon.dart';
 export 'src/color/color_query.dart';
 export 'src/color/lab.dart';

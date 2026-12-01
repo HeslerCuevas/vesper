@@ -15,6 +15,7 @@ import '../sections.dart';
 import 'bottom_nav.dart';
 import 'icon_rail.dart';
 import 'sidebar.dart';
+import 'sound_toggle.dart';
 import 'storage_banner.dart';
 
 /// The responsive frame around every section: a translucent bottom bar on phones, an
@@ -43,12 +44,15 @@ class VesperShell extends ConsumerWidget {
         ),
         // The Compile bar floats above everything while two or more memories are picked.
         const Positioned.fill(child: SelectionBar()),
-        // Phones have no sidebar or rail, so the bell sits in the top corner.
+        // Phones have no sidebar or rail, so the sound toggle and the bell sit in the top corner.
         if (bp.isCompact)
           Positioned(
             top: MediaQuery.paddingOf(context).top,
             right: VesperMetrics.s1,
-            child: const NotificationBell(),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [SoundToggle(), NotificationBell()],
+            ),
           ),
         // An alert that just came due.
         const Positioned.fill(child: NotificationToastHost()),

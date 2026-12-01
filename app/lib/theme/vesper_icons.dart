@@ -117,6 +117,10 @@ abstract final class VesperIcons {
   static const IconData bellUnread = LucideIcons300.bellDot;
   static const IconData bellOff = LucideIcons300.bellOff;
 
+  /// The header sound toggle (spec 06, task 2.2): sound on, sound muted.
+  static const IconData soundOn = LucideIcons300.volume2;
+  static const IconData soundOff = LucideIcons300.volumeX;
+
   /// Memory Echo and the demo controls (spec 05, tasks 5 and 6).
   static const IconData echo = LucideIcons300.audioLines;
   static const IconData shuffle = LucideIcons300.shuffle;

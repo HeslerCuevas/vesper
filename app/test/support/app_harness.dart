@@ -9,6 +9,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vesper/app/providers.dart';
 import 'package:vesper/app/vesper_app.dart';
 import 'package:vesper/data/db/vesper_database.dart';
+import 'package:vesper/services/sound/sound_engine.dart';
+
+import 'fake_sound_engine.dart';
 
 /// The three judged resolutions (NFR-05).
 enum TestScreen {
@@ -58,7 +61,8 @@ Future<void> loadVesperFonts() async {
 /// An in-memory vault for widget tests.
 VesperDatabase memoryDatabase() => VesperDatabase(NativeDatabase.memory());
 
-/// Pumps the whole app at [screen] and [textScale] on an in-memory vault.
+/// Pumps the whole app at [screen] and [textScale] on an in-memory vault, with a fake sound
+/// engine.
 ///
 /// Returns the database so a test can seed it. The caller owns closing it through
 /// `addTearDown`, which this helper registers.
@@ -70,6 +74,7 @@ Future<VesperDatabase> pumpVesper(
   VesperDatabase? database,
   List<Override> overrides = const [],
   GlobalKey? captureKey,
+  FakeSoundEngine? sound,
 }) async {
   await tester.runAsync(loadVesperFonts);
   final db = database ?? memoryDatabase();
@@ -86,6 +91,8 @@ Future<VesperDatabase> pumpVesper(
       overrides: [
         databaseProvider.overrideWithValue(db),
         initialSettingsProvider.overrideWithValue(settings),
+        // No platform audio in widget tests: [sound] records what would have been heard.
+        soundEngineFactoryProvider.overrideWithValue(() => sound ?? FakeSoundEngine()),
         ...overrides,
       ],
       child: captureKey == null

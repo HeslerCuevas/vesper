@@ -10,6 +10,7 @@ import '../../theme/vesper_typography.dart';
 import '../providers.dart';
 import '../sections.dart';
 import 'brand_lockup.dart';
+import 'sound_toggle.dart';
 
 /// The 232 dp desktop sidebar: lockup, navigation with a 2 dp terracotta indicator,
 /// recent memories, and the private-space footer.
@@ -48,8 +49,13 @@ class VesperSidebar extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Align(alignment: Alignment.centerLeft, child: BrandLockup()),
+                  // Scales down only when large text leaves less room than the lockup needs.
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: FittedBox(fit: BoxFit.scaleDown, child: BrandLockup()),
+                  ),
                 ),
+                SoundToggle(),
                 NotificationBell(),
               ],
             ),

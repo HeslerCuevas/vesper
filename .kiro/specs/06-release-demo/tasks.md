@@ -19,11 +19,11 @@ top-level task ends with a commit pushed to `develop`. Tasks marked 👤 need th
     - _Requirements: 1.4_
 
 - [ ] 2. Procedural sound
-  - [ ] 2.1 `vesper_core` synth (whisper, chime, crackle) + properties (peak, length, determinism, no NaN)
+  - [x] 2.1 `vesper_core` synth (whisper, chime, crackle) + properties (peak, length, determinism, no NaN)
     - _Requirements: 2.1, 2.3_
-  - [ ] 2.2 `WebSoundEngine` and `MobileSoundEngine` behind `SoundEngine`; unlock on the first gesture; header toggle wiring
+  - [x] 2.2 `WebSoundEngine` and `MobileSoundEngine` behind `SoundEngine`; unlock on the first gesture; header toggle wiring
     - _Requirements: 2.2, 2.4_
-  - [ ] 2.3 Hook up the triggers: drawer open → whisper, Indexed → chime, dissolve → crackle
+  - [x] 2.3 Hook up the triggers: drawer open → whisper, Indexed → chime, dissolve → crackle
     - _Requirements: 2.1_
 
 - [ ] 3. Vault export and insights import

@@ -5,6 +5,7 @@ import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../sections.dart';
 import 'brand_lockup.dart';
+import 'sound_toggle.dart';
 
 /// The 72 dp icon rail for tablets: brand mark, one icon per destination, and a
 /// 2 dp terracotta indicator on the selected one.
@@ -28,6 +29,7 @@ class VesperIconRail extends StatelessWidget {
         const BrandMark(),
         const SizedBox(height: VesperMetrics.s2),
         const NotificationBell(),
+        const SoundToggle(),
         const SizedBox(height: VesperMetrics.s4),
         for (final (i, section) in VesperSections.all.indexed)
           Padding(
