@@ -102,8 +102,26 @@ class ActionItemRepository {
       ),
     );
     final was = {for (final s in before.microSteps) s.id: s};
-    for (final step in after.microSteps) {
-      if (was[step.id] == step) continue;
+    for (final (index, step) in after.microSteps.indexed) {
+      final old = was[step.id];
+      if (old == step) continue;
+      if (old == null) {
+        // Steps the person accepted from a proposal (`AddMicroSteps`).
+        await _db
+            .into(_db.microSteps)
+            .insert(
+              MicroStepsCompanion.insert(
+                id: step.id,
+                actionItemId: after.id,
+                ord: index,
+                title: step.title,
+                minutes: Value(step.estimatedMinutes),
+                slotStart: Value(step.scheduledSlot),
+                completed: Value(step.completed),
+              ),
+            );
+        continue;
+      }
       await (_db.update(_db.microSteps)..where((s) => s.id.equals(step.id))).write(
         MicroStepsCompanion(slotStart: Value(step.scheduledSlot), completed: Value(step.completed)),
       );

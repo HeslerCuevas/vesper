@@ -139,6 +139,37 @@ export const compileResponse = z
   .strict();
 export type CompileResponse = z.infer<typeof compileResponse>;
 
+// --- Micro-steps (spec 05 task 3.2): POST /v1/compile with mode "microsteps" --------------------
+
+export const MIN_MICRO_STEPS = 3;
+export const MAX_MICRO_STEPS = 5;
+export const MAX_MICRO_STEP_CHARS = 140;
+
+export const microStepsRequest = z
+  .object({
+    mode: z.literal('microsteps'),
+    now: dateTime,
+    timezone: z.string().min(1).max(64),
+    goal: z
+      .object({
+        title: z.string().min(1).max(200),
+        contextSnippet: z.string().max(400).optional(),
+      })
+      .strict(),
+  })
+  .strict();
+export type MicroStepsRequest = z.infer<typeof microStepsRequest>;
+
+export const microStepsResponse = z
+  .object({
+    steps: z
+      .array(z.object({ title: z.string().min(1).max(MAX_MICRO_STEP_CHARS) }).strict())
+      .min(MIN_MICRO_STEPS)
+      .max(MAX_MICRO_STEPS),
+  })
+  .strict();
+export type MicroStepsResponse = z.infer<typeof microStepsResponse>;
+
 export const contextRequest = z
   .object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) })
   .strict();

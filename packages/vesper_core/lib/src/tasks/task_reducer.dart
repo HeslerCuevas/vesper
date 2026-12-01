@@ -96,6 +96,15 @@ ActionItem? _apply(ActionItem item, ActionCommand command, DateTime at) {
         snoozedUntil: null,
         updatedAt: at,
       );
+    case AddMicroSteps(:final steps):
+      if (!item.isPending || item.microSteps.isNotEmpty) return null;
+      final ids = <String>{};
+      final kept = [
+        for (final s in steps)
+          if (s.title.trim().isNotEmpty && ids.add(s.id)) s.copyWith(title: s.title.trim()),
+      ].take(AddMicroSteps.maxSteps).toList();
+      if (kept.isEmpty) return null;
+      return item.copyWith(microSteps: kept, updatedAt: at);
     case ScheduleMicroStep(:final stepId, :final slot):
       return _withStep(item, stepId, at, (s) => s.copyWith(scheduledSlot: slot?.toUtc()));
     case CompleteMicroStep(:final stepId):

@@ -19,6 +19,7 @@ the `contract-sync` hook keeps the layers in step.
 | `upload_request` / `upload_response` | `POST /v1/uploads` presign (normalized MIME, one presigned PUT) |
 | `embed_request` / `embed_response` | `POST /v1/embed` (non-blank text in, 512-d Titan V2 vector out) |
 | `compile_request` / `compile_response` | `POST /v1/compile` (a mode and 2 to 20 cards in, Markdown with `[n]` citations out) |
+| `microsteps_request` / `microsteps_response` | Wire-only, no Dart model. Shares `POST /v1/compile`, selected by `mode: "microsteps"` (one goal in, 3 to 5 verb-first steps out) |
 | `context_request` / `context_response` | `POST /v1/context` (coordinates in, place and weather out) |
 | `digest_accepted.schema.json` | `POST /v1/digest` 202 response |
 | `api_error.schema.json` | Typed error body for every 4xx/5xx |

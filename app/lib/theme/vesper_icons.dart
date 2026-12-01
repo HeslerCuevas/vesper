@@ -109,6 +109,19 @@ abstract final class VesperIcons {
   static const IconData undo = LucideIcons300.undo2;
   static const IconData monthView = LucideIcons300.calendar;
 
+  /// Split a goal into 10-minute starter steps (spec 05, task 3).
+  static const IconData microSteps = LucideIcons300.listTodo;
+
+  // Notifications (spec 05, task 4): the header bell, an unread bell, alerts switched off.
+  static const IconData bell = LucideIcons300.bell;
+  static const IconData bellUnread = LucideIcons300.bellDot;
+  static const IconData bellOff = LucideIcons300.bellOff;
+
+  /// Memory Echo and the demo controls (spec 05, tasks 5 and 6).
+  static const IconData echo = LucideIcons300.audioLines;
+  static const IconData shuffle = LucideIcons300.shuffle;
+  static const IconData demo = LucideIcons300.flaskConical;
+
   /// The citation and answer mark (spec 04, task 5).
   static const IconData quote = LucideIcons300.quote;
 

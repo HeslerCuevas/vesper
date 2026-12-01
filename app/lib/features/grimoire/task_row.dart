@@ -13,6 +13,7 @@ import '../actions/action_controls.dart';
 import '../actions/action_providers.dart';
 import '../actions/action_text.dart';
 import '../inspection/inspection_actions.dart';
+import '../microsteps/goal_steps_panel.dart';
 import '../stream/card_view_model.dart';
 import '../stream/media_providers.dart';
 import '../stream/quiet_timestamp.dart';
@@ -240,6 +241,7 @@ class TaskRow extends ConsumerWidget {
                       color: urgent ? VesperColors.accentText : VesperColors.textSecondary,
                     ),
                   ),
+                  GoalStepsPanel(item: item),
                   SourceCardPeek(cardId: item.sourceCardId, thumbnail: thumbnail),
                   const SizedBox(height: VesperMetrics.s1),
                   Wrap(
@@ -337,9 +339,12 @@ class _Swipe extends StatelessWidget {
 /// A micro-step on the calendar: its ring, its words and the goal it belongs to. It can be
 /// ticked off in one tap.
 class StepRow extends ConsumerWidget {
-  const StepRow({required this.entry, super.key});
+  const StepRow({required this.entry, this.showDay = false, super.key});
 
   final CalendarEntry entry;
+
+  /// Say which day the step is on (the to-do stream), not only the time (the day panel).
+  final bool showDay;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -347,6 +352,8 @@ class StepRow extends ConsumerWidget {
     final step = entry.step!;
     final item = entry.item;
     final local = entry.at.toLocal();
+    final now = ref.watch(minuteNowProvider);
+    final when = showDay ? dueWords(entry.at, DueGranularity.time, now: now) : clockTime(local);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s2),
       child: Row(
@@ -375,7 +382,7 @@ class StepRow extends ConsumerWidget {
                   Text(step.title, style: type.bodyLarge.copyWith(fontSize: 15, height: 1.4)),
                   const SizedBox(height: VesperMetrics.s1),
                   Text(
-                    '${clockTime(local)} for ${item.title}',
+                    when == 'overdue' ? 'Missed, for ${item.title}' : '$when for ${item.title}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: type.caption,

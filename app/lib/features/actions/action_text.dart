@@ -56,6 +56,8 @@ String undoMessage(ActionCommand command, ActionItem after, {required DateTime n
       if (due == null) return 'Date cleared';
       final words = dueWords(due, after.dueGranularity, now: now);
       return words == 'overdue' ? 'Moved, still overdue' : 'Moved to $words';
+    case AddMicroSteps(:final steps):
+      return '${steps.length} steps added';
     case ScheduleMicroStep(:final slot):
       return slot == null ? 'Step taken off the calendar' : 'Step rescheduled';
     case CompleteMicroStep():

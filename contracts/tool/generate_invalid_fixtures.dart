@@ -178,6 +178,38 @@ final _cases = <String, (String, Mutation)>{
     'compile_response.checklist',
     (d) => d['title'] = 'Notes',
   ),
+  'microsteps_request.empty_title': (
+    'microsteps_request.goal',
+    (d) => _map(d['goal'])['title'] = '',
+  ),
+  'microsteps_request.extra_property': (
+    'microsteps_request.goal',
+    (d) => d['cards'] = <Object?>[],
+  ),
+  'microsteps_request.wrong_mode': (
+    'microsteps_request.goal',
+    (d) => d['mode'] = 'outline',
+  ),
+  'microsteps_request.oversized_context': (
+    'microsteps_request.goal',
+    (d) => _map(d['goal'])['contextSnippet'] = 'x' * 401,
+  ),
+  'microsteps_response.two_steps': (
+    'microsteps_response.three_steps',
+    (d) => d['steps'] = _list(d['steps']).take(2).toList(),
+  ),
+  'microsteps_response.six_steps': (
+    'microsteps_response.five_steps',
+    (d) => d['steps'] = [..._list(d['steps']), _list(d['steps']).first],
+  ),
+  'microsteps_response.empty_step_title': (
+    'microsteps_response.three_steps',
+    (d) => _map(_list(d['steps']).first)['title'] = '',
+  ),
+  'microsteps_response.long_step_title': (
+    'microsteps_response.three_steps',
+    (d) => _map(_list(d['steps']).first)['title'] = 'x' * 141,
+  ),
   'synthesize_request.no_cards': (
     'synthesize_request.apartment_question',
     (d) => d['cards'] = <Object?>[],

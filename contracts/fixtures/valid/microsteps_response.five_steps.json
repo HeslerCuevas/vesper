@@ -1,0 +1,9 @@
+{
+  "steps": [
+    { "title": "List the guests for Carlos's birthday dinner" },
+    { "title": "Shortlist three restaurants near the office" },
+    { "title": "Call the first restaurant and ask about a table for eight" },
+    { "title": "Send the date and place to the guests" },
+    { "title": "Add the dinner to the calendar with a reminder" }
+  ]
+}

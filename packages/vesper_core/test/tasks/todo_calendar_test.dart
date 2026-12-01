@@ -77,6 +77,33 @@ void main() {
       expect(groups.today, isEmpty);
     });
 
+    test('lists scheduled micro-steps of open goals under Today and Upcoming, in time order', () {
+      MicroStep step(String id, DateTime? slot, {bool done = false}) =>
+          MicroStep(id: id, title: id, scheduledSlot: slot?.toUtc(), completed: done);
+      final groups = TodoGroups.of([
+        item(
+          'goal',
+          steps: [
+            step('later', DateTime(2026, 12, 2, 9)),
+            step('now', DateTime(2026, 11, 30, 15)),
+            step('missed', DateTime(2026, 11, 29, 9)),
+            step('done', DateTime(2026, 11, 30, 16), done: true),
+            step('unplaced', null),
+          ],
+        ),
+        item(
+          'finished',
+          status: ActionStatus.completed,
+          completedAt: DateTime(2026, 11, 30, 8),
+          steps: [step('ghost', DateTime(2026, 11, 30, 18))],
+        ),
+      ], now: noon);
+      expect(groups.todaySteps.map((e) => e.step!.id), ['missed', 'now']);
+      expect(groups.upcomingSteps.map((e) => e.step!.id), ['later']);
+      expect(groups.openCount, 4, reason: 'the goal, plus three scheduled steps');
+      expect(groups.isEmpty, isFalse);
+    });
+
     test('rolls over at local midnight', () {
       final items = [
         item('tomorrow', due: DateTime(2026, 12, 1)),

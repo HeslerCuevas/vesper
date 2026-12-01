@@ -26,12 +26,12 @@ to `develop`.
   - [x] 2.6 Widget tests at 390×844 and 1440×900, plus a chip ↔ Grimoire same-frame sync test
     - _Requirements: 1.3, 2.4_
 
-- [ ] 3. Micro-Step Splitter
-  - [ ] 3.1 `SlotFinder.placeSteps` + PBT **P8**
+- [x] 3. Micro-Step Splitter
+  - [x] 3.1 `SlotFinder.placeSteps` + PBT **P8**
     - _Requirements: 5.3_
-  - [ ] 3.2 "Split into micro-steps" UI with proposed steps (crew output, `compile` microsteps mode, or the local template), accept → schedule commands
+  - [x] 3.2 "Split into micro-steps" UI with proposed steps (crew output, `compile` microsteps mode, or the local template), accept → schedule commands
     - _Requirements: 5.1, 5.2, 5.5_
-  - [ ] 3.3 Micro-steps in the calendar and to-dos, and the "complete the goal?" prompt when all are done
+  - [x] 3.3 Micro-steps in the calendar and to-dos, and the "complete the goal?" prompt when all are done
     - _Requirements: 5.4_
 
 - [ ] 4. Notifications

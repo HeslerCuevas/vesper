@@ -47,8 +47,8 @@ class TodoStream extends ConsumerWidget {
               style: type.body,
             ),
           ),
-        _Group(title: 'Today', items: groups.today),
-        _Group(title: 'Upcoming', items: groups.upcoming),
+        _Group(title: 'Today', items: groups.today, steps: groups.todaySteps),
+        _Group(title: 'Upcoming', items: groups.upcoming, steps: groups.upcomingSteps),
         _Group(title: 'Someday', items: groups.someday),
         if (groups.doneToday.isNotEmpty) _DoneToday(items: groups.doneToday),
       ],
@@ -57,14 +57,17 @@ class TodoStream extends ConsumerWidget {
 }
 
 class _Group extends StatelessWidget {
-  const _Group({required this.title, required this.items});
+  const _Group({required this.title, required this.items, this.steps = const []});
 
   final String title;
   final List<ActionItem> items;
 
+  /// Scheduled micro-steps that fall in this group, in time order.
+  final List<CalendarEntry> steps;
+
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const SizedBox.shrink();
+    if (items.isEmpty && steps.isEmpty) return const SizedBox.shrink();
     final type = VesperTypography.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,12 +85,16 @@ class _Group extends StatelessWidget {
               ),
             ),
             const SizedBox(width: VesperMetrics.s2),
-            Text('${items.length}', style: type.caption),
+            Text('${items.length + steps.length}', style: type.caption),
           ],
         ),
         for (final item in items) ...[
           const Divider(height: 1, thickness: 1, color: VesperColors.hairline),
           TaskRow(key: ValueKey('todo_${item.id}'), item: item, dense: true),
+        ],
+        for (final entry in steps) ...[
+          const Divider(height: 1, thickness: 1, color: VesperColors.hairline),
+          StepRow(key: ValueKey('todo_step_${entry.key}'), entry: entry, showDay: true),
         ],
       ],
     );

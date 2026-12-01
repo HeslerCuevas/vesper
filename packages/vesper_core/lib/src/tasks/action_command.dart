@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 
 import '../model/action_item.dart';
@@ -110,6 +111,31 @@ final class Reschedule extends ActionCommand {
 
   @override
   String toString() => 'Reschedule($itemId, to: $to, $granularity, $commandId)';
+}
+
+/// Gives a goal its micro-steps, when it has none yet: the steps the compile service or the
+/// local template proposed and the person accepted (spec 05, Requirement 5.3). Steps that
+/// came from the crew are already on the item and need no such command.
+///
+/// It applies only to a pending item with no steps, so a repeated accept never doubles them.
+/// At most [maxSteps] are kept, and a step with an empty title is dropped.
+final class AddMicroSteps extends ActionCommand {
+  const AddMicroSteps({required super.commandId, required super.itemId, required this.steps});
+
+  /// The most steps a goal holds.
+  static const int maxSteps = 5;
+
+  final List<MicroStep> steps;
+
+  @override
+  bool _sameDetails(ActionCommand other) =>
+      other is AddMicroSteps && const ListEquality<MicroStep>().equals(other.steps, steps);
+
+  @override
+  int get _detailsHash => const ListEquality<MicroStep>().hash(steps);
+
+  @override
+  String toString() => 'AddMicroSteps($itemId, ${steps.length} steps, $commandId)';
 }
 
 /// Places micro-step [stepId] of a goal in a calendar [slot], or takes it off the calendar

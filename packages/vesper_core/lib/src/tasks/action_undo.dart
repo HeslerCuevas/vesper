@@ -38,6 +38,10 @@ abstract final class ActionUndo {
           to: before.dueDate,
           granularity: before.dueGranularity,
         );
+      case AddMicroSteps():
+        // Accepting steps is not a thing to take back with one tap: each step can be taken
+        // off the calendar on its own.
+        return null;
       case ScheduleMicroStep(:final stepId):
         final step = before.microSteps.where((s) => s.id == stepId).firstOrNull;
         if (step == null) return null;

@@ -33,6 +33,8 @@ export 'src/model/memory_thread.dart';
 export 'src/model/notification_event.dart';
 export 'src/model/person_dossier.dart';
 export 'src/model/utc_date_time_converter.dart';
+export 'src/schedule/local_micro_steps.dart';
+export 'src/schedule/micro_steps.dart';
 export 'src/scribe/char_span.dart';
 export 'src/scribe/expiry_intent_detector.dart';
 export 'src/scribe/local_heuristics.dart';

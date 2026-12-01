@@ -336,7 +336,9 @@ void main() {
       await frames(tester);
       expect(inDayPanel(find.text('Open the notes')), findsOneWidget);
       expect(inDayPanel(find.textContaining('for Write the thesis')), findsOneWidget);
-      expect(find.byType(StepRow), findsOneWidget);
+      expect(inDayPanel(find.byType(StepRow)), findsOneWidget);
+      // The to-do stream lists the same step under Upcoming (spec 05, Requirement 5.4).
+      expect(inTodo(find.byType(StepRow)), findsOneWidget);
     });
 
     grimoire('one tap on the source opens the inspection view on that memory', (tester) async {
