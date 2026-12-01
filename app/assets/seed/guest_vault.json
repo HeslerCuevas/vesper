@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedAt": "2026-11-23T22:00:00.000Z",
-  "seedVersion": 3,
+  "seedVersion": 4,
   "cards": [
     {
       "id": "card_rain",
@@ -2328,6 +2328,93 @@
       },
       "expiresAt": null,
       "brainDumpParentId": null
+    },
+    {
+      "id": "card_concert",
+      "createdAt": "2026-11-22T19:00:00.000Z",
+      "lastInteractedAt": "2026-11-22T19:00:00.000Z",
+      "isPinned": false,
+      "rawInputs": [
+        {
+          "id": "card_concert_img",
+          "kind": "image",
+          "order": 0,
+          "mediaId": "media_img_flyer",
+          "mime": "image/png",
+          "fileName": "concert-flyer.png"
+        }
+      ],
+      "modalities": [
+        "image"
+      ],
+      "digestion": {
+        "status": "indexed",
+        "mode": "local",
+        "failedSteps": [],
+        "updatedAt": "2026-11-22T19:00:09.000Z"
+      },
+      "headline": "The Quiet Hours at Lantern Hall",
+      "summary": "A concert flyer for The Quiet Hours at Lantern Hall: doors at 7 PM, show at 8 PM.",
+      "ocrText": "Lantern Hall presents The Quiet Hours live Doors 7 PM Show 8 PM Tickets at the door",
+      "visualDescription": "A dark concert poster with a clay-red banner and a cream headline, a large ring in the middle and three lines of details below.",
+      "visualMetadata": {
+        "dominantColors": [
+          "#24201C",
+          "clay red",
+          "cream",
+          "slate grey"
+        ],
+        "hexPalette": [
+          "#24201C",
+          "#C8553D",
+          "#F6F1E7",
+          "#8D99AE"
+        ],
+        "paletteShares": [
+          0.718,
+          0.166,
+          0.091,
+          0.025
+        ],
+        "layoutTags": [
+          "poster",
+          "flyer",
+          "dark"
+        ]
+      },
+      "contextStamp": {
+        "locationName": "Santo Domingo",
+        "dayOfWeek": "sun",
+        "timeOfDay": "15:00",
+        "utcOffsetMinutes": -240,
+        "timezone": "America/Santo_Domingo"
+      },
+      "moodProfile": {
+        "primaryVibe": "excited",
+        "tags": []
+      },
+      "topicTags": [
+        "concert",
+        "music",
+        "flyer"
+      ],
+      "entities": [
+        {
+          "type": "organization",
+          "name": "Lantern Hall"
+        },
+        {
+          "type": "organization",
+          "name": "The Quiet Hours"
+        }
+      ],
+      "embedding": {
+        "model": "vesper-hash-bow-v0",
+        "dims": 256,
+        "vector": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.3595,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1713,0.0,0.0,0.0,0.0,0.0,0.0,-0.1713,0.0,0.0,0.0,0.0,0.0,0.3595,0.0,0.0,0.3595,0.0,-0.3595,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.1713,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-0.29,0.1713,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.1713,0.29,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]
+      },
+      "expiresAt": null,
+      "brainDumpParentId": null
     }
   ],
   "threads": [
@@ -2482,6 +2569,21 @@
       "updatedAt": "2026-11-02T13:01:00.000Z"
     },
     {
+      "id": "task_concert",
+      "sourceCardId": "card_concert",
+      "title": "Go to The Quiet Hours concert",
+      "contextSnippet": "Doors at 7 PM, show at 8 PM.",
+      "dueDate": "2026-11-26T00:00:00.000Z",
+      "dueGranularity": "time",
+      "status": "open",
+      "isGoal": false,
+      "microSteps": [],
+      "origin": "chronomancer",
+      "appliedCommandIds": [],
+      "createdAt": "2026-11-22T19:01:00.000Z",
+      "updatedAt": "2026-11-22T19:01:00.000Z"
+    },
+    {
       "id": "task_gift",
       "sourceCardId": "card_dump_gift",
       "title": "Buy a field notebook for Teo",
@@ -2510,28 +2612,28 @@
           "id": "step_story_1",
           "title": "Reread the last page you wrote",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-24T13:00:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         },
         {
           "id": "step_story_2",
           "title": "List the three scenes still missing",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-24T13:30:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         },
         {
           "id": "step_story_3",
           "title": "Write two rough sentences of the next scene",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-25T13:00:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         },
         {
           "id": "step_story_4",
           "title": "Name the ending in one line",
           "estimatedMinutes": 10,
-          "scheduledSlot": "2026-11-25T13:30:00.000Z",
+          "scheduledSlot": null,
           "completed": false
         }
       ],
@@ -2724,6 +2826,13 @@
       "path": "media/purple-site.png",
       "width": 720,
       "height": 440
+    },
+    {
+      "id": "media_img_flyer",
+      "mime": "image/png",
+      "path": "media/concert-flyer.png",
+      "width": 600,
+      "height": 800
     }
   ]
 }

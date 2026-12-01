@@ -1,3 +1,4 @@
+import '../model/action_item.dart';
 import '../model/common.dart';
 import '../model/memory_card.dart';
 import 'vault_snapshot.dart';
@@ -54,6 +55,20 @@ class EarlierThisMonth extends SeedAnchor {
   }
 }
 
+/// [days] calendar days after today, at [hour]:[minute] on the wall clock it is given. It places a
+/// task by the calendar: DaysAhead(2, hour: 20) is 8 PM the day after tomorrow, whatever time
+/// of day the vault is opened, so a concert flyer's task is always two days off (spec 05, task 7.1).
+class DaysAhead extends SeedAnchor {
+  const DaysAhead(this.days, {this.hour = 12, this.minute = 0}) : assert(days >= 0);
+
+  final int days;
+  final int hour;
+  final int minute;
+
+  @override
+  DateTime resolve(DateTime now) => _wall(now, now.year, now.month, now.day + days, hour, minute);
+}
+
 /// The anchors of the bundled Guest Vault, by card id.
 abstract final class SeedAnchors {
   /// "that receipt I saved last Tuesday", and the restaurant recommendations saved this month.
@@ -63,6 +78,10 @@ abstract final class SeedAnchors {
     'card_resto_dumpling': EarlierThisMonth(0.45),
     'card_resto_mill': EarlierThisMonth(0.7),
   };
+
+  /// The due dates the calendar places, by action item id: the concert is two days after the day
+  /// the vault is opened, at 8 PM.
+  static const guestVaultActions = <String, SeedAnchor>{'task_concert': DaysAhead(2, hour: 20)};
 }
 
 /// Places memories by the calendar after the vault was moved to a new "now".
@@ -75,8 +94,9 @@ extension VaultAnchoring on VaultSnapshot {
   VaultSnapshot anchoredTo(
     DateTime now, {
     Map<String, SeedAnchor> anchors = SeedAnchors.guestVault,
+    Map<String, SeedAnchor> actionAnchors = SeedAnchors.guestVaultActions,
   }) {
-    if (anchors.isEmpty) return this;
+    if (anchors.isEmpty && actionAnchors.isEmpty) return this;
     final offset = now.timeZoneOffset;
     MemoryCard anchored(MemoryCard card, SeedAnchor anchor) {
       final at = anchor.resolve(now);
@@ -102,6 +122,13 @@ extension VaultAnchoring on VaultSnapshot {
       cards: [
         for (final c in cards)
           if (anchors[c.id] case final anchor?) anchored(c, anchor) else c,
+      ],
+      actionItems: [
+        for (final a in actionItems)
+          if (actionAnchors[a.id] case final anchor?)
+            a.copyWith(dueDate: anchor.resolve(now), dueGranularity: DueGranularity.time)
+          else
+            a,
       ],
     );
   }

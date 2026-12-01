@@ -54,6 +54,6 @@ to `develop`.
   - [x] 6.1 Settings panel with the four triggers using the real code paths
     - _Requirements: 8.1, 8.2_
 
-- [ ] 7. Phase checkpoint
-  - [ ] 7.1 End-to-end: a seeded flyer's concert shows on the right calendar day beside the flyer; completing on the card reflects in the Grimoire; the seeded goal splits into scheduled steps; the demo notification jumps to its card
-  - [ ] 7.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR
+- [x] 7. Phase checkpoint
+  - [x] 7.1 End-to-end: a seeded flyer's concert shows on the right calendar day beside the flyer; completing on the card reflects in the Grimoire; the seeded goal splits into scheduled steps; the demo notification jumps to its card
+  - [x] 7.2 Commit, push to `develop`, and ask the user to open the `develop → main` PR

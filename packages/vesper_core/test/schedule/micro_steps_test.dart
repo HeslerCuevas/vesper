@@ -5,8 +5,8 @@ import 'package:vesper_core/vesper_core.dart';
 /// is used throughout, whatever zone the machine is in.
 void main() {
   DateTime at(int d, int h, [int m = 0]) => DateTime(2026, 12, d, h, m);
-  Interval busy(DateTime start, int minutes) =>
-      Interval(start, start.add(Duration(minutes: minutes)));
+  TimeInterval busy(DateTime start, int minutes) =>
+      TimeInterval(start, start.add(Duration(minutes: minutes)));
 
   group('ceilToHalfHour', () {
     test('rounds up to :00 or :30 and keeps a time already on one', () {

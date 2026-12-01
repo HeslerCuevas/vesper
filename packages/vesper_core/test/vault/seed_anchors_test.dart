@@ -85,6 +85,34 @@ void main() {
     });
   });
 
+  group('DaysAhead', () {
+    test('is the given wall-clock time that many calendar days on', () {
+      expect(
+        const DaysAhead(2, hour: 20).resolve(DateTime.utc(2026, 12, 30, 3, 5)),
+        DateTime.utc(2027, 1, 1, 20),
+        reason: 'across a year end',
+      );
+      expect(
+        const DaysAhead(2, hour: 20).resolve(DateTime.utc(2028, 2, 28, 23, 59)),
+        DateTime.utc(2028, 3, 1, 20),
+        reason: 'across a leap day',
+      );
+    });
+
+    property('property: the concert is always two days off at 8 PM, on any day', () {
+      forAll(nowArb, (now) {
+        final at = SeedAnchors.guestVaultActions['task_concert']!.resolve(now);
+        final wall = now.isUtc ? at : at.toLocal();
+        final today = DateTime.utc(now.year, now.month, now.day);
+        final that = DateTime.utc(wall.year, wall.month, wall.day);
+        expect(that.difference(today).inDays, 2, reason: 'now $now, concert $at');
+        expect(wall.hour, 20);
+        expect(wall.minute, 0);
+        expect(at.isAfter(now.toUtc()), isTrue);
+      });
+    });
+  });
+
   group('anchoredTo', () {
     MemoryCard card(String id, DateTime at) => MemoryCard(
       id: id,

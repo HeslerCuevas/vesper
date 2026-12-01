@@ -69,63 +69,67 @@ class _Toast extends ConsumerWidget {
             borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
             border: Border.all(color: VesperColors.hairline),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Pressable(
-                  onTap: open,
-                  semanticLabel: 'Open: ${event.title}',
-                  builder: (context, state) => Padding(
-                    padding: const EdgeInsets.all(VesperMetrics.s3),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Padding(
-                          padding: EdgeInsets.only(top: 2, right: VesperMetrics.s3),
-                          child: Icon(
-                            VesperIcons.bell,
-                            size: VesperMetrics.iconMedium,
-                            color: VesperColors.accentText,
+          // IntrinsicHeight: the toast is as tall as its text, never the height of the screen.
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Pressable(
+                    onTap: open,
+                    semanticLabel: 'Open: ${event.title}',
+                    builder: (context, state) => Padding(
+                      padding: const EdgeInsets.all(VesperMetrics.s3),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Padding(
+                            padding: EdgeInsets.only(top: 2, right: VesperMetrics.s3),
+                            child: Icon(
+                              VesperIcons.bell,
+                              size: VesperMetrics.iconMedium,
+                              color: VesperColors.accentText,
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                event.title,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: type.label.copyWith(fontWeight: FontWeight.w600),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                event.contextLine,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: type.caption,
-                              ),
-                            ],
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  event.title,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.label.copyWith(fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  event.contextLine,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: type.caption,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Pressable(
-                onTap: ref.read(toastProvider.notifier).dismiss,
-                semanticLabel: 'Dismiss notification',
-                builder: (context, state) => const SizedBox.square(
-                  dimension: VesperMetrics.minTouchTarget - 8,
-                  child: Icon(
-                    VesperIcons.close,
-                    size: VesperMetrics.iconSmall,
-                    color: VesperColors.textSecondary,
+                Pressable(
+                  onTap: ref.read(toastProvider.notifier).dismiss,
+                  semanticLabel: 'Dismiss notification',
+                  builder: (context, state) => const SizedBox.square(
+                    dimension: VesperMetrics.minTouchTarget - 8,
+                    child: Icon(
+                      VesperIcons.close,
+                      size: VesperMetrics.iconSmall,
+                      color: VesperColors.textSecondary,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

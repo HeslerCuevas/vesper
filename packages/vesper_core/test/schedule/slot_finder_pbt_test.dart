@@ -20,9 +20,9 @@ void main() {
 
   /// A busy interval from 2 hours before to 15 days after [from], up to 4 hours long (zero
   /// length included).
-  Interval busyAt(DateTime from, int startMinutes, int lengthMinutes) {
+  TimeInterval busyAt(DateTime from, int startMinutes, int lengthMinutes) {
     final start = from.add(Duration(minutes: startMinutes));
-    return Interval(start, start.add(Duration(minutes: lengthMinutes)));
+    return TimeInterval(start, start.add(Duration(minutes: lengthMinutes)));
   }
 
   final busyArb = list(
@@ -113,7 +113,7 @@ void main() {
           final t = DateTime(day.year, day.month, day.day, m ~/ 60, m % 60);
           if (t.hour * 60 + t.minute != m) continue;
           if (t.isBefore(earliest)) continue;
-          final slot = Interval(t, t.add(const Duration(minutes: 10)));
+          final slot = TimeInterval(t, t.add(const Duration(minutes: 10)));
           if (busy.any(slot.overlaps) || expected.any(slot.overlaps)) continue;
           expected.add(slot);
           if (daily) break;

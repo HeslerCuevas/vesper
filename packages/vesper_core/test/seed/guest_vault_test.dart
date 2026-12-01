@@ -201,8 +201,24 @@ void main() {
       final goal = vault.actionItems.firstWhere((a) => a.isGoal);
       expect(goal.microSteps.length, inInclusiveRange(3, 5));
       expect(goal.microSteps.every((s) => s.estimatedMinutes == 10), isTrue);
-      final slots = [for (final s in goal.microSteps) s.scheduledSlot!];
-      expect(slots.toSet().length, slots.length, reason: 'no two steps share a slot');
+      // The steps arrive unplaced, so the Micro-Step Splitter can put them on the calendar live.
+      expect(goal.microSteps.every((s) => s.scheduledSlot == null), isTrue);
+    });
+
+    test('has a concert flyer with a timed task, which the calendar places two days off', () {
+      final flyer = vault.cards.firstWhere((c) => c.id == 'card_concert');
+      expect(flyer.modalities, [Modality.image]);
+      expect(flyer.ocrText, contains('Lantern Hall'));
+      final concert = vault.actionItems.firstWhere((a) => a.sourceCardId == 'card_concert');
+      expect(concert.dueGranularity, DueGranularity.time);
+      expect(concert.status, ActionStatus.open);
+      final now = DateTime(2026, 12, 2, 9, 41);
+      final placed = vault
+          .rebasedTo(now)
+          .anchoredTo(now)
+          .actionItems
+          .firstWhere((a) => a.id == concert.id);
+      expect(placed.dueDate!.toLocal(), DateTime(2026, 12, 4, 20));
     });
 
     test('has a note expiring within 10 minutes, and no other card can ever be deleted', () {

@@ -17,7 +17,7 @@ final DateTime generatedAt = DateTime.utc(2026, 11, 23, 22);
 
 /// The seed schema version. Bump it when the content changes so an existing vault is
 /// offered the new seed.
-const int seedVersion = 3;
+const int seedVersion = 4;
 
 /// Memories added after the crew last digested the seed (spec 04, task 12.1). The committed seed has
 /// their hand-digested fields and a local hash embedding until `npm run seed` digests them with
@@ -30,6 +30,7 @@ const Set<String> handDigestedIds = {
   'card_resto_dumpling',
   'card_resto_mill',
   'card_site',
+  'card_concert',
 };
 
 /// UTC-4 (Santo Domingo), the stamp's local clock.
@@ -210,6 +211,37 @@ VisualMetadata _visual(Raster r, List<String> layoutTags) {
   );
 }
 
+/// A concert flyer: a dark poster with a clay-red banner, a cream headline and the details in
+/// grey lines. It carries no date, because the concert's day is placed by the calendar when the
+/// vault is imported (`SeedAnchors.guestVaultActions`).
+_Image _flyerImage() {
+  final r = Raster(600, 800, 0x24201C)
+    ..fill(0, 0, 600, 28, 0xC8553D)
+    ..fill(0, 772, 600, 28, 0xC8553D)
+    ..card(60, 90, 480, 120, 0xC8553D, radius: 10)
+    ..textLine(90, 120, 400, 30, 0xF6F1E7, 41)
+    ..textLine(90, 166, 280, 16, 0xF6F1E7, 42)
+    ..circle(300, 400, 120, 0xF6F1E7)
+    ..circle(300, 400, 84, 0x24201C)
+    ..circle(300, 400, 30, 0xC8553D)
+    ..textLine(90, 570, 420, 18, 0xF6F1E7, 43)
+    ..textLine(90, 610, 340, 14, 0x8D99AE, 44)
+    ..textLine(90, 640, 380, 14, 0x8D99AE, 45)
+    ..textLine(90, 690, 260, 14, 0x8D99AE, 46);
+  final bytes = r.encodePng();
+  return _Image(
+    _Media(
+      'media_img_flyer',
+      'media/concert-flyer.png',
+      'image/png',
+      bytes,
+      width: 600,
+      height: 800,
+    ),
+    r,
+  );
+}
+
 // ------------------------------------------------------------------ the vault
 
 SeedBundle buildGuestVault() {
@@ -265,7 +297,8 @@ SeedBundle buildGuestVault() {
   final receipt = _receiptImage();
   final trail = _trailImage();
   final site = _siteImage();
-  media.addAll([flight.media, receipt.media, trail.media, site.media]);
+  final flyer = _flyerImage();
+  media.addAll([flight.media, receipt.media, trail.media, site.media, flyer.media]);
 
   final cards = <MemoryCard>[];
   MemoryCard add(MemoryCard c) {
@@ -1083,6 +1116,40 @@ SeedBundle buildGuestVault() {
       entities: const [Entity(type: EntityType.organization, name: 'Nightfall Studio')],
     ),
   );
+  add(
+    MemoryCard(
+      id: 'card_concert',
+      createdAt: ago(d: 1, h: 3),
+      lastInteractedAt: ago(d: 1, h: 3),
+      rawInputs: [
+        RawInput(
+          id: 'card_concert_img',
+          kind: Modality.image,
+          order: 0,
+          mediaId: flyer.media.id,
+          mime: 'image/png',
+          fileName: 'concert-flyer.png',
+        ),
+      ],
+      modalities: const [Modality.image],
+      digestion: digested(ago(d: 1, h: 3)),
+      headline: 'The Quiet Hours at Lantern Hall',
+      summary: 'A concert flyer for The Quiet Hours at Lantern Hall: doors at 7 PM, show at 8 PM.',
+      ocrText:
+          'Lantern Hall presents The Quiet Hours live Doors 7 PM Show 8 PM Tickets at the door',
+      visualDescription:
+          'A dark concert poster with a clay-red banner and a cream headline, a large ring in the '
+          'middle and three lines of details below.',
+      visualMetadata: _visual(flyer.raster, const ['poster', 'flyer', 'dark']),
+      contextStamp: _stamp(ago(d: 1, h: 3), place: 'Santo Domingo'),
+      moodProfile: const MoodProfile(primaryVibe: Vibe.excited),
+      topicTags: const ['concert', 'music', 'flyer'],
+      entities: const [
+        Entity(type: EntityType.organization, name: 'Lantern Hall'),
+        Entity(type: EntityType.organization, name: 'The Quiet Hours'),
+      ],
+    ),
+  );
   // ---------------------------------------------------------------- derived data
   final byId = {for (final c in cards) c.id: c};
   final embedded = [
@@ -1253,6 +1320,15 @@ SeedBundle buildGuestVault() {
       granularity: DueGranularity.day,
     ),
     action(
+      'task_concert',
+      'card_concert',
+      'Go to The Quiet Hours concert',
+      'Doors at 7 PM, show at 8 PM.',
+      // Placed by the calendar when the vault is imported (SeedAnchors.guestVaultActions).
+      due: ahead(d: 2, h: 2),
+      granularity: DueGranularity.time,
+    ),
+    action(
       'task_gift',
       'card_dump_gift',
       'Buy a field notebook for Teo',
@@ -1269,26 +1345,10 @@ SeedBundle buildGuestVault() {
       granularity: DueGranularity.day,
       isGoal: true,
       steps: [
-        MicroStep(
-          id: 'step_story_1',
-          title: 'Reread the last page you wrote',
-          scheduledSlot: ahead(h: 15),
-        ),
-        MicroStep(
-          id: 'step_story_2',
-          title: 'List the three scenes still missing',
-          scheduledSlot: ahead(h: 15, m: 30),
-        ),
-        MicroStep(
-          id: 'step_story_3',
-          title: 'Write two rough sentences of the next scene',
-          scheduledSlot: ahead(d: 1, h: 15),
-        ),
-        MicroStep(
-          id: 'step_story_4',
-          title: 'Name the ending in one line',
-          scheduledSlot: ahead(d: 1, h: 15, m: 30),
-        ),
+        MicroStep(id: 'step_story_1', title: 'Reread the last page you wrote'),
+        MicroStep(id: 'step_story_2', title: 'List the three scenes still missing'),
+        MicroStep(id: 'step_story_3', title: 'Write two rough sentences of the next scene'),
+        MicroStep(id: 'step_story_4', title: 'Name the ending in one line'),
       ],
     ),
   ];

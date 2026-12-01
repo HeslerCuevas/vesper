@@ -9,26 +9,27 @@ import '../tasks/task_reducer.dart';
 /// Two intervals overlap when each starts before the other ends, so one that ends exactly
 /// where the next starts does not overlap it, and an empty interval overlaps nothing.
 @immutable
-final class Interval {
-  const Interval(this.start, this.end);
+final class TimeInterval {
+  const TimeInterval(this.start, this.end);
 
   final DateTime start;
   final DateTime end;
 
-  bool overlaps(Interval other) => start.isBefore(other.end) && other.start.isBefore(end);
+  bool overlaps(TimeInterval other) => start.isBefore(other.end) && other.start.isBefore(end);
 
   @override
-  bool operator ==(Object other) => other is Interval && other.start == start && other.end == end;
+  bool operator ==(Object other) =>
+      other is TimeInterval && other.start == start && other.end == end;
 
   @override
   int get hashCode => Object.hash(start, end);
 
   @override
-  String toString() => 'Interval($start, $end)';
+  String toString() => 'TimeInterval($start, $end)';
 }
 
-/// A slot a micro-step was given: an [Interval] of [SlotFinder.stepLength].
-typedef Slot = Interval;
+/// A slot a micro-step was given: an [TimeInterval] of [SlotFinder.stepLength].
+typedef Slot = TimeInterval;
 
 /// The window a person can be asked to start things in, as local clock hours (spec 05,
 /// glossary: 09:00 to 21:00, weekends included).
@@ -103,7 +104,7 @@ abstract final class SlotFinder {
   static List<Slot> placeSteps({
     required int count,
     required DateTime from,
-    required List<Interval> busy,
+    required List<TimeInterval> busy,
     WorkingHours hours = WorkingHours.standard,
     Spread spread = Spread.oneDaily,
   }) {
@@ -128,7 +129,7 @@ abstract final class SlotFinder {
         if (t.hour != m ~/ 60 || t.minute != m % 60) continue;
         if (t.isBefore(earliest)) continue;
         if (last != null && !t.isAfter(last)) continue;
-        final slot = Interval(t, t.add(stepLength));
+        final slot = TimeInterval(t, t.add(stepLength));
         if (busy.any(slot.overlaps) || placed.any(slot.overlaps)) continue;
         placed.add(slot);
         last = t;
@@ -141,19 +142,19 @@ abstract final class SlotFinder {
   /// What already holds calendar time, for [placeSteps]: the scheduled steps that are not
   /// done, and the timed due items (an all-day deadline holds nothing). Done, dismissed and
   /// [exceptItemId]'s own steps are left out, so a goal can be placed again over itself.
-  static List<Interval> busyFor(Iterable<ActionItem> items, {String? exceptItemId}) {
-    final busy = <Interval>[];
+  static List<TimeInterval> busyFor(Iterable<ActionItem> items, {String? exceptItemId}) {
+    final busy = <TimeInterval>[];
     for (final item in items) {
       if (!item.isPending) continue;
       final due = item.dueDate;
       if (due != null && item.dueGranularity == DueGranularity.time && item.id != exceptItemId) {
-        busy.add(Interval(due, due.add(timedItemBlock)));
+        busy.add(TimeInterval(due, due.add(timedItemBlock)));
       }
       if (item.id == exceptItemId) continue;
       for (final step in item.microSteps) {
         final slot = step.scheduledSlot;
         if (slot == null || step.completed) continue;
-        busy.add(Interval(slot, slot.add(Duration(minutes: step.estimatedMinutes))));
+        busy.add(TimeInterval(slot, slot.add(Duration(minutes: step.estimatedMinutes))));
       }
     }
     return busy;
