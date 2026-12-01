@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/notifications/notification_center.dart';
 import '../../features/stream/card_text.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
@@ -43,8 +44,15 @@ class VesperSidebar extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(VesperMetrics.s2, 0, VesperMetrics.s2, VesperMetrics.s6),
-            child: BrandLockup(),
+            padding: EdgeInsets.fromLTRB(VesperMetrics.s2, 0, 0, VesperMetrics.s4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Align(alignment: Alignment.centerLeft, child: BrandLockup()),
+                ),
+                NotificationBell(),
+              ],
+            ),
           ),
           for (final (i, section) in VesperSections.all.indexed)
             _SidebarTile(

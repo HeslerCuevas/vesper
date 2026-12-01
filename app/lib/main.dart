@@ -10,6 +10,7 @@ import 'data/db/connection.dart';
 import 'data/media/media_files.dart';
 import 'data/settings/settings_repository.dart';
 import 'features/expiry/expiry_providers.dart';
+import 'features/notifications/notification_providers.dart';
 import 'fx/mist_veil.dart';
 import 'fx/shader_cache.dart';
 import 'perf/perf_harness.dart';
@@ -60,5 +61,8 @@ Future<void> main() async {
   // at the next expiry. Coming back to the foreground sweeps again.
   container.read(expirySweeperLifecycleProvider);
   unawaited(container.read(expirySweeperProvider).start());
+  // Alerts: plan deadlines and expiries, raise each at its time, make a Memory Echo digest
+  // when one is due, and open the memory when a system alert is tapped.
+  container.read(notificationRuntimeProvider).start();
   if (vesperPerf) unawaited(PerfRun(container).start());
 }

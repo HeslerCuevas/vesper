@@ -6,6 +6,9 @@ import '../../features/astral/astral_providers.dart';
 import '../../features/compile/selection_bar.dart';
 import '../../features/grimoire/grimoire_providers.dart';
 import '../../features/inspection/inspection_view.dart';
+import '../../features/notifications/notification_center.dart';
+import '../../features/notifications/notification_toast.dart';
+import '../../theme/vesper_metrics.dart';
 import '../breakpoints.dart';
 import '../providers.dart';
 import '../sections.dart';
@@ -40,6 +43,15 @@ class VesperShell extends ConsumerWidget {
         ),
         // The Compile bar floats above everything while two or more memories are picked.
         const Positioned.fill(child: SelectionBar()),
+        // Phones have no sidebar or rail, so the bell sits in the top corner.
+        if (bp.isCompact)
+          Positioned(
+            top: MediaQuery.paddingOf(context).top,
+            right: VesperMetrics.s1,
+            child: const NotificationBell(),
+          ),
+        // An alert that just came due.
+        const Positioned.fill(child: NotificationToastHost()),
       ],
     );
     final streamIndex = VesperSections.all.indexOf(VesperSections.stream);

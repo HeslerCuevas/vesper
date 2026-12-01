@@ -34,16 +34,16 @@ to `develop`.
   - [x] 3.3 Micro-steps in the calendar and to-dos, and the "complete the goal?" prompt when all are done
     - _Requirements: 5.4_
 
-- [ ] 4. Notifications
-  - [ ] 4.1 `NotificationScheduler` (idempotent event generation for deadlines and expiries, context lines)
+- [x] 4. Notifications
+  - [x] 4.1 `NotificationScheduler` (idempotent event generation for deadlines and expiries, context lines)
     - _Requirements: 6.2, 6.3_
-  - [ ] 4.2 Bell + Notification Center (unread count, newest first, jump links)
+  - [x] 4.2 Bell + Notification Center (unread count, newest first, jump links)
     - _Requirements: 6.1, 6.2_
-  - [ ] 4.3 Web Notifications (permission from the bell only, click → `/card/:id`)
+  - [x] 4.3 Web Notifications (permission from the bell only, click → `/card/:id`)
     - _Requirements: 6.4, 6.5_
-  - [ ] 4.4 Mobile local notifications (zoned schedule, deep link)
+  - [x] 4.4 Mobile local notifications (zoned schedule, deep link)
     - _Requirements: 6.4, 6.5_
-  - [ ] 4.5 Scheduler tests with a fake clock (recompute idempotence, timezone change)
+  - [x] 4.5 Scheduler tests with a fake clock (recompute idempotence, timezone change)
     - _Requirements: 6.3_
 
 - [ ] 5. Memory Echo

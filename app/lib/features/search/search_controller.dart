@@ -207,6 +207,17 @@ class VesperSearchController extends Notifier<SearchState> {
     _schedule();
   }
 
+  /// Shows exactly the memories [ids] as the results, with [label] in the field (the Memory
+  /// Echo's "Review"). Typing in the field searches again and replaces them.
+  void showCards(List<String> ids, {required String label}) {
+    _timer?.cancel();
+    _generation++;
+    state = SearchState(
+      query: label,
+      results: [for (final id in ids) SearchResult(cardId: id, score: 1)],
+    );
+  }
+
   /// Clears the field and every picked chip.
   void clear() {
     _timer?.cancel();

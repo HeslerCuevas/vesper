@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../features/notifications/notification_center.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../sections.dart';
@@ -25,7 +26,9 @@ class VesperIconRail extends StatelessWidget {
     child: Column(
       children: [
         const BrandMark(),
-        const SizedBox(height: VesperMetrics.s6),
+        const SizedBox(height: VesperMetrics.s2),
+        const NotificationBell(),
+        const SizedBox(height: VesperMetrics.s4),
         for (final (i, section) in VesperSections.all.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: VesperMetrics.s1),
