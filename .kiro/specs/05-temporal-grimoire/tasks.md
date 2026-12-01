@@ -12,18 +12,18 @@ to `develop`.
   - [x] 1.3 `ActionCommandBus` + `ActionItemRepository` (one transaction per command, touches the source card's `lastInteractedAt`)
     - _Requirements: 1.1, 1.6_
 
-- [ ] 2. Grimoire screen
-  - [ ] 2.1 Responsive layout (two-pane on expanded+, week strip + list on compact)
+- [x] 2. Grimoire screen
+  - [x] 2.1 Responsive layout (two-pane on expanded+, week strip + list on compact)
     - _Requirements: 2.4_
-  - [ ] 2.2 `CalendarMonth` and week view with ember/overdue/micro-step dots
+  - [x] 2.2 `CalendarMonth` and week view with ember/overdue/micro-step dots
     - _Requirements: 2.1, 2.3_
-  - [ ] 2.3 `DayPanel` with `SourceCardPeek` → inspection view
+  - [x] 2.3 `DayPanel` with `SourceCardPeek` → inspection view
     - _Requirements: 2.2_
-  - [ ] 2.4 `TodoStream` (Today / Upcoming / Someday, midnight rollover, "Done today" with Undo)
+  - [x] 2.4 `TodoStream` (Today / Upcoming / Someday, midnight rollover, "Done today" with Undo)
     - _Requirements: 3.1, 3.2, 3.3_
-  - [ ] 2.5 One-tap overrides on rows and entries (Complete, +1 day, +1 week, Reschedule, Dismiss), swipe on compact, 5 s Undo, optional "Add task"
+  - [x] 2.5 One-tap overrides on rows and entries (Complete, +1 day, +1 week, Reschedule, Dismiss), swipe on compact, 5 s Undo, optional "Add task"
     - _Requirements: 4.1, 4.2, 4.3_
-  - [ ] 2.6 Widget tests at 390×844 and 1440×900, plus a chip ↔ Grimoire same-frame sync test
+  - [x] 2.6 Widget tests at 390×844 and 1440×900, plus a chip ↔ Grimoire same-frame sync test
     - _Requirements: 1.3, 2.4_
 
 - [ ] 3. Micro-Step Splitter

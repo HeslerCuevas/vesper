@@ -102,6 +102,13 @@ abstract final class VesperIcons {
   static const IconData zoomOut = LucideIcons300.minus;
   static const IconData fitMap = LucideIcons300.maximize;
 
+  // The Temporal Grimoire (spec 05): month and week stepping, adding a task, undo.
+  static const IconData previous = LucideIcons300.chevronLeft;
+  static const IconData next = LucideIcons300.chevronRight;
+  static const IconData addTask = LucideIcons300.plus;
+  static const IconData undo = LucideIcons300.undo2;
+  static const IconData monthView = LucideIcons300.calendar;
+
   /// The citation and answer mark (spec 04, task 5).
   static const IconData quote = LucideIcons300.quote;
 

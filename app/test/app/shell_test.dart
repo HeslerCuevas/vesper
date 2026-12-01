@@ -10,6 +10,7 @@ import 'package:vesper/app/shell/icon_rail.dart';
 import 'package:vesper/app/shell/sidebar.dart';
 import 'package:vesper/app/summon_palette.dart';
 import 'package:vesper/data/settings/settings_repository.dart';
+import 'package:vesper/features/grimoire/grimoire_screen.dart';
 
 import '../support/app_harness.dart';
 
@@ -67,7 +68,7 @@ void main() {
       find.descendant(of: find.byType(VesperBottomNav), matching: find.text('Grimoire')),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Temporal Grimoire'), findsOneWidget);
+    expect(find.byType(GrimoireScreen), findsOneWidget);
   });
 
   group('shortcuts', () {
@@ -90,7 +91,7 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.keyG, character: 'g');
       await tester.sendKeyEvent(LogicalKeyboardKey.keyT, character: 't');
       await tester.pump(const Duration(milliseconds: 400));
-      expect(find.text('Temporal Grimoire'), findsWidgets);
+      expect(find.byType(GrimoireScreen), findsOneWidget);
     });
 
     testWidgets('Esc clears the selected card', (tester) async {

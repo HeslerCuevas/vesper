@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../features/astral/astral_providers.dart';
 import '../../features/compile/selection_bar.dart';
+import '../../features/grimoire/grimoire_providers.dart';
 import '../../features/inspection/inspection_view.dart';
 import '../breakpoints.dart';
 import '../providers.dart';
@@ -43,6 +44,7 @@ class VesperShell extends ConsumerWidget {
     );
     final streamIndex = VesperSections.all.indexOf(VesperSections.stream);
     final astralIndex = VesperSections.all.indexOf(VesperSections.astralSea);
+    final grimoireIndex = VesperSections.all.indexOf(VesperSections.grimoire);
 
     switch (bp) {
       case Breakpoint.compact:
@@ -80,9 +82,11 @@ class VesperShell extends ConsumerWidget {
                 },
               ),
               Expanded(child: content),
-              // The stream always has the pane. The Astral Sea shows it once the preview was tapped.
+              // The stream always has the pane. The Astral Sea and the Grimoire show it once a
+              // memory was opened from them.
               if (index == streamIndex ||
-                  (index == astralIndex && ref.watch(astralInspectingProvider)))
+                  (index == astralIndex && ref.watch(astralInspectingProvider)) ||
+                  (index == grimoireIndex && ref.watch(grimoireInspectingProvider)))
                 const InspectionView(),
             ],
           ),
