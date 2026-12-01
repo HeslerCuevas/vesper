@@ -46,8 +46,8 @@ to `develop`.
   - [x] 4.5 Scheduler tests with a fake clock (recompute idempotence, timezone change)
     - _Requirements: 6.3_
 
-- [ ] 5. Memory Echo
-  - [ ] 5.1 `EchoBuilder` (≤ once per 3 days, ≥ 3 unopened cards per topic/thread in 7 days, in-app only) with Review and Compile actions
+- [x] 5. Memory Echo
+  - [x] 5.1 `EchoBuilder` (≤ once per 3 days, ≥ 3 unopened cards per topic/thread in 7 days, in-app only) with Review and Compile actions
     - _Requirements: 7.1, 7.2, 7.3_
 
 - [ ] 6. Séance Demo Controls

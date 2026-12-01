@@ -9,6 +9,7 @@ import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/sections.dart';
+import '../../data/notifications/echo_builder.dart';
 import '../../data/notifications/notification_repository.dart';
 import '../../data/notifications/notification_scheduler.dart';
 import '../../data/notifications/system_notifier.dart';
@@ -35,6 +36,15 @@ final notificationSchedulerProvider = Provider<NotificationScheduler>(
     repository: ref.watch(notificationRepositoryProvider),
     system: ref.watch(systemNotifierProvider),
     loadItems: () => ref.read(actionItemRepositoryProvider).watchAll().first,
+    loadCards: () => ref.read(cardRepositoryProvider).watchAll().first,
+  ),
+);
+
+final echoBuilderProvider = Provider<EchoBuilder>(
+  (ref) => EchoBuilder(
+    repository: ref.watch(notificationRepositoryProvider),
+    settings: ref.watch(settingsRepositoryProvider),
+    database: ref.watch(databaseProvider),
     loadCards: () => ref.read(cardRepositoryProvider).watchAll().first,
   ),
 );
@@ -266,6 +276,7 @@ class NotificationRuntime {
   Future<void> refresh({bool echo = false}) async {
     try {
       await _ref.read(notificationSchedulerProvider).recompute();
+      if (echo) await _ref.read(echoBuilderProvider).runIfDue();
     } on Object {
       // Alerts are a convenience: a failed plan is retried at the next change.
     }

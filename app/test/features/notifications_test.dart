@@ -290,4 +290,39 @@ void main() {
     expect(find.byType(NotificationBell), findsOneWidget);
     expect(tester.getTopLeft(find.byType(NotificationBell)).dx, lessThan(232));
   });
+
+  notified('the runtime makes a Memory Echo on start and shows it in the app only', (tester) async {
+    final db = memoryDatabase();
+    final system = FakeSystemNotifier(current: SystemPermission.granted);
+    await tester.runAsync(() async {
+      await storeAll(CardRepository(db, MediaStore(db)), [
+        for (final (i, id) in ['a', 'b', 'c'].indexed)
+          makeCard(
+            id,
+            createdAt: DateTime(2026, 12, 1 - i, 12),
+            headline: 'Design link $id',
+            text: 'https://example.com/$id',
+          ).copyWith(topicTags: ['ui design']),
+      ]);
+    });
+    await pumpVesper(
+      tester,
+      database: db,
+      overrides: [systemNotifierProvider.overrideWithValue(system)],
+    );
+    await settle(tester);
+    containerOf(tester).read(notificationRuntimeProvider).start();
+    await settle(tester);
+    await settle(tester);
+
+    final all = containerOf(tester).read(allNotificationsProvider).value!;
+    expect(all.map((e) => e.type), [NotificationType.resurfaceDigest]);
+    expect(
+      containerOf(tester).read(toastProvider)?.title,
+      'You saved 3 notes about ui design this week',
+    );
+    expect(system.shown, isEmpty, reason: 'a Memory Echo is never a system alert');
+    expect(system.scheduled, isEmpty);
+    await tester.pump(const Duration(seconds: 7));
+  });
 }
