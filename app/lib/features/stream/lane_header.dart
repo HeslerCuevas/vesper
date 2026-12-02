@@ -29,37 +29,35 @@ class LaneHeader extends StatelessWidget {
     final type = VesperTypography.of(context);
     final countLabel = '$count ${count == 1 ? 'memory' : 'memories'}';
     return Padding(
-      padding: const EdgeInsets.only(bottom: VesperMetrics.s3),
+      padding: const EdgeInsets.only(bottom: VesperMetrics.s1),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Semantics(
+        child: Pressable(
+          onTap: onToggle,
           expanded: !folded,
-          child: Pressable(
-            onTap: onToggle,
-            semanticLabel: '${lane.label}, $countLabel, ${folded ? 'folded' : 'open'}',
-            builder: (context, state) => Padding(
-              padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s1),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    folded ? VesperIcons.laneClosed : VesperIcons.laneOpen,
-                    size: VesperMetrics.iconSmall,
-                    color: state.hovered ? VesperColors.textPrimary : VesperColors.textSecondary,
+          semanticLabel: '${lane.label}, $countLabel, ${folded ? 'folded' : 'open'}',
+          builder: (context, state) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s3),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  folded ? VesperIcons.laneClosed : VesperIcons.laneOpen,
+                  size: VesperMetrics.iconSmall,
+                  color: state.hovered ? VesperColors.textPrimary : VesperColors.textSecondary,
+                ),
+                const SizedBox(width: VesperMetrics.s2),
+                Text(
+                  lane.label,
+                  style: type.label.copyWith(
+                    color: lane == StreamLane.expiring
+                        ? VesperColors.accentText
+                        : VesperColors.textPrimary,
                   ),
-                  const SizedBox(width: VesperMetrics.s2),
-                  Text(
-                    lane.label,
-                    style: type.label.copyWith(
-                      color: lane == StreamLane.expiring
-                          ? VesperColors.accentText
-                          : VesperColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(width: VesperMetrics.s2),
-                  Text(countLabel, style: type.caption),
-                ],
-              ),
+                ),
+                const SizedBox(width: VesperMetrics.s2),
+                Text(countLabel, style: type.caption),
+              ],
             ),
           ),
         ),

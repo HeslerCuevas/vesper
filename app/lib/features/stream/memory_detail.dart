@@ -10,6 +10,7 @@ import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_switch.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
 import '../compile/selection_controller.dart';
@@ -268,13 +269,11 @@ class _PinRow extends ConsumerWidget {
       child: Row(
         children: [
           Expanded(child: Text('Keep this close to the surface', style: type.body)),
-          Semantics(
+          VesperSwitch(
             label: 'Pin this memory',
-            child: Switch(
-              value: card.isPinned,
-              onChanged: (value) =>
-                  ref.read(cardRepositoryProvider).setPinned(card.id, pinned: value),
-            ),
+            value: card.isPinned,
+            onChanged: (value) =>
+                ref.read(cardRepositoryProvider).setPinned(card.id, pinned: value),
           ),
         ],
       ),

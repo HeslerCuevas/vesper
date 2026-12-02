@@ -117,6 +117,8 @@ class IndexCard extends ConsumerWidget {
                     ref.read(selectionProvider.notifier).toggle(cardId);
                   },
                   radius: VesperMetrics.radiusCard,
+                  // The card holds its own menu, badge, play chip and task controls.
+                  holdsControls: true,
                   semanticLabel:
                       '${model.title}. ${quietTimestamp(model.createdAt, now: now)}${picked ? '. Selected' : ''}',
                   selected: selected || picked,

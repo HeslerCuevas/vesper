@@ -83,24 +83,33 @@ class AstralCamera extends ChangeNotifier {
   void zoomBy(double factor) => zoomAt(Offset(_viewport.width / 2, _viewport.height / 2), factor);
 
   /// The scale at which map [bounds] (minX, minY, maxX, maxY) fit the view with [margin] pixels
-  /// around.
-  double scaleToFit((double, double, double, double) bounds, {double margin = 48}) {
+  /// around, and [top] and [bottom] more pixels kept clear above and below (the header fade,
+  /// the phone's tab bar).
+  double scaleToFit(
+    (double, double, double, double) bounds, {
+    double margin = 48,
+    double top = 0,
+    double bottom = 0,
+  }) {
     final w = math.max(1.0, bounds.$3 - bounds.$1);
     final h = math.max(1.0, bounds.$4 - bounds.$2);
     final sx = (_viewport.width - margin * 2) / w;
-    final sy = (_viewport.height - margin * 2) / h;
+    final sy = (_viewport.height - margin * 2 - top - bottom) / h;
     return math.max(0.01, math.min(sx, sy));
   }
 
-  /// Shows all of [bounds]. Also lets the user zoom out a little further than that.
-  void fit((double, double, double, double) bounds) {
+  /// Shows all of [bounds], centred in the part of the view left between [top] and [bottom]
+  /// clearance, so no star lands under the top fade or behind the bottom bar. Also lets the user
+  /// zoom out a little further than that.
+  void fit((double, double, double, double) bounds, {double top = 0, double bottom = 0}) {
     if (_viewport.isEmpty) return;
-    final fitScale = scaleToFit(bounds);
+    final fitScale = math.min(scaleToFit(bounds, top: top, bottom: bottom), maxScale);
     minScale = math.max(0.01, fitScale * 0.5);
+    // The centre of the clear band sits (top - bottom) / 2 below the middle of the view.
     jumpTo(
       x: (bounds.$1 + bounds.$3) / 2,
-      y: (bounds.$2 + bounds.$4) / 2,
-      scale: math.min(fitScale, maxScale),
+      y: (bounds.$2 + bounds.$4) / 2 - (top - bottom) / 2 / fitScale,
+      scale: fitScale,
     );
   }
 }

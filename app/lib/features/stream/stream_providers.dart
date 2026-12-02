@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../../app/providers.dart';
+import '../contradictions/contradiction_providers.dart';
 import 'quiet_timestamp.dart';
 
 /// The three views of the stream. Nothing is archived away: these only choose which
@@ -18,8 +19,11 @@ enum StreamTab {
 }
 
 class StreamTabController extends Notifier<StreamTab> {
+  /// A first run opens on All memories: the Guest Vault is a spread of ages, and Today would
+  /// show only the newest few of them (spec 06, Requirement 4.2).
   @override
-  StreamTab build() => StreamTab.today;
+  StreamTab build() =>
+      ref.read(settingsProvider).welcomeDismissed ? StreamTab.today : StreamTab.all;
 
   void select(StreamTab tab) => state = tab;
 }
@@ -109,8 +113,68 @@ StreamLanes lanesFor(List<MemoryCard> cards, StreamTab tab, DateTime now) {
 final streamLanesProvider = Provider<AsyncValue<StreamLanes>>((ref) {
   final tab = ref.watch(streamTabProvider);
   final now = ref.watch(nowProvider);
-  return ref.watch(allCardsProvider).whenData((cards) => lanesFor(cards, tab, now));
+  final welcome = ref.watch(welcomeVisibleProvider);
+  final contradictions = welcome && tab == StreamTab.all
+      ? ref.watch(contradictionBadgesProvider.select((m) => m.keys.toSet()))
+      : const <String>{};
+  return ref
+      .watch(allCardsProvider)
+      .whenData(
+        (cards) => welcome && tab == StreamTab.all
+            ? showcaseLanes(cards, now, contradictionIds: contradictions)
+            : lanesFor(cards, tab, now),
+      );
 });
+
+/// Whether the first-run welcome strip is up: not dismissed yet, and the vault has a memory.
+final welcomeVisibleProvider = Provider<bool>((ref) {
+  final dismissed = ref.watch(settingsProvider.select((s) => s.welcomeDismissed));
+  if (dismissed) return false;
+  return ref.watch(allCardsProvider.select((a) => a.value?.isNotEmpty ?? false));
+});
+
+/// The stream of a first run (spec 06, Requirement 4.2): one flat grid, no lanes, ordered so
+/// that the first screen already shows what Vesper does. In order, the memory about to
+/// expire (its ember), a voice note (its waveform), a memory that carries a contradiction
+/// badge, and one that has begun to fade into the mist. The rest follow, newest first. Every
+/// card is still in the stream exactly once; dismissing the strip puts the order back.
+StreamLanes showcaseLanes(
+  List<MemoryCard> cards,
+  DateTime now, {
+  Set<String> contradictionIds = const {},
+}) {
+  final newestFirst = cardsForTab(cards, StreamTab.all, now);
+  final picked = <MemoryCard>[];
+  void pick(bool Function(MemoryCard c) test, {int? at}) {
+    final found = newestFirst.where((c) => !picked.contains(c)).where(test).firstOrNull;
+    if (found == null) return;
+    if (at != null && at <= picked.length) {
+      picked.insert(at, found);
+    } else {
+      picked.add(found);
+    }
+  }
+
+  bool fading(MemoryCard c) =>
+      !c.isPinned &&
+      c.expiresAt == null &&
+      Decay.prominence(lastInteractedAt: c.lastInteractedAt, isPinned: false, now: now) < 0.9;
+
+  // The ember first, then the voice note: row one. The contradiction badge and a fading
+  // memory: row two.
+  pick((c) => c.expiresAt != null);
+  pick((c) => c.expiresAt == null && c.modalities.contains(Modality.audio));
+  pick((c) => c.expiresAt == null && contradictionIds.contains(c.id));
+  pick(fading);
+  final taken = {for (final c in picked) c.id};
+  return StreamLanes(
+    rest: [
+      ...picked,
+      for (final c in newestFirst)
+        if (!taken.contains(c.id)) c,
+    ],
+  );
+}
 
 /// The cards of the selected tab in on-screen order: expiring, pinned, then the rest.
 final visibleCardsProvider = Provider<AsyncValue<List<MemoryCard>>>(

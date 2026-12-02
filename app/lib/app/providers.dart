@@ -54,26 +54,41 @@ final seedImporterProvider = Provider<SeedImporter>(
   ),
 );
 
-/// User toggles that survive restarts. Both default to off: sound is muted until the
-/// user unmutes it (REQ-POL-01), and motion follows the platform until overridden.
+/// User toggles that survive restarts. Sound and reduced motion default to off: sound is
+/// muted until the user unmutes it (REQ-POL-01), and motion follows the platform until
+/// overridden.
+///
+/// [welcomeDismissed] defaults to true so that a state nobody loaded (a widget test, a
+/// preview) shows no first-run strip. [loadSettings] reads the stored value, which is false on
+/// a fresh install until the user dismisses the strip (spec 06, Requirement 4.3).
 @immutable
 class SettingsState {
-  const SettingsState({this.audioOn = false, this.reducedMotion = false});
+  const SettingsState({
+    this.audioOn = false,
+    this.reducedMotion = false,
+    this.welcomeDismissed = true,
+  });
 
   final bool audioOn;
   final bool reducedMotion;
+  final bool welcomeDismissed;
 
-  SettingsState copyWith({bool? audioOn, bool? reducedMotion}) => SettingsState(
-    audioOn: audioOn ?? this.audioOn,
-    reducedMotion: reducedMotion ?? this.reducedMotion,
-  );
+  SettingsState copyWith({bool? audioOn, bool? reducedMotion, bool? welcomeDismissed}) =>
+      SettingsState(
+        audioOn: audioOn ?? this.audioOn,
+        reducedMotion: reducedMotion ?? this.reducedMotion,
+        welcomeDismissed: welcomeDismissed ?? this.welcomeDismissed,
+      );
 
   @override
   bool operator ==(Object other) =>
-      other is SettingsState && other.audioOn == audioOn && other.reducedMotion == reducedMotion;
+      other is SettingsState &&
+      other.audioOn == audioOn &&
+      other.reducedMotion == reducedMotion &&
+      other.welcomeDismissed == welcomeDismissed;
 
   @override
-  int get hashCode => Object.hash(audioOn, reducedMotion);
+  int get hashCode => Object.hash(audioOn, reducedMotion, welcomeDismissed);
 }
 
 /// Settings loaded before the first frame (overridden in `main` and in tests).
@@ -92,6 +107,13 @@ class SettingsController extends Notifier<SettingsState> {
     state = state.copyWith(reducedMotion: value);
     await ref.read(settingsRepositoryProvider).setBool(SettingKeys.reducedMotion, value: value);
   }
+
+  /// Closes the first-run strip for good. The choice is stored on this device.
+  Future<void> dismissWelcome() async {
+    if (state.welcomeDismissed) return;
+    state = state.copyWith(welcomeDismissed: true);
+    await ref.read(settingsRepositoryProvider).setBool(SettingKeys.welcomeDismissed, value: true);
+  }
 }
 
 final settingsProvider = NotifierProvider<SettingsController, SettingsState>(
@@ -102,6 +124,7 @@ final settingsProvider = NotifierProvider<SettingsController, SettingsState>(
 Future<SettingsState> loadSettings(SettingsRepository repo) async => SettingsState(
   audioOn: await repo.getBool(SettingKeys.audioOn),
   reducedMotion: await repo.getBool(SettingKeys.reducedMotion),
+  welcomeDismissed: await repo.getBool(SettingKeys.welcomeDismissed),
 );
 
 // ---------------------------------------------------------------- time

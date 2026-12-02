@@ -27,13 +27,17 @@ Future<void> main() async {
   }
 
   final db = openVesperDatabase();
-  final settings = await loadSettings(SettingsRepository(db));
-  final files = await defaultMediaFileBackend();
-  // Compile the mist shader before the first frame; if it fails the cards use the
+  // Compile the mist and ash shaders before the first frame; if one fails the cards use the
   // fallback painter and the failure is logged once.
   final shaders = ShaderCache();
-  await shaders.preload(VesperShaders.mist);
-  await shaders.preload(VesperShaders.ash);
+  // The four pieces of start-up work do not depend on each other, so they run side by side:
+  // the first frame waits for the slowest of them, not for their sum.
+  final (settings, files, _, _) = await (
+    loadSettings(SettingsRepository(db)),
+    defaultMediaFileBackend(),
+    shaders.preload(VesperShaders.mist),
+    shaders.preload(VesperShaders.ash),
+  ).wait;
 
   final container = ProviderContainer(
     overrides: [

@@ -103,7 +103,8 @@ void main() {
     expect(find.byType(CaptureSurface), findsOneWidget);
     expect(byLabel('Attach images or PDFs'), findsOneWidget);
     expect(byLabel('Record a voice note'), findsOneWidget);
-    expect(find.text('Write a memory in a sentence'), findsOneWidget);
+    // At 1280x720 the bar is half the pane: the short hint, whole, not the long one cut off.
+    expect(find.text('Write a memory'), findsOneWidget);
     expect(
       find.descendant(of: find.byType(CaptureSurface), matching: find.text('Capture')),
       findsOneWidget,
@@ -231,7 +232,7 @@ void main() {
       expect(container(tester).read(captureControllerProvider).phase, RecordingPhase.toggled);
       expect(find.byType(RecordingStrip), findsOneWidget);
       expect(find.byType(EvpWaveform), findsOneWidget);
-      expect(find.text('0:00'), findsOneWidget);
+      expect(find.text('00:00'), findsOneWidget);
       expect(byLabel('Stop recording and capture'), findsOneWidget);
 
       recorder.amps.add(0.8);
@@ -240,6 +241,75 @@ void main() {
       expect(container(tester).read(captureControllerProvider).phase, RecordingPhase.idle);
       expect(await cardCount(tester), 1);
       expect(find.byType(RecordingStrip), findsNothing);
+    });
+
+    testWidgets('the recording strip counts the elapsed time live, as MM:SS', (tester) async {
+      var now = DateTime.utc(2026, 12, 2, 9);
+      final semantics = tester.ensureSemantics();
+      await withClock(Clock(() => now), () async {
+        await pump(tester);
+        recorder.result = RecordedAudio(
+          bytes: Uint8List.fromList([1, 2, 3]),
+          mime: 'audio/webm',
+          durationSec: 65,
+        );
+        await mouseClick(tester, find.byIcon(VesperIcons.microphone));
+        expect(find.byKey(const ValueKey('recording_timer')), findsOneWidget);
+        expect(find.text('00:00'), findsOneWidget);
+
+        now = now.add(const Duration(seconds: 7, milliseconds: 400));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(find.text('00:07'), findsOneWidget, reason: 'seconds, never rounded up');
+
+        now = now.add(const Duration(seconds: 58));
+        await tester.pump(const Duration(milliseconds: 250));
+        expect(find.text('01:05'), findsOneWidget, reason: 'minutes roll over, two digits each');
+        expect(find.bySemanticsLabel(RegExp('Recording, 01:05')), findsOneWidget);
+
+        await mouseClick(tester, find.byIcon(VesperIcons.microphone));
+        expect(find.byType(RecordingStrip), findsNothing);
+        expect(RecordingStrip.clock(const Duration(minutes: 10)), '10:00');
+        expect(RecordingStrip.clock(Duration.zero), '00:00');
+      });
+      semantics.dispose();
+    });
+
+    testWidgets('a recording redraws only its strip, not the whole capture surface', (
+      tester,
+    ) async {
+      var now = DateTime.utc(2026, 12, 2, 9);
+      await withClock(Clock(() => now), () async {
+        await pump(tester);
+        recorder.result = RecordedAudio(
+          bytes: Uint8List.fromList([1, 2, 3]),
+          mime: 'audio/webm',
+          durationSec: 3,
+        );
+        await mouseClick(tester, find.byIcon(VesperIcons.microphone));
+        expect(find.byType(RecordingStrip), findsOneWidget);
+
+        var surface = 0;
+        var strip = 0;
+        debugOnRebuildDirtyWidget = (element, builtOnce) {
+          if (element.widget is CaptureSurface) surface++;
+          if (element.widget is RecordingStrip) strip++;
+        };
+        addTearDown(() => debugOnRebuildDirtyWidget = null);
+        // Three seconds of recording: the clock ticks ten times a second, the waveform twenty.
+        for (var i = 0; i < 30; i++) {
+          now = now.add(const Duration(milliseconds: 100));
+          recorder.amps.add(0.2 + (i % 5) / 10);
+          recorder.amps.add(0.3 + (i % 3) / 10);
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        debugOnRebuildDirtyWidget = null;
+
+        expect(find.text('00:03'), findsOneWidget);
+        expect(surface, 0, reason: 'ticks and amplitudes never rebuild the surface itself');
+        // The strip follows the seconds (about three) and nothing else.
+        expect(strip, lessThanOrEqualTo(6));
+        await mouseClick(tester, find.byIcon(VesperIcons.microphone));
+      });
     });
 
     vesperTest('the Brain Dump toggle records with a timer and waveform, and one tap ends it', (
@@ -257,9 +327,9 @@ void main() {
       expect(container(tester).read(captureControllerProvider).phase, RecordingPhase.brainDump);
       expect(find.byType(RecordingStrip), findsOneWidget);
       expect(find.byType(EvpWaveform), findsOneWidget);
-      expect(find.text('0:00'), findsOneWidget);
+      expect(find.text('00:00'), findsOneWidget);
       expect(find.text(brainDumpHint), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('Brain Dump, 0:00 of 10:00')), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Brain Dump, 00:00 of 10:00')), findsOneWidget);
       expect(byLabel('Stop the Brain Dump and capture'), findsOneWidget);
 
       await mouseClick(tester, find.byIcon(VesperIcons.brainDump).last);

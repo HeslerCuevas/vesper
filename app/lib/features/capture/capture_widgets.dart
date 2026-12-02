@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' show PointerDeviceKind;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,11 +85,12 @@ class _CaptureSurfaceState extends ConsumerState<CaptureSurface> {
 
   @override
   Widget build(BuildContext context) {
-    final state = ref.watch(captureControllerProvider);
+    // Only what the surface draws: the elapsed time and the live waveform tick many times a
+    // second while recording, and belong to the recording strip, not to the whole surface.
+    final state = ref.watch(captureControllerProvider.select(_SurfaceView.of));
     final controller = ref.read(captureControllerProvider.notifier);
     final type = VesperTypography.of(context);
     final dragging = _bridge.dragging;
-    final control = widget.dock ? VesperMetrics.minTouchTarget - 4 : VesperMetrics.searchHeight;
 
     return ValueListenableBuilder<bool>(
       valueListenable: dragging,
@@ -99,115 +102,138 @@ class _CaptureSurfaceState extends ConsumerState<CaptureSurface> {
           borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
           border: Border.all(color: VesperColors.hairline),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        // The phone dock measures itself: on a narrow phone the controls shrink a little
+        // (their touch targets stay 48 dp) so the field keeps room for its hint.
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final narrow = widget.dock && constraints.maxWidth < narrowDockWidth;
+            final control = widget.dock
+                ? (narrow ? narrowControl : VesperMetrics.minTouchTarget)
+                : VesperMetrics.searchHeight;
+            return _surface(context, state, controller, type, dropping, control, narrow);
+          },
+        ),
+      ),
+    );
+  }
+
+  /// Under this inner width the phone dock uses [narrowControl] controls.
+  static const narrowDockWidth = 330.0;
+  static const narrowControl = 40.0;
+
+  Widget _surface(
+    BuildContext context,
+    _SurfaceView state,
+    CaptureController controller,
+    VesperTypography type,
+    bool dropping,
+    double control,
+    bool narrow,
+  ) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (state.attachments.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
+            child: AttachmentChips(
+              attachments: state.attachments,
+              onRemove: controller.removeAttachment,
+            ),
+          ),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            if (state.attachments.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
-                child: AttachmentChips(
-                  attachments: state.attachments,
-                  onRemove: controller.removeAttachment,
+            if (!widget.dock) ...[
+              const Padding(
+                padding: EdgeInsets.fromLTRB(
+                  VesperMetrics.s2,
+                  0,
+                  VesperMetrics.s2,
+                  VesperMetrics.s3 - 2,
+                ),
+                child: Icon(
+                  VesperIcons.privateSpace,
+                  size: VesperMetrics.iconSmall,
+                  color: VesperColors.textSecondary,
                 ),
               ),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                if (!widget.dock) ...[
-                  const Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      VesperMetrics.s2,
-                      0,
-                      VesperMetrics.s2,
-                      VesperMetrics.s3 - 2,
-                    ),
-                    child: Icon(
-                      VesperIcons.privateSpace,
-                      size: VesperMetrics.iconSmall,
-                      color: VesperColors.textSecondary,
-                    ),
-                  ),
-                ],
-                _IconAction(
-                  icon: VesperIcons.attach,
-                  label: 'Attach images or PDFs',
-                  size: control,
-                  onTap: state.recording ? null : () => unawaited(controller.pickFiles()),
-                ),
-                const SizedBox(width: VesperMetrics.s1),
-                Expanded(
-                  child: AnimatedSwitcher(
-                    duration: VesperMetrics.micro,
-                    child: state.recording
-                        ? RecordingStrip(
-                            key: const ValueKey('strip'),
-                            state: state,
-                            height: control,
-                          )
-                        : CaptureField(
-                            key: const ValueKey('field'),
-                            height: control,
-                            dropping: dropping,
-                            dock: widget.dock,
-                          ),
-                  ),
-                ),
-                const SizedBox(width: VesperMetrics.s1),
-                _IconAction(
-                  icon: VesperIcons.brainDump,
-                  label: state.brainDump
-                      ? 'Stop the Brain Dump and capture'
-                      : 'Start a Brain Dump, up to 10 minutes',
-                  size: control,
-                  active: state.brainDump,
-                  onTap: state.recording && !state.brainDump
-                      ? null
-                      : () => unawaited(
-                          state.brainDump
-                              ? controller.submit()
-                              : controller.startRecording(toggle: true, brainDump: true),
-                        ),
-                ),
-                MicButton(size: control, armed: _armed),
-                SizedBox(width: widget.dock ? VesperMetrics.s1 : VesperMetrics.s2),
-                // Never dimmed: with nothing to send it simply puts the cursor in the field.
-                CaptureButton(
-                  height: control,
-                  iconOnly: widget.dock,
-                  onPressed: state.canSend
-                      ? () => unawaited(controller.submit())
-                      : ref.read(captureFocusNodeProvider).requestFocus,
-                ),
-              ],
+            ],
+            _IconAction(
+              icon: VesperIcons.attach,
+              label: 'Attach images or PDFs',
+              size: control,
+              onTap: state.recording ? null : () => unawaited(controller.pickFiles()),
             ),
-            ValueListenableBuilder<bool>(
-              valueListenable: _armed,
-              builder: (context, armed, _) {
-                final line = switch (state.phase) {
-                  RecordingPhase.holding =>
-                    armed ? 'Release to cancel.' : 'Release to send. Slide away to cancel.',
-                  RecordingPhase.brainDump => brainDumpHint,
-                  _ => state.notice,
-                };
-                if (line == null) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    VesperMetrics.s2,
-                    VesperMetrics.s2,
-                    VesperMetrics.s2,
-                    0,
-                  ),
-                  child: GestureDetector(
-                    onTap: controller.clearNotice,
-                    child: Text(line, style: type.caption),
-                  ),
-                );
-              },
+            const SizedBox(width: VesperMetrics.s1),
+            Expanded(
+              child: AnimatedSwitcher(
+                duration: VesperMetrics.micro,
+                child: state.recording
+                    ? RecordingStrip(key: const ValueKey('strip'), height: control)
+                    : CaptureField(
+                        key: const ValueKey('field'),
+                        height: math.max(control, VesperMetrics.inputHeight),
+                        dropping: dropping,
+                        dock: widget.dock,
+                        narrow: narrow,
+                      ),
+              ),
+            ),
+            const SizedBox(width: VesperMetrics.s1),
+            _IconAction(
+              icon: VesperIcons.brainDump,
+              label: state.brainDump
+                  ? 'Stop the Brain Dump and capture'
+                  : 'Start a Brain Dump, up to 10 minutes',
+              size: control,
+              active: state.brainDump,
+              onTap: state.recording && !state.brainDump
+                  ? null
+                  : () => unawaited(
+                      state.brainDump
+                          ? controller.submit()
+                          : controller.startRecording(toggle: true, brainDump: true),
+                    ),
+            ),
+            MicButton(size: control, armed: _armed),
+            SizedBox(width: widget.dock ? VesperMetrics.s1 : VesperMetrics.s2),
+            // Never dimmed: with nothing to send it simply puts the cursor in the field.
+            CaptureButton(
+              height: control,
+              iconOnly: widget.dock,
+              onPressed: state.canSend
+                  ? () => unawaited(controller.submit())
+                  : ref.read(captureFocusNodeProvider).requestFocus,
             ),
           ],
         ),
-      ),
+        ValueListenableBuilder<bool>(
+          valueListenable: _armed,
+          builder: (context, armed, _) {
+            final line = switch (state.phase) {
+              RecordingPhase.holding =>
+                armed ? 'Release to cancel.' : 'Release to send. Slide away to cancel.',
+              RecordingPhase.brainDump => brainDumpHint,
+              _ => state.notice,
+            };
+            if (line == null) return const SizedBox.shrink();
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(
+                VesperMetrics.s2,
+                VesperMetrics.s2,
+                VesperMetrics.s2,
+                0,
+              ),
+              child: GestureDetector(
+                onTap: controller.clearNotice,
+                child: Text(line, style: type.caption),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -219,6 +245,7 @@ class CaptureField extends ConsumerWidget {
     this.height = VesperMetrics.inputHeight,
     this.dropping = false,
     this.dock = false,
+    this.narrow = false,
     super.key,
   });
 
@@ -230,53 +257,61 @@ class CaptureField extends ConsumerWidget {
   /// The phone dock has less room, so its hint is shorter.
   final bool dock;
 
+  /// A narrow phone: the field gives up some of its side padding so the hint is never cut.
+  final bool narrow;
+
   static const maxLines = 5;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final type = VesperTypography.of(context);
     final controller = ref.read(captureControllerProvider.notifier);
-    return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: height),
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onKeyEvent: (node, event) {
-          final enter =
-              event.logicalKey == LogicalKeyboardKey.enter ||
-              event.logicalKey == LogicalKeyboardKey.numpadEnter;
-          if (!enter || event is! KeyDownEvent) return KeyEventResult.ignored;
-          if (HardwareKeyboard.instance.isShiftPressed) return KeyEventResult.ignored;
-          // Enter that commits an IME composition (CJK, accents) is not a send.
-          final composing = controller.textController.value.composing;
-          if (composing.isValid && !composing.isCollapsed) return KeyEventResult.ignored;
-          unawaited(controller.submit());
-          return KeyEventResult.handled;
-        },
-        child: TextField(
-          controller: controller.textController,
-          focusNode: ref.watch(captureFocusNodeProvider),
-          style: type.label.copyWith(fontWeight: FontWeight.w400),
-          cursorColor: VesperColors.accent,
-          minLines: 1,
-          maxLines: maxLines,
-          maxLength: 50000,
-          buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-          keyboardType: TextInputType.multiline,
-          textInputAction: TextInputAction.send,
-          onSubmitted: (_) => unawaited(controller.submit()),
-          decoration: InputDecoration(
-            hintText: dropping
-                ? 'Drop images or PDFs to attach them'
-                : (dock ? 'Write a memory' : 'Write a memory in a sentence'),
-            hintMaxLines: 1,
-            hintStyle: type.label.copyWith(
-              fontWeight: FontWeight.w400,
-              color: VesperColors.textSecondary,
-            ),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: VesperMetrics.s4,
-              vertical: VesperMetrics.s3,
+    // The long hint needs about 260 dp; a field in a half-width bar gets the short one, whole.
+    return LayoutBuilder(
+      builder: (context, box) => ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: (node, event) {
+            final enter =
+                event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.numpadEnter;
+            if (!enter || event is! KeyDownEvent) return KeyEventResult.ignored;
+            if (HardwareKeyboard.instance.isShiftPressed) return KeyEventResult.ignored;
+            // Enter that commits an IME composition (CJK, accents) is not a send.
+            final composing = controller.textController.value.composing;
+            if (composing.isValid && !composing.isCollapsed) return KeyEventResult.ignored;
+            unawaited(controller.submit());
+            return KeyEventResult.handled;
+          },
+          child: TextField(
+            controller: controller.textController,
+            focusNode: ref.watch(captureFocusNodeProvider),
+            style: type.label.copyWith(fontWeight: FontWeight.w400),
+            cursorColor: VesperColors.accent,
+            minLines: 1,
+            maxLines: maxLines,
+            maxLength: 50000,
+            buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+            keyboardType: TextInputType.multiline,
+            textInputAction: TextInputAction.send,
+            onSubmitted: (_) => unawaited(controller.submit()),
+            decoration: InputDecoration(
+              hintText: dropping
+                  ? 'Drop images or PDFs to attach them'
+                  : (dock || box.maxWidth < 260
+                        ? 'Write a memory'
+                        : 'Write a memory in a sentence'),
+              hintMaxLines: 1,
+              hintStyle: type.label.copyWith(
+                fontWeight: FontWeight.w400,
+                color: VesperColors.textSecondary,
+              ),
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: narrow ? VesperMetrics.s2 + 2 : VesperMetrics.s4,
+                vertical: VesperMetrics.s3,
+              ),
             ),
           ),
         ),
@@ -289,27 +324,69 @@ class CaptureField extends ConsumerWidget {
 const brainDumpHint =
     'Brain Dump: talk for as long as you like, up to 10 minutes. Tap again to finish.';
 
+/// What [CaptureSurface] draws, without the per-tick values of a recording.
+@immutable
+class _SurfaceView {
+  const _SurfaceView({
+    required this.attachments,
+    required this.phase,
+    required this.canSend,
+    required this.notice,
+  });
+
+  factory _SurfaceView.of(CaptureState s) => _SurfaceView(
+    attachments: s.attachments,
+    phase: s.phase,
+    canSend: s.canSend,
+    notice: s.notice,
+  );
+
+  final List<CaptureAttachment> attachments;
+  final RecordingPhase phase;
+  final bool canSend;
+  final String? notice;
+
+  bool get recording => phase != RecordingPhase.idle;
+  bool get brainDump => phase == RecordingPhase.brainDump;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SurfaceView &&
+      other.phase == phase &&
+      other.canSend == canSend &&
+      other.notice == notice &&
+      listEquals(other.attachments, attachments);
+
+  @override
+  int get hashCode => Object.hash(phase, canSend, notice, attachments.length);
+}
+
 /// Shown in place of the field while recording: the live EVP waveform and the elapsed
 /// time, in warm stone.
-class RecordingStrip extends StatelessWidget {
-  const RecordingStrip({required this.state, required this.height, super.key});
+///
+/// It reads the recording itself, so only this strip redraws as the time counts and the
+/// waveform moves; the time changes once a second, the waveform about twenty times.
+class RecordingStrip extends ConsumerWidget {
+  const RecordingStrip({required this.height, super.key});
 
-  final CaptureState state;
   final double height;
 
+  /// The elapsed time as `MM:SS`, always two digits each, so the text never changes width as
+  /// it counts (a recording is at most ten minutes).
   static String clock(Duration d) {
-    final s = d.inSeconds;
-    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+    final s = d.isNegative ? 0 : d.inSeconds;
+    return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final type = VesperTypography.of(context);
+    final brainDump = ref.watch(captureControllerProvider.select((s) => s.brainDump));
+    final seconds = ref.watch(captureControllerProvider.select((s) => s.elapsed.inSeconds));
+    final time = clock(Duration(seconds: seconds));
     return Semantics(
       liveRegion: true,
-      label: state.brainDump
-          ? 'Brain Dump, ${clock(state.elapsed)} of 10:00'
-          : 'Recording, ${clock(state.elapsed)}',
+      label: brainDump ? 'Brain Dump, $time of 10:00' : 'Recording, $time',
       child: Container(
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: VesperMetrics.s4),
@@ -321,14 +398,30 @@ class RecordingStrip extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              state.brainDump ? VesperIcons.brainDump : VesperIcons.voice,
+              brainDump ? VesperIcons.brainDump : VesperIcons.voice,
               size: VesperMetrics.iconSmall,
               color: VesperColors.textSecondary,
             ),
             const SizedBox(width: VesperMetrics.s3),
-            Text(clock(state.elapsed), style: type.label.copyWith(fontWeight: FontWeight.w400)),
+            Text(
+              time,
+              key: const ValueKey('recording_timer'),
+              style: type.label.copyWith(
+                fontWeight: FontWeight.w400,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
             const SizedBox(width: VesperMetrics.s3),
-            Expanded(child: EvpWaveform(amplitudes: state.amplitudes, height: 20)),
+            Expanded(
+              child: RepaintBoundary(
+                child: Consumer(
+                  builder: (context, ref, _) => EvpWaveform(
+                    amplitudes: ref.watch(captureControllerProvider.select((s) => s.amplitudes)),
+                    height: 20,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -453,6 +546,9 @@ class _MicButtonState extends ConsumerState<MicButton> {
       onPointerDown: (e) => _kind = e.kind,
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
+        // The button inside names itself and carries the tap; a screen reader toggles it. The
+        // hold-to-record gesture is for fingers only, and must not make a second, smaller node.
+        excludeFromSemantics: true,
         onLongPressStart: (_) => unawaited(_holdStart()),
         onLongPressMoveUpdate: (d) => _holdMove(d.offsetFromOrigin),
         onLongPressEnd: (_) => unawaited(_holdEnd()),

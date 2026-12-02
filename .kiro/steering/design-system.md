@@ -101,7 +101,7 @@ outline**, 16 or 20 dp, always via `app/lib/theme/vesper_icons.dart`. Approved g
 
 4 dp grid. Cards: `rounded-xl` (12), 1 dp hairline, **20 dp padding on mobile with a
 16 dp gap, 24 dp padding on desktop with a 20 dp gap**. Controls radius 8. Search bar
-40 dp tall, text input 44 dp, icon buttons 32 dp visual (48 dp hit area on touch).
+and text input 48 dp tall (the smallest touch target, spec 06 task 4.2), icon buttons 32 dp visual with a 48 dp hit area.
 Desktop hover: the card moves one surface step toward `elevated` (no shadow).
 
 ## Layout (full spec in `responsive.md`)

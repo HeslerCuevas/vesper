@@ -90,7 +90,12 @@ class _Group extends StatelessWidget {
         ),
         for (final item in items) ...[
           const Divider(height: 1, thickness: 1, color: VesperColors.hairline),
-          TaskRow(key: ValueKey('todo_${item.id}'), item: item, dense: true),
+          TaskRow(
+            key: ValueKey('todo_${item.id}'),
+            item: item,
+            dense: true,
+            sayUndated: title != 'Someday',
+          ),
         ],
         for (final entry in steps) ...[
           const Divider(height: 1, thickness: 1, color: VesperColors.hairline),

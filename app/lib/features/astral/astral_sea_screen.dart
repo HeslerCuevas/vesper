@@ -12,6 +12,7 @@ import '../../app/motion.dart';
 import '../../app/providers.dart';
 import '../../fx/ambient_clock.dart';
 import '../../fx/astral_sea_painter.dart';
+import '../../fx/dock_fade.dart';
 import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
@@ -50,6 +51,11 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
 
   bool _fitted = false;
   double _lastScale = 1;
+
+  // Room kept free of stars: under the top fade, and above the phone's tab bar (set in build).
+  static const double _edgeGap = 16;
+  double _topClear = TopFade.defaultHeight + _edgeGap;
+  double _bottomClear = _edgeGap;
 
   // The search highlight, remembered for the results and scene it was computed for.
   List<SearchResult>? _highlightFor;
@@ -102,7 +108,7 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
 
   void _fit(AstralScene scene) {
     _fly.stop();
-    _camera.fit(scene.bounds);
+    _camera.fit(scene.bounds, top: _topClear, bottom: _bottomClear);
   }
 
   // ---------------------------------------------------------------- input
@@ -188,6 +194,8 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
     final pad = bp.isCompact ? VesperMetrics.s4 : VesperMetrics.s10;
     // On phones the tab bar covers the bottom of the map: the bottle rests above it.
     final bottomInset = bp.isCompact ? 96.0 : 0.0;
+    _topClear = TopFade.defaultHeight + _edgeGap;
+    _bottomClear = bottomInset + VesperMetrics.s6;
 
     // Typing flies to the best match, once per new best match.
     ref.listen(searchControllerProvider, (_, next) {
@@ -233,6 +241,14 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                             '${scene.clusters.length == 1 ? 'constellation' : 'constellations'}.',
                   style: type.body,
                 ),
+                // What a stranger is looking at: a map has no legend until it is said.
+                if (scene != null && !scene.isEmpty && !search.active) ...[
+                  const SizedBox(height: VesperMetrics.s1),
+                  Text(
+                    'Each dot is a memory, and nearby dots are related. A seal is a person.',
+                    style: type.caption,
+                  ),
+                ],
                 const SizedBox(height: VesperMetrics.s3),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
@@ -326,6 +342,8 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                                 builder: (context, state) => const SizedBox.expand(),
                               ),
                             ),
+                          // Stars thin out under the header instead of running into it.
+                          const Positioned(top: 0, left: 0, right: 0, child: TopFade()),
                           Positioned(
                             top: VesperMetrics.s2,
                             right: pad,

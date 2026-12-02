@@ -5,6 +5,7 @@ import '../../app/breakpoints.dart';
 import '../../app/digest_providers.dart';
 import '../../app/providers.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_switch.dart';
 import '../../theme/vesper_typography.dart';
 import 'demo_controls.dart';
 import 'guest_vault_row.dart';
@@ -138,7 +139,7 @@ class _SettingRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: VesperMetrics.s4),
-          Switch(value: value, onChanged: onChanged),
+          VesperSwitch(label: title, value: value, onChanged: onChanged),
         ],
       ),
     );

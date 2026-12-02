@@ -51,8 +51,9 @@ class NotificationBell extends ConsumerWidget {
                   key: const ValueKey('bell_badge'),
                   constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
                   padding: const EdgeInsets.symmetric(horizontal: 4),
+                  // The deeper terracotta with a white count, 5.05:1 (the raw accent made 3.5:1).
                   decoration: BoxDecoration(
-                    color: VesperColors.accent,
+                    color: VesperColors.accentFill,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
@@ -62,7 +63,7 @@ class NotificationBell extends ConsumerWidget {
                       fontSize: 10,
                       height: 1.2,
                       fontWeight: FontWeight.w600,
-                      color: VesperColors.textPrimary,
+                      color: VesperColors.onAccentFill,
                     ),
                   ),
                 ),
@@ -91,7 +92,7 @@ Future<void> showNotificationCenter(BuildContext context, WidgetRef ref) {
       ),
       builder: (sheet) => ConstrainedBox(
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheet).height * 0.8),
-        child: const NotificationCenterPanel(),
+        child: const NotificationCenterPanel(sheet: true),
       ),
     );
   }
@@ -136,8 +137,14 @@ Future<void> showNotificationCenter(BuildContext context, WidgetRef ref) {
 /// The Notification Center: alerts newest first, each with the memory it is about one tap
 /// away. Permission for alerts outside the app is asked for here and nowhere else.
 class NotificationCenterPanel extends ConsumerWidget {
-  const NotificationCenterPanel({super.key});
+  const NotificationCenterPanel({this.sheet = false, super.key});
 
+  /// Shown as the phone's bottom sheet: it gets a grabber on top and a Close button, the two
+  /// ways a thumb knows to dismiss it.
+  final bool sheet;
+
+  /// The grabber's size: wide enough to see, thin enough to stay quiet.
+  static const grabberSize = Size(36, 4);
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final type = VesperTypography.of(context);
@@ -146,11 +153,31 @@ class NotificationCenterPanel extends ConsumerWidget {
     final permission = ref.watch(systemPermissionProvider);
     final system = ref.read(systemNotifierProvider);
     return Padding(
-      padding: const EdgeInsets.all(VesperMetrics.s4),
+      padding: EdgeInsets.fromLTRB(
+        VesperMetrics.s4,
+        sheet ? VesperMetrics.s2 : VesperMetrics.s4,
+        VesperMetrics.s4,
+        VesperMetrics.s4,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (sheet)
+            // The sheet also drags down to close, and says so with a handle.
+            Center(
+              child: ExcludeSemantics(
+                child: Container(
+                  key: const ValueKey('notification_grabber'),
+                  width: grabberSize.width,
+                  height: grabberSize.height,
+                  decoration: BoxDecoration(
+                    color: VesperColors.mist.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(grabberSize.height / 2),
+                  ),
+                ),
+              ),
+            ),
           Row(
             children: [
               Expanded(
@@ -162,6 +189,19 @@ class NotificationCenterPanel extends ConsumerWidget {
                   onPressed: () => ref
                       .read(notificationRepositoryProvider)
                       .markAllRead(ref.read(notificationClockProvider)),
+                ),
+              if (sheet)
+                Pressable(
+                  onTap: () => Navigator.of(context, rootNavigator: true).maybePop(),
+                  semanticLabel: 'Close notifications',
+                  builder: (context, state) => SizedBox.square(
+                    dimension: VesperMetrics.minTouchTarget,
+                    child: Icon(
+                      VesperIcons.close,
+                      size: VesperMetrics.iconMedium,
+                      color: state.hovered ? VesperColors.textPrimary : VesperColors.textSecondary,
+                    ),
+                  ),
                 ),
             ],
           ),

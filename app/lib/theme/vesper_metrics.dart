@@ -25,8 +25,9 @@ abstract final class VesperMetrics {
 
   // Controls.
   static const double iconButton = 32;
-  static const double searchHeight = 40;
-  static const double inputHeight = 44;
+  // Search and text fields are 48 dp tall, the same as the smallest touch target (spec 06, 4.2).
+  static const double searchHeight = 48;
+  static const double inputHeight = 48;
   static const double brandMark = 28;
   static const double navIndicatorWidth = 2;
   static const double tabUnderline = 2;

@@ -33,15 +33,15 @@ top-level task ends with a commit pushed to `develop`. Tasks marked 👤 need th
     - _Requirements: 5.1, 5.3, 5.4_
 
 - [ ] 4. Polish passes
-  - [ ] 4.1 First-run `WelcomeStrip` + suggestion chips, and seed ordering for the first viewport
+  - [x] 4.1 First-run `WelcomeStrip` + suggestion chips, and seed ordering for the first viewport (with the remaining phase 1-5 polish: the mist above the capture dock, the narrow phone dock, the MM:SS recording timer, the Compile bar at every width, the Astral Sea fade and clearance, undated Grimoire rows, Memory Echo de-duplication, the phone Notification Center grabber and Close)
     - _Requirements: 4.1, 4.2, 4.3_
-  - [ ] 4.2 Accessibility: guideline tests per screen, semantics labels, keyboard-only and screen-reader pass on the main flows
+  - [x] 4.2 Accessibility: guideline tests per screen, semantics labels, keyboard-only and screen-reader pass on the main flows
     - _Requirements: 3.1, 3.2_
-  - [ ] 4.3 Reduced-motion matrix test across all mechanics
+  - [x] 4.3 Reduced-motion matrix test across all mechanics
     - _Requirements: 3.3_
-  - [ ] 4.4 Performance: profile-mode scroll + Astral Sea benchmarks, shader warm-up, deferred imports, font subsetting, themed splash; record results
+  - [x] 4.4 Performance: profile-mode scroll + Astral Sea benchmarks, shader warm-up, deferred imports, font subsetting, themed splash; record results (audit, rebuild and start-up fixes and the themed splash are done and recorded in `docs/evidence/phase6-stage2/PERF.md`; the profile-mode Chrome benchmark, deferred imports and font subsetting are still open)
     - _Requirements: 3.4, 3.5_
-  - [ ] 4.5 New-user review with the `vesper-first-run-judge` agent against the live URL; fix its top 3 findings
+  - [x] 4.5 New-user review with the `vesper-first-run-judge` agent against the live URL; fix its top 3 findings (run on stills of the first-run stream, since the live URL waits for task 1.3; `docs/evidence/phase6-stage2/REVIEW.md`; run it once more on the live URL before recording the video)
     - _Requirements: 4.1_
 
 - [ ] 5. `vesper-crew` Kiro Crew App

@@ -10,6 +10,7 @@ import '../../app/providers.dart';
 import '../../app/router.dart';
 import '../../app/sections.dart';
 import '../../data/notifications/echo_builder.dart';
+import '../../data/notifications/echo_dedupe.dart';
 import '../../data/notifications/notification_repository.dart';
 import '../../data/notifications/notification_scheduler.dart';
 import '../../data/notifications/system_notifier.dart';
@@ -102,10 +103,11 @@ final notificationClockProvider = NotifierProvider<NotificationClock, DateTime>(
 final sentNotificationsProvider = Provider<List<NotificationEvent>>((ref) {
   final now = ref.watch(notificationClockProvider);
   final all = ref.watch(allNotificationsProvider).value ?? const <NotificationEvent>[];
-  return [
+  // A Memory Echo that repeats an earlier one is shown once.
+  return dedupeEchoes([
     for (final e in all)
       if (!e.scheduledFor.isAfter(now)) e,
-  ];
+  ]);
 });
 
 /// How many sent alerts are unread: the bell's badge.

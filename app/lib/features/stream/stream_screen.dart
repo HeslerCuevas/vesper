@@ -6,6 +6,7 @@ import 'package:vesper_core/vesper_core.dart';
 
 import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
+import '../../fx/dock_fade.dart';
 import '../../fx/lantern.dart';
 import '../../fx/result_rect_registry.dart';
 import '../../theme/vesper_colors.dart';
@@ -25,6 +26,7 @@ import 'lane_header.dart';
 import 'quiet_timestamp.dart';
 import 'stream_chrome.dart';
 import 'stream_providers.dart';
+import 'welcome_strip.dart';
 
 /// One row of the stream: a lane header or up to p.columns cards.
 sealed class _StreamItem {
@@ -61,6 +63,9 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
   bool _searchOpen = false;
   bool _autoSelected = false;
 
+  /// The width of the stream pane below which it is one column whatever the breakpoint says.
+  static const twoColumnWidth = 560.0;
+
   static const _dockReserve = 76.0;
   static const _barReserve = 100.0;
 
@@ -80,17 +85,24 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
     final compact = bp.isCompact;
     // While a search is in use its results take the place of the hero, the tabs and the stream.
     final searching = ref.watch(searchControllerProvider.select((s) => s.active));
+    final welcome = ref.watch(welcomeVisibleProvider);
     final gap = compact ? VesperMetrics.cardGapCompact : VesperMetrics.cardGapWide;
     final viewInsets = MediaQuery.paddingOf(context);
 
     // On desktop the drawer opens on the newest memory once, so the first sight of the
     // stream already shows a memory being read. Esc then closes it for good.
     final list = lanes.ordered;
+    // Not on a first run: the welcome strip is the first thing to read, and a stranger's
+    // opening screen should not look like a note that someone else was reading.
+    if (welcome) _autoSelected = true;
     if (bp.hasSidebar && !_autoSelected && selectedId == null && list.isNotEmpty) {
       _autoSelected = true;
       // Prefer the newest permanent memory: a note that is about to fade away is the
-      // wrong first thing to read.
-      final first = list.firstWhere((c) => c.expiresAt == null, orElse: () => list.first);
+      // wrong first thing to read. (The first-run order puts other memories first, so this is
+      // the newest by date, not the first on screen.)
+      final permanent = list.where((c) => c.expiresAt == null).toList()
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      final first = permanent.firstOrNull ?? list.first;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) ref.read(selectedCardIdProvider.notifier).select(first.id);
       });
@@ -98,6 +110,12 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        // A 1280x720 laptop: the header gives way so cards and the capture bar share the screen.
+        final short = !compact && constraints.maxHeight < 800;
+        final quietHero = short && welcome;
+        // Two columns need room: beside the drawer a 1024 dp window leaves the stream under 400 dp,
+        // where two index cards would be squeezed to a sliver. Then the stream is one column.
+        final columns = bp.columns > 1 && constraints.maxWidth < twoColumnWidth ? 1 : bp.columns;
         final edge = compact ? VesperMetrics.s4 : VesperMetrics.s10;
         final side = math.max(edge, (constraints.maxWidth - VesperMetrics.contentMaxWidth) / 2);
         SliverPadding pad(Widget sliver, {double top = 0, double bottom = 0}) =>
@@ -107,8 +125,8 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
         // Every row is a list of card ids, so the grid stays lazy.
         final items = <_StreamItem>[];
         void addRows(List<MemoryCard> group) {
-          for (var i = 0; i < group.length; i += bp.columns) {
-            items.add(_RowItem([for (final c in group.skip(i).take(bp.columns)) c.id]));
+          for (var i = 0; i < group.length; i += columns) {
+            items.add(_RowItem([for (final c in group.skip(i).take(columns)) c.id]));
           }
         }
 
@@ -163,7 +181,9 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                       ] else
                         Padding(
                           padding: EdgeInsets.only(
-                            bottom: searching ? VesperMetrics.s4 : VesperMetrics.s10,
+                            bottom: searching
+                                ? VesperMetrics.s4
+                                : (short ? VesperMetrics.s5 : VesperMetrics.s10),
                           ),
                           child: const WideTopBar(),
                         ),
@@ -171,28 +191,45 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                       if (searching) const SearchSummaryLine(),
                       if (searching) const AnswerCardSection(),
                       if (!searching) ...[
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            compact ? 'Keep the moments that matter.' : greetingFor(now),
-                            style: type.hero,
+                        if (quietHero)
+                          // The welcome strip speaks first on a short first screen; the
+                          // greeting stays for screen readers and returns with the strip gone.
+                          Semantics(header: true, label: greetingFor(now))
+                        else ...[
+                          Semantics(
+                            header: true,
+                            child: Text(
+                              compact ? 'Keep the moments that matter.' : greetingFor(now),
+                              style: type.hero,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: VesperMetrics.s2),
-                        Text(
-                          compact
-                              ? 'A quiet place for the things you want to remember.'
-                              : 'A small archive of the things you chose to keep.',
-                          style: type.bodyLarge.copyWith(
-                            fontSize: compact ? 14 : 16,
-                            color: type.body.color,
+                          const SizedBox(height: VesperMetrics.s2),
+                          Text(
+                            compact
+                                ? 'A quiet place for the things you want to remember.'
+                                : 'A small archive of the things you chose to keep.',
+                            style: type.bodyLarge.copyWith(
+                              fontSize: compact ? 14 : 16,
+                              color: type.body.color,
+                            ),
                           ),
-                        ),
-                        SizedBox(height: compact ? VesperMetrics.s5 : VesperMetrics.s8),
+                          SizedBox(
+                            height: compact
+                                ? VesperMetrics.s5
+                                : (short ? VesperMetrics.s5 : VesperMetrics.s8),
+                          ),
+                        ],
+                        // First run only: what this place is, and three things to try.
+                        const WelcomeStrip(),
                         StreamTabs(pill: compact),
-                        SizedBox(height: compact ? VesperMetrics.s4 : VesperMetrics.s6),
-                        // Today's old and recent memory, when a pairing exists (spec 04, task 10).
-                        const SerendipityCard(),
+                        SizedBox(
+                          height: compact
+                              ? VesperMetrics.s4
+                              : (short ? VesperMetrics.s4 : VesperMetrics.s6),
+                        ),
+                        // Today's old and recent memory, when a pairing exists (spec 04, task
+                        // 10). While the welcome strip is up the memories come first.
+                        if (!welcome) const SerendipityCard(),
                       ],
                     ],
                   ),
@@ -229,17 +266,17 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                         key: ValueKey(id),
                         cardId: id,
                         selected: bp.hasSidebar && id == selectedId,
-                        fillHeight: bp.columns > 1,
+                        fillHeight: columns > 1,
                         onTap: () => ref.read(inspectionActionsProvider).open(context, id),
                       );
-                      if (bp.columns == 1) {
+                      if (columns == 1) {
                         return Padding(
                           padding: EdgeInsets.only(bottom: gap),
                           child: cardAt(ids.single),
                         );
                       }
                       final cells = <Widget>[
-                        for (var c = 0; c < bp.columns; c++)
+                        for (var c = 0; c < columns; c++)
                           Expanded(
                             child: c < ids.length ? cardAt(ids[c]) : const SizedBox.shrink(),
                           ),
@@ -297,18 +334,29 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
               left: 0,
               right: 0,
               bottom: compact ? viewInsets.bottom : 0,
-              child: ColoredBox(
-                color: VesperColors.canvas,
-                child: Padding(
-                  padding: compact
-                      ? const EdgeInsets.fromLTRB(
-                          VesperMetrics.s3,
-                          VesperMetrics.s2,
-                          VesperMetrics.s3,
-                          VesperMetrics.s2,
-                        )
-                      : EdgeInsets.fromLTRB(side, VesperMetrics.s3, side, VesperMetrics.s6),
-                  child: CaptureSurface(dock: compact),
+              // The dock repaints on its own (a waveform moving, a cursor blinking), not with the list.
+              child: RepaintBoundary(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Cards dissolve into the canvas above the dock instead of being cut off.
+                    const DockFade(),
+                    ColoredBox(
+                      color: VesperColors.canvas,
+                      child: Padding(
+                        padding: compact
+                            ? const EdgeInsets.fromLTRB(
+                                VesperMetrics.s3,
+                                0,
+                                VesperMetrics.s3,
+                                VesperMetrics.s2,
+                              )
+                            : EdgeInsets.fromLTRB(side, 0, side, VesperMetrics.s6),
+                        child: CaptureSurface(dock: compact || columns == 1),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

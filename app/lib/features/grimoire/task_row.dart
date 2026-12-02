@@ -189,9 +189,19 @@ class _RingPainter extends CustomPainter {
 ///
 /// On a phone the row also swipes: right completes, left moves it one day later.
 class TaskRow extends ConsumerWidget {
-  const TaskRow({required this.item, this.thumbnail = false, this.dense = false, super.key});
+  const TaskRow({
+    required this.item,
+    this.thumbnail = false,
+    this.dense = false,
+    this.sayUndated = true,
+    super.key,
+  });
 
   final ActionItem item;
+
+  /// Say "No date yet" on a task without a date. Off under the Someday heading, which already
+  /// says it, so those rows read as a clean list of titles instead of a column of repeats.
+  final bool sayUndated;
 
   /// Show the source card as a thumbnail peek (the day panel) rather than a quiet link.
   final bool thumbnail;
@@ -234,13 +244,15 @@ class TaskRow extends ConsumerWidget {
                       style: type.caption,
                     ),
                   ],
-                  const SizedBox(height: VesperMetrics.s1),
-                  Text(
-                    dueSentence(due, item.dueGranularity, now: now),
-                    style: type.caption.copyWith(
-                      color: urgent ? VesperColors.accentText : VesperColors.textSecondary,
+                  if (due != null || sayUndated) ...[
+                    const SizedBox(height: VesperMetrics.s1),
+                    Text(
+                      dueSentence(due, item.dueGranularity, now: now),
+                      style: type.caption.copyWith(
+                        color: urgent ? VesperColors.accentText : VesperColors.textSecondary,
+                      ),
                     ),
-                  ),
+                  ],
                   GoalStepsPanel(item: item),
                   SourceCardPeek(cardId: item.sourceCardId, thumbnail: thumbnail),
                   const SizedBox(height: VesperMetrics.s1),
