@@ -17,7 +17,7 @@ val hasReleaseKey = keyPropertiesFile.exists()
 
 android {
     namespace = "dev.vesper.vesper"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
