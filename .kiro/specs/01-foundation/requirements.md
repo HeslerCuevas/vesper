@@ -44,7 +44,7 @@ fast checks, so that every later task starts from a working baseline.
    `backend/` and `docs/`, matching `structure.md`.
 2. THE Dart packages SHALL use strict analysis (`strict-casts`, `strict-inference`,
    `strict-raw-types`), and `dart analyze --fatal-infos` SHALL report zero issues.
-3. THE repository SHALL keep the existing MIT `LICENSE` unchanged and SHALL NOT list
+3. THE repository SHALL keep the root `LICENSE` (GNU AGPL-3.0) unchanged and SHALL NOT list
    `.kiro` or any subdirectory in `.gitignore`.
 4. THE repository SHALL include `.env.example` documenting every runtime variable with
    placeholder values, and SHALL contain no secrets.

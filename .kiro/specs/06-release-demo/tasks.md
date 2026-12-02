@@ -44,7 +44,7 @@ top-level task ends with a commit pushed to `develop`. Tasks marked 👤 need th
   - [x] 4.5 New-user review with the `vesper-first-run-judge` agent against the live URL; fix its top 3 findings (run on stills of the first-run stream, since the live URL waits for task 1.3; `docs/evidence/phase6-stage2/REVIEW.md`; run it once more on the live URL before recording the video)
     - _Requirements: 4.1_
 
-- [ ] 5. `vesper-crew` Kiro Crew App
+- [-] 5. `vesper-crew` Kiro Crew App — **intentionally skipped (Stage 3 decision): no separate repository; everything stays in `HeslerCuevas/vesper`**
   - [ ] 5.1 👤 The user creates the empty public repo `HeslerCuevas/vesper-crew` on GitHub
     - _Requirements: 6.1_
   - [ ] 5.2 Clone the KiroCrew repo docs (partial clone) and read the App Kit manifest reference and publishing guide; adjust the manifest outline in `design.md`
@@ -61,13 +61,13 @@ top-level task ends with a commit pushed to `develop`. Tasks marked 👤 need th
     - _Requirements: 6.6_
 
 - [ ] 6. Documentation
-  - [ ] 6.1 Final `README.md` (hero GIF, live URL, APK instructions, setup for app/backend/crew, env vars, testing, Built with Kiro, license)
+  - [x] 6.1 Final `README.md` (live URL, AGPL-3.0 badge and note, evidence screenshots, APK instructions, setup for app/backend, env vars, testing, Built with Kiro, license; no hero GIF yet, it links the phase 3 and 4 GIFs; Devpost copy in `docs/submission/DEVPOST.md`)
     - _Requirements: 7.1_
   - [ ] 6.2 `docs/KIRO_ECOSYSTEM.md` final pass, `docs/PBT_REPORT.md`, `docs/ASSET_LICENSES.md`, `docs/SUBMISSION_CHECKLIST.md`
     - _Requirements: 7.2, 7.3, 7.4, 7.5_
 
 - [ ] 7. Presentation assets
-  - [ ] 7.1 `docs/DEMO_VIDEO_SCRIPT.md` (2:50 plan) and `docs/BLOG_DRAFT.md`, `docs/SOCIAL_POST.md`
+  - [ ] 7.1 Demo script (done as `docs/submission/DEMO_SCRIPT.md`, 2:40 plan; supersedes `docs/DEMO_VIDEO_SCRIPT.md`), Devpost copy (done, `docs/submission/DEVPOST.md`); `docs/BLOG_DRAFT.md` and `docs/SOCIAL_POST.md` are still open
     - _Requirements: 8.1, 8.3, 8.4_
   - [ ] 7.2 👤 The user records and uploads the video (public, < 180 s, English captions)
     - _Requirements: 8.2_

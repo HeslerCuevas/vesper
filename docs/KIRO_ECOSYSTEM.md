@@ -73,7 +73,7 @@ Hook command scripts live in `tool/hooks/` as dependency-free Dart.
 | **Design Critique** app | Enabled to critique screens, flows and the live URL before judging |
 | `frontend-design-workflow` skill | Mockups before code, evidence capture, new-user review |
 | `living-ui`, `web-verify`, `browser-recording`, `image-authoring` skills | Motion quality, screenshot and GIF evidence, original SVG assets |
-| **`vesper-crew`** (separate repo) | The Séance Crew packaged as an installable Kiro Crew App (spec 06) |
+| **`vesper-crew`** (separate repo) | Not shipped: spec 06 task 5 was dropped so the submission stays inside this repository. The crew definitions live in `crew/`. |
 
 ## Powers
 

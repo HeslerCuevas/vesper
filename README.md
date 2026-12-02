@@ -10,17 +10,30 @@ into mist (and clear under your lantern), deadlines glow like embers, expiring n
 burn into ash, and searching summons a quiet planchette that threads related memories
 together.
 
-Built for **Kiroween 2026** — Costume Contest category.
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-web_app-7b5ea7)](https://d24xrmnynlk179.cloudfront.net)
 
-> Status: **in development** (spec-driven). Live URL and APK links will appear here
-> when the first release ships.
+Built for **Kiroween 2026** — Costume Contest category.
 
 | | |
 |---|---|
-| Live web app | _coming soon_ |
-| Android APK | _coming soon_ (GitHub Releases) |
-| Demo video | _coming soon_ |
-| Kiro Crew App | [`vesper-crew`](https://github.com/HeslerCuevas/vesper-crew) _(coming soon)_ |
+| Live web app | [d24xrmnynlk179.cloudfront.net](https://d24xrmnynlk179.cloudfront.net) (opens straight into a pre-seeded Guest Vault, no sign-up) |
+| Android APK | Built by `release.yml` on `v*` tags and attached to [GitHub Releases](https://github.com/HeslerCuevas/vesper/releases) |
+| Demo video | _link added at submission_ |
+| Submission copy | [`docs/submission/DEVPOST.md`](docs/submission/DEVPOST.md), [`docs/submission/DEMO_SCRIPT.md`](docs/submission/DEMO_SCRIPT.md) |
+
+### Screenshots and evidence
+
+| First run (desktop) | Astral Sea | Compile |
+|---|---|---|
+| ![First run](docs/evidence/phase6-stage2/judge-round2/first-run-1440x900.png) | ![Astral Sea](docs/evidence/phase6-stage2/judge-round2/astral-sea-1280x720.png) | ![Compile bar](docs/evidence/phase6-stage2/judge-round2/compile-bar-1280x720.png) |
+
+More: [ember breathing](docs/evidence/phase3/ember-breathing-1280x720.gif),
+[ash dissolve](docs/evidence/phase3/ash_dissolve.gif),
+[planchette lock-on](docs/evidence/phase4-stage1/planchette-lock-on-1280x720.gif),
+[Grimoire](docs/evidence/phase5-stage1/grimoire-1440x900.png),
+[phone first run](docs/evidence/phase6-stage2/judge-round2/first-run-390x844.png).
+Per-phase notes sit next to the images in `docs/evidence/`.
 
 ## Features
 
@@ -52,7 +65,7 @@ Flutter app (web + Android, iOS-ready)            AWS (CDK)
 └─ procedural sound synthesis                     └─ S3 media · DynamoDB jobs & quotas
 
 packages/vesper_core  pure Dart domain logic + property-based tests
-crew/                 Séance Crew prompts, schemas, fixtures, evals (shared with vesper-crew)
+crew/                 Séance Crew prompts, schemas, fixtures, evals 
 contracts/            JSON Schemas — single source of truth for the wire format
 ```
 
@@ -139,4 +152,7 @@ Kiro Crew apps and skills, and how each one was used.
 
 ## License
 
-[MIT](LICENSE)
+Vesper is licensed under the **GNU Affero General Public License v3.0** ([AGPL-3.0](LICENSE)).
+If you run a modified version as a network service, the AGPL requires you to offer its
+source to the users of that service. Third-party asset licenses are listed in
+[`docs/ASSET_LICENSES.md`](docs/ASSET_LICENSES.md).
