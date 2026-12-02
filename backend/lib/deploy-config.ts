@@ -104,12 +104,12 @@ export function loadDeployConfig(env: NodeJS.ProcessEnv = process.env): DeployCo
   };
 }
 
-const DEFAULT_GITHUB_REPO = 'HeslerCuevas/vesper';
+const DEFAULT_GITHUB_REPO = 'HeslerCuevas@176766870/vesper@1468120701';
 
 function githubRepo(raw: string | undefined): string {
   const value = (raw ?? '').trim() || DEFAULT_GITHUB_REPO;
   // The value lands inside an IAM trust-policy condition: accept exactly `owner/name`.
-  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})\/[A-Za-z0-9._-]{1,100}$/.test(value)) {
+  if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:@\d+)?\/[A-Za-z0-9._-]{1,100}(?:@\d+)?$/.test(value)) {
     throw new Error(`VESPER_GITHUB_REPO must look like owner/name, got "${value}"`);
   }
   return value;

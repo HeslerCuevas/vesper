@@ -45,7 +45,7 @@ describe('deploy config', () => {
   });
 
   it('defaults the GitHub repo and validates what reaches the IAM trust policy', () => {
-    expect(loadDeployConfig(baseEnv).githubRepo).toBe('HeslerCuevas/vesper');
+    expect(loadDeployConfig(baseEnv).githubRepo).toBe('HeslerCuevas@176766870/vesper@1468120701');
     expect(loadDeployConfig(baseEnv).githubOidcProviderArn).toBeUndefined();
     expect(loadDeployConfig({ ...baseEnv, VESPER_GITHUB_REPO: 'me/fork' }).githubRepo).toBe('me/fork');
     for (const bad of ['no-slash', 'a/b/c', 'me/*', 'me/fork" ,"x']) {
@@ -289,8 +289,8 @@ describe('VesperStack', () => {
         .map((json) => /"token\.actions\.githubusercontent\.com:sub":"([^"]+)"/.exec(json)?.[1])
         .sort();
       expect(subs).toEqual([
-        'repo:HeslerCuevas/vesper:ref:refs/heads/develop',
-        'repo:HeslerCuevas/vesper:ref:refs/heads/main',
+        'repo:HeslerCuevas@176766870/vesper@1468120701:ref:refs/heads/develop',
+        'repo:HeslerCuevas@176766870/vesper@1468120701:ref:refs/heads/main',
       ]);
       for (const r of roles) {
         const json = JSON.stringify(r.Properties);
