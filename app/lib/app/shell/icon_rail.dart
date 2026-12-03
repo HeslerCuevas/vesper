@@ -36,6 +36,8 @@ class VesperIconRail extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: VesperMetrics.s1),
             child: Tooltip(
               message: section.label,
+              // The Semantics below already names the destination; the tooltip would say it twice.
+              excludeFromSemantics: true,
               child: Semantics(
                 button: true,
                 selected: i == currentIndex,

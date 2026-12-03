@@ -221,18 +221,18 @@ void main() {
   });
 
   group('the welcome strip', () {
-    ui('two equal buttons in one centred row, 12 dp apart', (tester) async {
+    ui('on a phone the two buttons stack, full width, 8 dp apart, with no truncation', (
+      tester,
+    ) async {
       await openSurface(tester, VaultSurface.firstRun, TestScreen.phone);
       expect(find.text(WelcomeStrip.message), findsOneWidget);
       expect(WelcomeStrip.message, isNot(contains('\u2014')));
       final search = tester.getRect(find.widgetWithText(QuietButton, 'Try a search'));
       final sea = tester.getRect(find.widgetWithText(QuietButton, 'Explore Constellations'));
       expect(search.width, closeTo(sea.width, 0.5));
-      expect(search.top, closeTo(sea.top, 0.5));
-      expect(sea.left - search.right, closeTo(WelcomeStrip.buttonGap, 0.5));
-      // Centred in the strip: the same space on both sides.
-      final strip = tester.getRect(find.byType(WelcomeStrip));
-      expect(search.left - strip.left, closeTo(strip.right - sea.right, 20));
+      expect(search.left, closeTo(sea.left, 0.5));
+      expect(sea.top - search.bottom, closeTo(8, 0.5));
+      expect(find.text('Explore Constellations'), findsOneWidget);
     });
   });
 

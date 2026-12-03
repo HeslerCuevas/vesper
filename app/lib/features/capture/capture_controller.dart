@@ -111,7 +111,6 @@ class CaptureController extends Notifier<CaptureState> {
   Timer? _ticker;
   StreamSubscription<double>? _amplitudeSub;
   DateTime? _recordingStartedAt;
-  bool _sending = false;
 
   /// Every loudness sample of the recording in progress (about 20 a second, so at most
   /// 12,000 for a 10 minute Brain Dump). At save time they are downsampled to the stored
@@ -368,28 +367,35 @@ class CaptureController extends Notifier<CaptureState> {
   /// send. While recording, this stops the recording and sends it.
   Future<String?> submit() async {
     if (state.recording) return finishRecording();
-    if (_sending) return null;
     final draft = CaptureDraft(
       text: state.text,
       attachments: state.attachments,
       brainDump: _sendingBrainDump,
     );
     if (draft.isEmpty) return null;
-    _sending = true;
+    // Take the draft out of the field BEFORE any await, so a note typed (or submitted)
+    // while this one is being committed is never cleared or sent twice.
+    final previousText = textController.text;
+    final previousAttachments = state.attachments;
+    textController.clear();
+    state = state.copyWith(text: '', attachments: const [], clearNotice: true);
+    final MemoryCard card;
     try {
-      final card = await ref.read(cardRepositoryProvider).insertCapture(draft);
-      ref.read(hapticsProvider).sent();
-      textController.clear();
-      state = state.copyWith(text: '', attachments: const [], clearNotice: true);
-      await _persistNow();
-      // After the commit: place and weather arrive later and never block the card.
-      unawaited(ref.read(contextStamperProvider).stamp(card.id));
-      // The job is already in the outbox; this only tells the worker to look at it now.
-      ref.read(outboxWorkerProvider).wake();
-      return card.id;
-    } finally {
-      _sending = false;
+      card = await ref.read(cardRepositoryProvider).insertCapture(draft);
+    } on Object {
+      if (state.text.isEmpty && state.attachments.isEmpty) {
+        textController.text = previousText;
+        state = state.copyWith(text: draft.text, attachments: previousAttachments);
+      }
+      rethrow;
     }
+    ref.read(hapticsProvider).sent();
+    await _persistNow();
+    // After the commit: place and weather arrive later and never block the card.
+    unawaited(ref.read(contextStamperProvider).stamp(card.id));
+    // The job is already in the outbox; this only tells the worker to look at it now.
+    ref.read(outboxWorkerProvider).wake();
+    return card.id;
   }
 
   // ------------------------------------------------------ draft persistence

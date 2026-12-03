@@ -103,29 +103,36 @@ class _WelcomeBody extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: QuietButton(
-                              label: 'Try a search',
-                              expand: true,
-                              onPressed: () {
-                                final search = ref.read(searchControllerProvider.notifier)
-                                  ..setQuery(welcomeSearchQuery);
-                                unawaited(search.flush());
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: buttonGap),
-                          Expanded(
-                            child: QuietButton(
-                              label: 'Explore Constellations',
-                              expand: true,
-                              onPressed: () => context.go(VesperSections.astralSea.path),
-                            ),
-                          ),
-                        ],
-                      ),
+                      () {
+                        final search = QuietButton(
+                          label: 'Try a search',
+                          expand: true,
+                          onPressed: () {
+                            final search = ref.read(searchControllerProvider.notifier)
+                              ..setQuery(welcomeSearchQuery);
+                            unawaited(search.flush());
+                          },
+                        );
+                        final explore = QuietButton(
+                          label: 'Explore Constellations',
+                          expand: true,
+                          onPressed: () => context.go(VesperSections.astralSea.path),
+                        );
+                        // On narrow phones the two labels cannot share one row without ellipsis.
+                        if (MediaQuery.sizeOf(context).width < 430) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [search, const SizedBox(height: 8), explore],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            Expanded(child: search),
+                            const SizedBox(width: buttonGap),
+                            Expanded(child: explore),
+                          ],
+                        );
+                      }(),
                       if (expiringId != null) ...[
                         const SizedBox(height: buttonGap),
                         QuietButton(

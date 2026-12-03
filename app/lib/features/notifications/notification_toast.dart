@@ -16,11 +16,16 @@ import 'notification_providers.dart';
 class NotificationToastHost extends ConsumerWidget {
   const NotificationToastHost({super.key});
 
+  /// Height of the top header bar plus the search input, below the status bar inset.
+  static const double headerClearance = 68;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final event = ref.watch(toastProvider);
     final reduced = ref.watch(motionPolicyProvider).isReduced;
-    return SafeArea(
+    // Below the header bar and the search input, so the top controls stay tappable.
+    return Padding(
+      padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + headerClearance),
       child: Align(
         alignment: Alignment.topCenter,
         child: Padding(

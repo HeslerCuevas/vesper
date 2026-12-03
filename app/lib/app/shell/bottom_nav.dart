@@ -34,7 +34,7 @@ class VesperBottomNav extends StatelessWidget {
             bottom + VesperMetrics.s2,
           ),
           decoration: BoxDecoration(
-            color: VesperColors.canvas.withValues(alpha: 0.88),
+            color: VesperColors.canvas.withValues(alpha: 0.95),
             border: const Border(top: BorderSide(color: VesperColors.hairline)),
           ),
           child: Row(
