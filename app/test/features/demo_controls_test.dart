@@ -9,6 +9,8 @@ import 'package:vesper/data/notifications/system_notifier.dart';
 import 'package:vesper/features/notifications/notification_providers.dart';
 import 'package:vesper/features/serendipity/serendipity_providers.dart';
 import 'package:vesper/features/settings/demo_controls.dart';
+import 'package:vesper/features/settings/settings_action_row.dart';
+import 'package:vesper/theme/quiet_button.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
@@ -51,7 +53,11 @@ Future<FakeSystemNotifier> pumpSettings(WidgetTester tester) async {
 }
 
 Future<void> press(WidgetTester tester, String label) async {
-  final target = find.text(label);
+  // The action is the row's button, not its title.
+  final target = find.descendant(
+    of: find.ancestor(of: find.text(label), matching: find.byType(SettingsActionRow)),
+    matching: find.byType(QuietButton),
+  );
   await tester.ensureVisible(target);
   await tester.pump();
   await tester.tap(target);

@@ -194,7 +194,7 @@ abstract final class LocalHeuristics {
   static final _lineBreakRe = RegExp(r'\r?\n');
   static final _markdownLeadRe = RegExp(r'^\s*(?:#{1,6}\s+|[-*+>]\s+|\d+[.)]\s+|\[[ xX]\]\s*)+');
   static final _sentenceEndRe = RegExp(r'[.!?](?=\s|$)');
-  static final _trailingPunctuationRe = RegExp(r'[\s.,;:!?\-\u2013\u2014]+$');
+  static final _trailingPunctuationRe = RegExp(r'[\s.,;:!?\p{Pd}]+$', unicode: true);
   static final _clauseBreakRe = RegExp(r'[.!?;](?=\s|$)\s*|\n+');
   static final _bulletRe = RegExp(r'^\s*(?:[-*+]\s+|\d+[.)]\s+)?(?:\[[ xX]\]\s*)?');
   static final _checkboxRe = RegExp(r'^\s*(?:[-*+]\s+)?\[[ xX]\]');

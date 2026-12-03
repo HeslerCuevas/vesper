@@ -13,7 +13,7 @@ abstract final class VesperIcons {
   static const IconData stream = LucideIcons300.library;
   static const IconData grimoire = LucideIcons300.calendarDays;
   static const IconData astralSea = LucideIcons300.layers;
-  static const IconData dossiers = LucideIcons300.bookOpen;
+  static const IconData dossiers = LucideIcons300.users;
   static const IconData privateSpace = LucideIcons300.lockKeyhole;
   static const IconData note = LucideIcons300.fileText;
   static const IconData voice = LucideIcons300.micVocal;

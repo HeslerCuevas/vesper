@@ -14,6 +14,7 @@ import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/map/chunked_layout.dart';
 import 'package:vesper/data/map/layout_runner.dart';
 import 'package:vesper/data/media/media_store.dart';
+import 'package:vesper/features/astral/astral_camera.dart';
 import 'package:vesper/features/astral/astral_providers.dart';
 import 'package:vesper/features/astral/astral_scene.dart';
 import 'package:vesper/features/inspection/inspection_view.dart';
@@ -251,10 +252,119 @@ void main() {
     });
   });
 
+  group('the camera', () {
+    AstralCamera camera() => AstralCamera()..attachViewport(const Size(400, 400));
+
+    test('zoom stays between 0.85x and 2.2x', () {
+      final c = camera()..jumpTo(scale: 10);
+      expect(c.scale, AstralCamera.maxZoom);
+      c.jumpTo(scale: 0.1);
+      expect(c.scale, AstralCamera.minZoom);
+      c.zoomAt(const Offset(200, 200), 100);
+      expect(c.scale, AstralCamera.maxZoom);
+      c.zoomBy(0.0001);
+      expect(c.scale, AstralCamera.minZoom);
+    });
+
+    test('the view is held to the bounds plus 80 px, whatever the drag', () {
+      final c = camera()
+        ..setPanBounds(const Rect.fromLTRB(0, 0, 1000, 1000))
+        ..jumpTo(scale: 1);
+      c.jumpTo(x: 9000, y: 9000);
+      expect(c.visible.right, 1000 + AstralCamera.panPadding);
+      expect(c.visible.bottom, 1000 + AstralCamera.panPadding);
+      c.jumpTo(x: -9000, y: -9000);
+      expect(c.visible.left, -AstralCamera.panPadding);
+      expect(c.visible.top, -AstralCamera.panPadding);
+      c.panByScreen(const Offset(5000, 5000));
+      expect(c.visible.left, -AstralCamera.panPadding);
+    });
+
+    test('the padding is in screen pixels, so it shrinks on the map as you zoom in', () {
+      final c = camera()
+        ..setPanBounds(const Rect.fromLTRB(0, 0, 1000, 1000))
+        ..jumpTo(scale: 2);
+      c.jumpTo(x: 9000);
+      expect(c.visible.right, closeTo(1000 + AstralCamera.panPadding / 2, 1e-9));
+    });
+
+    test('a view bigger than the bounds is centred on them', () {
+      final c = camera()
+        ..setPanBounds(const Rect.fromLTRB(0, 0, 100, 100))
+        ..jumpTo(x: 700, y: -300, scale: 1);
+      expect(c.centerX, 50);
+      expect(c.centerY, 50);
+    });
+
+    test('a smaller box, as for one constellation, moves the camera inside it', () {
+      final c = camera()
+        ..setPanBounds(const Rect.fromLTRB(0, 0, 1000, 1000))
+        ..jumpTo(x: 900, y: 900, scale: 1);
+      c.setPanBounds(const Rect.fromLTRB(0, 0, 400, 400));
+      expect(c.visible.right, lessThanOrEqualTo(400 + AstralCamera.panPadding));
+    });
+
+    test('a map too big for 0.85x fits at its own lowest zoom', () {
+      final c = camera();
+      c.fit((0, 0, 2000, 2000));
+      expect(c.scale, lessThan(AstralCamera.minZoom));
+      expect(c.minScale, c.scale);
+      expect(c.visible.contains(const Offset(0, 0)), isTrue);
+      expect(c.visible.contains(const Offset(2000, 2000)), isTrue);
+    });
+  });
+
+  group('the layout in the scene', () {
+    test('stars keep 36 map units apart and pinned or central memories are primary', () {
+      final cards = {
+        for (final c in _vault()) c.id: c,
+        'coffee2': _vault().firstWhere((c) => c.id == 'coffee2').copyWith(isPinned: true),
+      };
+      final input = AstralLayoutInput(
+        nodes: [
+          for (final c in cards.values)
+            AstralNodeInput(
+              id: c.id,
+              vector: Float32List.fromList(c.embedding!.vector),
+              tags: c.topicTags,
+            ),
+        ],
+      );
+      final scene = AstralScene.build(
+        layout: AstralLayout.compute(input),
+        cards: cards,
+        threads: const [AstralEdge('coffee0', 'coffee1')],
+        people: const [
+          AstralPerson(id: 'p1', name: 'Marisol Vega', cardIds: ['coffee0', 'books0']),
+        ],
+        now: _now.toUtc(),
+      );
+      for (var a = 0; a < scene.length; a++) {
+        for (var b = a + 1; b < scene.length; b++) {
+          if (scene.clusterOf[a] != scene.clusterOf[b]) continue;
+          final d = math.sqrt(
+            math.pow(scene.xs[a] - scene.xs[b], 2) + math.pow(scene.ys[a] - scene.ys[b], 2),
+          );
+          expect(d, greaterThanOrEqualTo(36));
+        }
+      }
+      expect(scene.primary[scene.indexOf['coffee2']!], isTrue, reason: 'pinned');
+      expect(scene.primary.where((p) => p).length, greaterThanOrEqualTo(3));
+      expect(scene.neighbors[scene.indexOf['coffee0']!], [scene.indexOf['coffee1']!]);
+      expect(scene.sealsOfStar[scene.indexOf['books0']!], [0]);
+      final seal = scene.seals.single;
+      expect(scene.grid.within(seal.x, seal.y, 20), isEmpty, reason: 'a seal never sits on a star');
+      expect(scene.litStars(AstralFocus.seal(0)), {
+        scene.indexOf['coffee0']!,
+        scene.indexOf['books0']!,
+      });
+      expect(AstralScene.shortCaption('A very long note about rivers'), 'A very...');
+    });
+  });
   group('the screen', () {
     astral('draws the whole vault as constellations', (tester) async {
       await _pumpMap(tester);
-      expect(find.text('Astral Sea'), findsWidgets);
+      expect(find.text('Constellations'), findsOneWidget, reason: 'the screen header');
       expect(find.textContaining('14 memories in'), findsOneWidget);
       final painter = _painter(tester);
       expect(painter.scene.length, 14);
@@ -330,11 +440,17 @@ void main() {
       final index = painter.scene.indexOf[top]!;
       // The small vault already fits at a higher zoom than the fly-to floor, which never zooms out.
       expect(painter.camera.scale, greaterThanOrEqualTo(math.max(before, 1.8)));
-      expect((painter.camera.centerX - painter.scene.xs[index]).abs(), lessThan(1));
-      expect((painter.camera.centerY - painter.scene.ys[index]).abs(), lessThan(1));
+      // The view is held to the map plus 80 px, so a match near an edge may not reach the exact
+      // middle, but it is always in view.
+      expect(
+        painter.camera.visible.contains(Offset(painter.scene.xs[index], painter.scene.ys[index])),
+        isTrue,
+      );
     });
 
-    astral('the keys pan and zoom, and 0 shows everything', (tester) async {
+    astral('the keys pan inside the bounds, zoom within 0.85x and 2.2x, and 0 shows everything', (
+      tester,
+    ) async {
       await _pumpMap(tester);
       final camera = _painter(tester).camera;
       final scene = _painter(tester).scene;
@@ -342,23 +458,26 @@ void main() {
       await tester.tapAt(tester.getTopLeft(find.byType(CustomPaint).last) + const Offset(3, 3));
       await tester.pump();
 
-      final x0 = camera.centerX;
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      // Pan as far as the keys can: the view never leaves the map for empty space.
+      for (var i = 0; i < 40; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      }
       await tester.pump();
-      expect(camera.centerX, greaterThan(x0));
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
-      await tester.pump();
-      expect(camera.centerX, lessThan(x0));
+      expect(camera.visible.overlaps(camera.panBounds!), isTrue);
 
-      final s0 = camera.scale;
-      await tester.sendKeyEvent(LogicalKeyboardKey.equal);
+      for (var i = 0; i < 30; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.equal);
+      }
       await tester.pump();
-      expect(camera.scale, greaterThan(s0));
-      await tester.sendKeyEvent(LogicalKeyboardKey.minus);
-      await tester.sendKeyEvent(LogicalKeyboardKey.minus);
+      expect(camera.scale, closeTo(AstralCamera.maxZoom, 1e-9));
+      for (var i = 0; i < 60; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.minus);
+      }
       await tester.pump();
-      expect(camera.scale, lessThan(s0));
+      expect(camera.scale, camera.minScale);
+      expect(camera.minScale, lessThanOrEqualTo(AstralCamera.minZoom));
+      expect(camera.visible.overlaps(camera.panBounds!), isTrue);
 
       await tester.sendKeyEvent(LogicalKeyboardKey.digit0);
       await tester.pump();
@@ -373,13 +492,97 @@ void main() {
       final painter = _painter(tester);
       final recorded = painter.cache.staticRecordings;
       expect(recorded, greaterThan(0));
-      final x0 = painter.camera.centerX;
       await tester.dragFrom(tester.getCenter(find.byType(CustomPaint).last), const Offset(-120, 0));
       await tester.pump();
-      expect(painter.camera.centerX, greaterThan(x0), reason: 'dragging left moves the view right');
       expect(painter.cache.staticRecordings, recorded);
+      await tester.dragFrom(
+        tester.getCenter(find.byType(CustomPaint).last),
+        const Offset(-3000, -3000),
+      );
+      await tester.pump();
+      expect(
+        painter.camera.visible.overlaps(painter.camera.panBounds!),
+        isTrue,
+        reason: 'a long drag cannot carry the view off into empty space',
+      );
     });
 
+    astral('the map starts with no lines, and a picked memory lights only its own arcs', (
+      tester,
+    ) async {
+      await _pumpMap(tester);
+      var painter = _painter(tester);
+      expect(painter.focus, isNull, reason: 'nothing picked, so nothing but stars is drawn');
+
+      final index = painter.scene.indexOf['coffee3']!;
+      await tester.tapAt(_starAt(tester, index));
+      await _settle(tester);
+      painter = _painter(tester);
+      expect(painter.focus, AstralFocus.star(index));
+      final lit = painter.scene.litStars(painter.focus!);
+      expect(lit, contains(index));
+      expect(lit.length, 1 + painter.scene.neighbors[index].length);
+
+      // Picking it again elsewhere moves the focus; closing the preview ends it.
+      await tester.tap(find.bySemanticsLabel('Close preview'), warnIfMissed: false);
+    });
+
+    astral('every constellation wears a badge name, and pills and cards list them', (tester) async {
+      await _pumpMap(tester);
+      final scene = _painter(tester).scene;
+      final names = {for (var c = 0; c < scene.clusters.length; c++) scene.clusterName(c)};
+      expect(names, containsAll(['Coffee', 'Books']));
+      expect(find.text('All'), findsOneWidget);
+      for (final name in names) {
+        expect(find.text(name), findsWidgets, reason: 'a pill for $name');
+      }
+    });
+
+    astral('a pill glides to its constellation and holds the view to it', (tester) async {
+      await _pumpMap(tester);
+      final painter = _painter(tester);
+      final scene = painter.scene;
+      final book = [
+        for (var c = 0; c < scene.clusters.length; c++)
+          if (scene.clusterName(c) == 'Books') c,
+      ].first;
+      await tester.tap(find.text('Books').first);
+      await tester.pump(const Duration(milliseconds: 900));
+      await _settle(tester);
+      final now = _painter(tester);
+      expect(now.activeCluster, book);
+      expect(now.camera.panBounds, scene.clusterRect(book));
+      final center = scene.clusterRect(book).center;
+      expect((now.camera.centerX - center.dx).abs(), lessThan(40));
+
+      await tester.tap(find.text('All'));
+      await tester.pump(const Duration(milliseconds: 900));
+      await _settle(tester);
+      expect(_painter(tester).activeCluster, isNull);
+      expect(_painter(tester).camera.panBounds, scene.boundsRect);
+    });
+
+    astral('Clusters shows a card for each constellation, and Show on map jumps back', (
+      tester,
+    ) async {
+      await _pumpMap(tester);
+      final scene = _painter(tester).scene;
+      await tester.tap(find.text('Clusters'));
+      await _settle(tester);
+      expect(
+        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
+        findsNothing,
+      );
+      expect(find.text('Show on map'), findsNWidgets(scene.clusters.length));
+      expect(find.textContaining('Book note'), findsWidgets);
+
+      await tester.tap(find.text('Show on map').first);
+      await _settle(tester);
+      await tester.pump(const Duration(milliseconds: 900));
+      final painter = _painter(tester);
+      expect(painter.activeCluster, isNotNull);
+      expect(painter.camera.panBounds, painter.scene.clusterRect(painter.activeCluster!));
+    });
     astral('reduced motion holds the constellations still', (tester) async {
       await _pumpMap(tester, settings: const SettingsState(reducedMotion: true));
       final painter = _painter(tester);

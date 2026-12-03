@@ -112,16 +112,25 @@ class AstralLayoutResult {
 ///    [maxClusters] constellations.
 /// 2. Constellation centers on a golden-angle spiral, the largest in the middle, pushed apart until
 ///    no two discs touch.
-/// 3. Inside each constellation the stars start on a sunflower spiral, the most typical memory
-///    in the middle, and relax for [relaxIterations] force-directed steps: stars push each
-///    other away, threads pull their two ends together, a weak gravity keeps the disc round.
+/// 3. Inside each constellation the stars sit on a phyllotaxis (sunflower) spiral, the most typical
+///    memory in the middle, [starSpacing] apart so no two are nearer than [minStarGap]. Nothing
+///    relaxes or moves, so the picture is the same every time and never overlaps.
 ///
 /// Pure and deterministic: the same memories give the same map whatever order they are listed in.
 /// The work is written as a [AstralLayoutJob] of small steps, so the web build (no isolates) can
 /// run it in 4 ms slices between frames while a mobile build runs it all at once in a worker.
 abstract final class AstralLayout {
   static const maxClusters = 12;
-  static const relaxIterations = 80;
+
+  /// The least distance between two stars of one constellation, in map units.
+  static const minStarGap = 36.0;
+
+  /// How far apart the spiral puts its stars: the closest pair of a sunflower spiral is 1.546 of
+  /// this, so with 24 no two stars are nearer than 37 map units.
+  static const starSpacing = 24.0;
+
+  /// The space kept between two constellation discs, room for the label above each one.
+  static const discGap = 64.0;
   static const kMeansIterations = 20;
   static const labelTags = 2;
 
@@ -133,7 +142,7 @@ abstract final class AstralLayout {
       n <= 0 ? 0 : math.min(maxClusters, math.max(1, math.sqrt(n / 2).round()));
 
   /// The radius of a constellation of [count] stars.
-  static double radiusFor(int count) => 36 + 15 * math.sqrt(count);
+  static double radiusFor(int count) => 30 + starSpacing * math.sqrt(count);
 
   /// Runs the whole layout now.
   static AstralLayoutResult compute(AstralLayoutInput input) {
@@ -166,7 +175,7 @@ abstract final class AstralLayout {
         ..sort((a, b) => a.id.compareTo(b.id));
       ordered = [...ordered.sublist(0, maxClusters - 1), MapEntry('', merged)];
     }
-    const spacing = 26.0;
+    const spacing = 40.0;
     final columnsOfGroups = math.max(1, math.sqrt(ordered.length).ceil());
     final placements = <AstralPlacement>[];
     final clusters = <AstralCluster>[];
@@ -176,7 +185,7 @@ abstract final class AstralLayout {
       final side = math.sqrt(e.value.length).ceil() * spacing;
       cell = math.max(cell, side);
     }
-    cell += spacing * 2;
+    cell = cell * 1.5 + AstralLayout.discGap + spacing * 2;
     for (final (i, e) in ordered.indexed) {
       final gx = (i % columnsOfGroups) * cell;
       final gy = (i ~/ columnsOfGroups) * cell;
@@ -199,7 +208,7 @@ abstract final class AstralLayout {
           index: i,
           cx: gx,
           cy: gy,
-          radius: math.max(width, height) / 2 + spacing,
+          radius: math.sqrt(width * width + height * height) / 2 + spacing,
           count: e.value.length,
           label: e.key.isEmpty ? const [] : [e.key],
         ),
@@ -460,16 +469,17 @@ class AstralLayoutJob {
         for (var b = a + 1; b < p.length; b++) {
           final dx = p[a].$1 - p[b].$1;
           final dy = p[a].$2 - p[b].$2;
-          if (math.sqrt(dx * dx + dy * dy) < radii[a] + radii[b] + 28) return false;
+          final least = radii[a] + radii[b] + AstralLayout.discGap;
+          if (math.sqrt(dx * dx + dy * dy) < least) return false;
         }
       }
       return true;
     }
 
-    var spacing = radii.first * 1.4;
+    var spacing = radii.first * 0.9;
     var centers = spiral(spacing);
-    for (var guard = 0; guard < 60 && !apart(centers); guard++) {
-      spacing *= 1.08;
+    for (var guard = 0; guard < 200 && !apart(centers); guard++) {
+      spacing *= 1.04;
       centers = spiral(spacing);
     }
     yield null;
@@ -495,79 +505,16 @@ class AstralLayoutJob {
       final x = Float64List(count);
       final y = Float64List(count);
       for (var j = 0; j < count; j++) {
-        // Sunflower start, nudged by a hash of the id so no two stars sit on the same point.
-        final r = radius * 0.92 * math.sqrt((j + 0.5) / count);
+        // Phyllotaxis: a sunflower spiral, the most typical memory in the middle. No two stars are
+        // ever closer than [AstralLayout.minStarGap], and the same memories always land in the
+        // same places.
+        final r = AstralLayout.starSpacing * math.sqrt(j + 0.5);
         final a = j * AstralLayout.goldenAngle;
-        final h = _hash(sorted[line[j]].id);
-        x[j] = r * math.cos(a) + ((h % 1000) / 1000 - 0.5) * 0.6;
-        y[j] = r * math.sin(a) + (((h ~/ 1000) % 1000) / 1000 - 0.5) * 0.6;
+        x[j] = r * math.cos(a);
+        y[j] = r * math.sin(a);
+        if (j % _block == _block - 1) yield null;
       }
-
-      // Threads inside this constellation, as positions in [line].
-      final at = <String, int>{for (var j = 0; j < count; j++) sorted[line[j]].id: j};
-      final local = <(int, int)>[
-        for (final e in _input.edges)
-          if (at[e.$1] != null && at[e.$2] != null && e.$1 != e.$2) (at[e.$1]!, at[e.$2]!),
-      ];
-
-      final area = math.pi * radius * radius;
-      final ideal = math.sqrt(area / count);
-      final dx = Float64List(count);
-      final dy = Float64List(count);
-      for (var step = 0; step < AstralLayout.relaxIterations; step++) {
-        dx.fillRange(0, count, 0);
-        dy.fillRange(0, count, 0);
-        for (var i = 0; i < count; i++) {
-          for (var j = i + 1; j < count; j++) {
-            var vx = x[i] - x[j];
-            var vy = y[i] - y[j];
-            var d2 = vx * vx + vy * vy;
-            if (d2 < 0.01) {
-              vx = 0.1;
-              vy = 0.1;
-              d2 = 0.02;
-            }
-            final d = math.sqrt(d2);
-            final f = ideal * ideal / d / d; // repulsion k^2 / d, as a share of the vector
-            dx[i] += vx * f;
-            dy[i] += vy * f;
-            dx[j] -= vx * f;
-            dy[j] -= vy * f;
-          }
-          if (i % _block == _block - 1) yield null;
-        }
-        for (final (a, b) in local) {
-          final vx = x[a] - x[b];
-          final vy = y[a] - y[b];
-          final d = math.sqrt(vx * vx + vy * vy);
-          if (d == 0) continue;
-          final f = d / ideal; // attraction d^2 / k, as a share of the vector
-          dx[a] -= vx * f;
-          dy[a] -= vy * f;
-          dx[b] += vx * f;
-          dy[b] += vy * f;
-        }
-        final cool = radius * 0.08 * (1 - step / AstralLayout.relaxIterations);
-        final limit = radius * 1.08;
-        for (var i = 0; i < count; i++) {
-          dx[i] -= x[i] * 0.25; // gravity
-          dy[i] -= y[i] * 0.25;
-          final len = math.sqrt(dx[i] * dx[i] + dy[i] * dy[i]);
-          if (len > cool && len > 0) {
-            dx[i] = dx[i] / len * cool;
-            dy[i] = dy[i] / len * cool;
-          }
-          x[i] += dx[i];
-          y[i] += dy[i];
-          final dist = math.sqrt(x[i] * x[i] + y[i] * y[i]);
-          if (dist > limit) {
-            x[i] = x[i] / dist * limit;
-            y[i] = y[i] / dist * limit;
-          }
-        }
-        yield null;
-      }
-
+      yield null;
       final cx = centers[c].$1;
       final cy = centers[c].$2;
       for (var j = 0; j < count; j++) {
@@ -615,14 +562,5 @@ class AstralLayoutJob {
       clusters: labelled,
       fallback: false,
     );
-  }
-
-  /// A small stable hash of [text] (FNV-1a, 31 bits).
-  static int _hash(String text) {
-    var h = 0x811c9dc5;
-    for (final unit in text.codeUnits) {
-      h = ((h ^ unit) * 0x01000193) & 0x7fffffff;
-    }
-    return h;
   }
 }

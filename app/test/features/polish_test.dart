@@ -296,7 +296,7 @@ void main() {
     ) async {
       await openSurface(tester, VaultSurface.firstRun, TestScreen.laptop);
       expect(find.text(WelcomeStrip.message), findsOneWidget);
-      for (final label in ['Try a search', 'Open the expiring note', 'Visit the Astral Sea']) {
+      for (final label in ['Try a search', 'Open the expiring note', 'Explore Constellations']) {
         expect(find.text(label), findsOneWidget, reason: label);
       }
       expect(find.bySemanticsLabel('Dismiss the welcome'), findsOneWidget);
@@ -335,7 +335,7 @@ void main() {
 
     polish('"Visit the Astral Sea" goes to the map', (tester) async {
       final container = await openSurface(tester, VaultSurface.firstRun, TestScreen.laptop);
-      await tester.tap(find.text('Visit the Astral Sea'));
+      await tester.tap(find.text('Explore Constellations'));
       await settle(tester);
       final path = container.read(routerProvider).routeInformationProvider.value.uri.path;
       expect(path, '/astral');

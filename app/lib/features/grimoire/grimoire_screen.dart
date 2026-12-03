@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/breakpoints.dart';
 import '../../app/motion.dart';
+import '../../app/sections.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
@@ -51,9 +52,9 @@ class _Hero extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Semantics(header: true, child: Text('Grimoire', style: type.hero)),
+        Semantics(header: true, child: Text(VesperSections.grimoire.heading, style: type.hero)),
         const SizedBox(height: VesperMetrics.s2),
-        Text('Every date and task your memories mention, in one place.', style: type.body),
+        Text('Your memories, bound by day.', style: type.body),
       ],
     );
   }

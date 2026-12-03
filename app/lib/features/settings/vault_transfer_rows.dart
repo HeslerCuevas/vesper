@@ -3,9 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../../data/vault/vault_archive_saver.dart';
-import '../../theme/quiet_button.dart';
-import '../../theme/vesper_metrics.dart';
-import '../../theme/vesper_typography.dart';
+import 'settings_action_row.dart';
 import 'vault_transfer_providers.dart';
 
 /// "Export vault" (spec 06, Requirement 5.1): the whole vault as one zip, a `VaultSnapshot` JSON
@@ -50,7 +48,7 @@ class _ExportVaultRowState extends ConsumerState<ExportVaultRow> {
   }
 
   @override
-  Widget build(BuildContext context) => _TransferRow(
+  Widget build(BuildContext context) => SettingsActionRow(
     title: ExportVaultRow.title,
     description:
         'Save every memory and original as one zip. Give its vault.json to the Seance '
@@ -102,7 +100,7 @@ class _ImportInsightsRowState extends ConsumerState<ImportInsightsRow> {
   }
 
   @override
-  Widget build(BuildContext context) => _TransferRow(
+  Widget build(BuildContext context) => SettingsActionRow(
     title: ImportInsightsRow.title,
     description:
         'Add what the Seance Crew found: links, contradictions, traits and echoes. It only '
@@ -114,51 +112,3 @@ class _ImportInsightsRowState extends ConsumerState<ImportInsightsRow> {
 }
 
 String _count(int n, String one, String many) => '$n ${n == 1 ? one : many}';
-
-class _TransferRow extends StatelessWidget {
-  const _TransferRow({
-    required this.title,
-    required this.description,
-    required this.button,
-    required this.onPressed,
-    required this.message,
-  });
-
-  final String title;
-  final String description;
-  final String button;
-  final VoidCallback? onPressed;
-  final String? message;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = VesperTypography.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: type.label),
-                const SizedBox(height: VesperMetrics.s1),
-                Text(description, style: type.caption),
-                if (message != null) ...[
-                  const SizedBox(height: VesperMetrics.s2),
-                  Semantics(
-                    liveRegion: true,
-                    container: true,
-                    child: Text(message!, style: type.caption.copyWith(color: type.label.color)),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: VesperMetrics.s4),
-          QuietButton(label: button, onPressed: onPressed),
-        ],
-      ),
-    );
-  }
-}

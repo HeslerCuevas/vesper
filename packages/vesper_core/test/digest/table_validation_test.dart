@@ -27,10 +27,10 @@ void main() {
         ],
       ),
     );
-    expect(unknownTableCell, '—');
+    expect(unknownTableCell, '-');
     expect(out!.rows, [
-      ['Pixel', r'$600', '—'],
-      ['Galaxy', '—', '5000 mAh'],
+      ['Pixel', r'$600', '-'],
+      ['Galaxy', '-', '5000 mAh'],
     ]);
   });
 

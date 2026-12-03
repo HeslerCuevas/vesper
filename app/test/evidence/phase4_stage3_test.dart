@@ -16,6 +16,7 @@ import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/compile/compile_api.dart';
 import 'package:vesper/data/db/vesper_database.dart';
 import 'package:vesper/data/media/media_store.dart';
+import 'package:vesper/features/astral/astral_serendipity_pill.dart';
 import 'package:vesper/features/compile/compile_controller.dart';
 import 'package:vesper/features/compile/selection_controller.dart';
 import 'package:vesper/features/search/search_controller.dart';
@@ -280,7 +281,7 @@ void main() {
     });
   });
 
-  testWidgets('the bottle drifts ashore on the Astral Sea', skip: out == null, (tester) async {
+  testWidgets('the Serendipity pill waits on the Astral Sea', skip: out == null, (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
     await withClock(Clock.fixed(now), () async {
@@ -295,16 +296,7 @@ void main() {
         await save(tester, key, 'frames/bottle/${i.toString().padLeft(3, '0')}.png');
       }
       await save(tester, key, 'astral-bottle-1280x720.png');
-      final p = painter(tester);
-      final origin = tester.getTopLeft(
-        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
-      );
-      await tester.tapAt(
-        origin +
-            AstralBottle.restingRect(
-              tester.getSize(find.byWidgetPredicate((w) => w is CustomPaint && w.painter == p)),
-            ).center,
-      );
+      await tester.tap(find.byType(AstralSerendipityPill));
       await settle(tester);
       await save(tester, key, 'astral-bottle-open-1280x720.png');
     });

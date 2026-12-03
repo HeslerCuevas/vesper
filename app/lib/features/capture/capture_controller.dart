@@ -27,6 +27,7 @@ class CaptureState {
     this.elapsed = Duration.zero,
     this.amplitudes = const [],
     this.notice,
+    this.alert,
   });
 
   final String text;
@@ -39,6 +40,10 @@ class CaptureState {
 
   /// A one-line, non-blocking hint (microphone off, file too large). Never a dialog.
   final String? notice;
+
+  /// A recorder or permission problem to show once in a snackbar (never a dialog). The shell
+  /// shows it and then clears it.
+  final String? alert;
 
   bool get recording => phase != RecordingPhase.idle;
 
@@ -56,6 +61,8 @@ class CaptureState {
     List<double>? amplitudes,
     String? notice,
     bool clearNotice = false,
+    String? alert,
+    bool clearAlert = false,
   }) => CaptureState(
     text: text ?? this.text,
     attachments: attachments ?? this.attachments,
@@ -63,6 +70,7 @@ class CaptureState {
     elapsed: elapsed ?? this.elapsed,
     amplitudes: amplitudes ?? this.amplitudes,
     notice: clearNotice ? null : (notice ?? this.notice),
+    alert: clearAlert ? null : (alert ?? this.alert),
   );
 }
 
@@ -147,6 +155,11 @@ class CaptureController extends Notifier<CaptureState> {
     if (state.notice != null) state = state.copyWith(clearNotice: true);
   }
 
+  /// The snackbar was shown: forget it so it is not shown twice.
+  void clearAlert() {
+    if (state.alert != null) state = state.copyWith(clearAlert: true);
+  }
+
   /// A one-line hint under the capture bar (never a dialog).
   void showNotice(String message) => state = state.copyWith(notice: message);
 
@@ -219,20 +232,21 @@ class CaptureController extends Notifier<CaptureState> {
     try {
       allowed = await recorder.ensurePermission();
     } on Object {
-      state = state.copyWith(notice: _micOff);
+      state = state.copyWith(notice: _micOff, alert: _micDenied);
       return;
     }
     if (!allowed) {
-      // Text and attachments keep working: one inline line, no dialog (Requirement 1.7).
-      state = state.copyWith(notice: _micOff);
+      // Text and attachments keep working: one inline line and one snackbar, no dialog
+      // (Requirement 1.7).
+      state = state.copyWith(notice: _micOff, alert: _micDenied);
       return;
     }
     // The user may have released the button while the permission prompt was up.
     if (state.recording) return;
     try {
       await recorder.start();
-    } on Object {
-      state = state.copyWith(notice: _micOff);
+    } on Object catch (e) {
+      state = state.copyWith(notice: _micOff, alert: _recorderProblem(e));
       return;
     }
     ref.read(hapticsProvider).recordingStarted();
@@ -251,6 +265,12 @@ class CaptureController extends Notifier<CaptureState> {
   }
 
   static const _micOff = 'The microphone is off. You can still type or attach files.';
+  static const _micDenied =
+      'Vesper needs microphone access to record. Allow it in your device settings.';
+
+  static String _recorderProblem(Object error) => error is RecorderException
+      ? error.message
+      : 'The recording could not start. Check the microphone and try again.';
 
   void _onAmplitude(double value) {
     _samples.add(value);
@@ -283,7 +303,13 @@ class CaptureController extends Notifier<CaptureState> {
     final wasBrainDump = state.brainDump;
     _stopTimers();
     state = state.copyWith(phase: RecordingPhase.idle, elapsed: Duration.zero);
-    final audio = await recorder.stop();
+    final RecordedAudio? audio;
+    try {
+      audio = await recorder.stop();
+    } on Object {
+      state = state.copyWith(alert: 'The recording could not be saved. Try again.');
+      return null;
+    }
     if (audio == null || audio.durationSec * 1000 < minRecording.inMilliseconds) {
       return null;
     }

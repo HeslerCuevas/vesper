@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper_core/vesper_core.dart';
 
+import '../../app/breakpoints.dart';
 import '../../app/providers.dart';
 import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
@@ -159,40 +160,12 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                       child: Text(cardTitle(card), style: type.drawerTitle),
                     ),
                   const SizedBox(height: VesperMetrics.s3),
-                  Wrap(
-                    spacing: VesperMetrics.s2,
-                    runSpacing: VesperMetrics.s2,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: _editing
-                        ? [
-                            QuietButton(label: 'Save', onPressed: () => _save(card)),
-                            QuietButton(
-                              label: 'Cancel',
-                              onPressed: () => setState(() => _editing = false),
-                            ),
-                          ]
-                        : [
-                            QuietButton(
-                              label: 'Edit',
-                              icon: VesperIcons.edit,
-                              onPressed: () => _startEdit(card),
-                            ),
-                            QuietButton(
-                              label: card.isPinned ? 'Unpin' : 'Pin',
-                              icon: card.isPinned ? VesperIcons.unpin : VesperIcons.pin,
-                              onPressed: () => ref.read(cardTriageProvider).togglePin(card.id),
-                            ),
-                            // When it dissolves, and the presets 2h, 24h, 7d and Never.
-                            ExpiryControl(cardId: card.id),
-                            // This memory and the ones its threads join it to, picked for Compile.
-                            QuietButton(
-                              label: 'Select thread',
-                              icon: VesperIcons.selectThread,
-                              onPressed: () => unawaited(
-                                ref.read(selectionProvider.notifier).selectThread(card.id),
-                              ),
-                            ),
-                          ],
+                  _DetailActions(
+                    card: card,
+                    editing: _editing,
+                    onSave: () => _save(card),
+                    onCancel: () => setState(() => _editing = false),
+                    onEdit: () => _startEdit(card),
                   ),
                   const SizedBox(height: VesperMetrics.s5),
                   const Divider(),
@@ -232,8 +205,7 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                   ConnectedMemoriesSlot(cardId: card.id),
                   ContradictionsSlot(cardId: card.id),
                   DossiersSlot(cardId: card.id),
-                  const SizedBox(height: VesperMetrics.s2),
-                  Text(ageCaption(card.createdAt, now: now), style: type.caption),
+                  InspectionHeading(ageCaption(card.createdAt, now: now)),
                 ],
               ),
             ),
@@ -277,6 +249,93 @@ class _PinRow extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Edit, Pin, the expiry control and Select thread. On a phone they sit in a symmetrical 2x2
+/// grid of equal-width buttons with 10 dp between them; wider layouts keep them in one
+/// wrapping row. While editing, Save and Cancel replace them.
+class _DetailActions extends ConsumerWidget {
+  const _DetailActions({
+    required this.card,
+    required this.editing,
+    required this.onSave,
+    required this.onCancel,
+    required this.onEdit,
+  });
+
+  final MemoryCard card;
+  final bool editing;
+  final VoidCallback onSave;
+  final VoidCallback onCancel;
+  final VoidCallback onEdit;
+
+  /// The gap between grid buttons, both ways.
+  static const double gridGap = 10;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final compact = Breakpoint.of(context).isCompact;
+    if (editing) {
+      return Wrap(
+        spacing: VesperMetrics.s2,
+        runSpacing: VesperMetrics.s2,
+        children: [
+          QuietButton(label: 'Save', onPressed: onSave),
+          QuietButton(label: 'Cancel', onPressed: onCancel),
+        ],
+      );
+    }
+    final edit = QuietButton(
+      label: 'Edit',
+      icon: VesperIcons.edit,
+      expand: compact,
+      onPressed: onEdit,
+    );
+    final pin = QuietButton(
+      label: card.isPinned ? 'Unpin' : 'Pin',
+      icon: card.isPinned ? VesperIcons.unpin : VesperIcons.pin,
+      expand: compact,
+      onPressed: () => ref.read(cardTriageProvider).togglePin(card.id),
+    );
+    // When it dissolves, and the presets 2h, 24h, 7d and Never.
+    final expiry = ExpiryControl(cardId: card.id, expand: compact);
+    // This memory and the ones its threads join it to, picked for Compile.
+    final thread = QuietButton(
+      label: 'Select thread',
+      icon: VesperIcons.selectThread,
+      expand: compact,
+      onPressed: () => unawaited(ref.read(selectionProvider.notifier).selectThread(card.id)),
+    );
+    if (!compact) {
+      return Wrap(
+        spacing: VesperMetrics.s2,
+        runSpacing: VesperMetrics.s2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [edit, pin, expiry, thread],
+      );
+    }
+    return Column(
+      key: const ValueKey('detail_actions_grid'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Expanded(child: edit),
+            const SizedBox(width: gridGap),
+            Expanded(child: pin),
+          ],
+        ),
+        const SizedBox(height: gridGap),
+        Row(
+          children: [
+            Expanded(child: expiry),
+            const SizedBox(width: gridGap),
+            Expanded(child: thread),
+          ],
+        ),
+      ],
     );
   }
 }

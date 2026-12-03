@@ -83,6 +83,16 @@ abstract final class VesperTheme {
         ),
         textStyle: type.caption.copyWith(color: VesperColors.textPrimary),
       ),
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: VesperColors.elevated,
+        contentTextStyle: type.label.copyWith(fontWeight: FontWeight.w400),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
+          side: hairline,
+        ),
+      ),
       popupMenuTheme: PopupMenuThemeData(
         color: VesperColors.elevated,
         elevation: 0,

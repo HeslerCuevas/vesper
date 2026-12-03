@@ -21,6 +21,15 @@ abstract final class VesperColors {
   static const mist = Color(VesperPalette.mist);
   static const ash = Color(VesperPalette.ash);
 
+  /// Warm parchment for section headings in a memory (`#EDE6DC`, 14.6:1 on surface).
+  static const parchment = Color(0xFFEDE6DC);
+
+  /// The arcs and rings the Astral Sea draws around the memory or person you pick: warm
+  /// terracotta (`#C85A3B`) for threads, and amber (`#E2A857`) for the memories they reach and the
+  /// people tied to them. Used on the map only, and only while something is picked.
+  static const connection = Color(0xFFC85A3B);
+  static const connectionGlow = Color(0xFFE2A857);
+
   /// The hairline at [strength] of its normal alpha (1 = unchanged). Misted cards fade
   /// their border with this; it is still the hairline, never a second color.
   static Color hairlineAt(double strength) =>

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'dart:typed_data';
+import 'dart:ui' show Offset, Rect;
 
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:vesper_core/vesper_core.dart';
@@ -26,7 +27,25 @@ class AstralPerson {
   final List<String> cardIds;
 }
 
-/// A wax-seal node: a dossier placed among the memories that mention the person.
+/// What the map is looking at closely: one memory star or one person's seal. Its direct
+/// connections are drawn as arcs and everything unrelated dims.
+@immutable
+class AstralFocus {
+  const AstralFocus.star(int index) : star = index, seal = null;
+  const AstralFocus.seal(int index) : star = null, seal = index;
+
+  final int? star;
+  final int? seal;
+
+  @override
+  bool operator ==(Object other) =>
+      other is AstralFocus && other.star == star && other.seal == seal;
+
+  @override
+  int get hashCode => Object.hash(star, seal);
+}
+
+/// A wax-seal node: a dossier placed near the memories that mention the person.
 class AstralSeal {
   const AstralSeal({
     required this.id,
@@ -65,9 +84,10 @@ class AstralScene {
     required this.threadA,
     required this.threadB,
     required this.threadContradiction,
-    required this.skeletonA,
-    required this.skeletonB,
     required this.seals,
+    required this.neighbors,
+    required this.sealsOfStar,
+    required this.primary,
     required this.clusters,
     required this.bounds,
     required this.grid,
@@ -91,11 +111,17 @@ class AstralScene {
   final Int32List threadA;
   final Int32List threadB;
   final List<bool> threadContradiction;
-
-  /// The faint hairlines that join each star to its nearest neighbor in its constellation.
-  final Int32List skeletonA;
-  final Int32List skeletonB;
   final List<AstralSeal> seals;
+
+  /// For each star, the stars it shares a Memory Thread with.
+  final List<List<int>> neighbors;
+
+  /// For each star, the seals of the people it mentions.
+  final List<List<int>> sealsOfStar;
+
+  /// Pinned memories, and the most typical memory of each constellation: a little bigger, with a
+  /// short caption.
+  final List<bool> primary;
   final List<AstralCluster> clusters;
 
   /// (minX, minY, maxX, maxY) of everything drawn.
@@ -171,27 +197,36 @@ class AstralScene {
       tb.add(hi);
       tc.add(e.contradiction);
     }
+    final neighbors = [for (var i = 0; i < n; i++) <int>[]];
+    for (var i = 0; i < ta.length; i++) {
+      if (!neighbors[ta[i]].contains(tb[i])) neighbors[ta[i]].add(tb[i]);
+      if (!neighbors[tb[i]].contains(ta[i])) neighbors[tb[i]].add(ta[i]);
+    }
 
     final grid = SpatialGrid.build(xs, ys, cellSize: 48);
 
-    // The skeleton: each star to its nearest neighbor of the same constellation.
-    final sa = <int>[];
-    final sb = <int>[];
-    final skeletonSeen = <int>{};
+    // Primary memories: pinned ones, and the star nearest the middle of each constellation.
+    final primary = List<bool>.filled(n, false);
     for (var i = 0; i < n; i++) {
-      for (final j in grid.within(xs[i], ys[i], 60)) {
-        if (j == i || clusterOf[j] != clusterOf[i]) continue;
-        final lo = math.min(i, j);
-        final hi = math.max(i, j);
-        if (skeletonSeen.add(lo * n + hi)) {
-          sa.add(lo);
-          sb.add(hi);
+      if (cards[ids[i]]!.isPinned) primary[i] = true;
+    }
+    for (var c = 0; c < layout.clusters.length; c++) {
+      final cl = layout.clusters[c];
+      var best = -1;
+      var bestDistance = double.infinity;
+      for (var i = 0; i < n; i++) {
+        if (clusterOf[i] != c) continue;
+        final d = math.pow(xs[i] - cl.cx, 2) + math.pow(ys[i] - cl.cy, 2);
+        if (d < bestDistance) {
+          bestDistance = d.toDouble();
+          best = i;
         }
-        break;
       }
+      if (best >= 0) primary[best] = true;
     }
 
     final seals = <AstralSeal>[];
+    final sealsOfStar = [for (var i = 0; i < n; i++) <int>[]];
     for (final p in people) {
       final stars = [
         for (final id in p.cardIds)
@@ -204,13 +239,18 @@ class AstralScene {
         cx += xs[s];
         cy += ys[s];
       }
+      // The seal sits near the memories that mention the person, on a free spot.
+      final spot = _freeSpot(grid, seals, layout.clusters, cx / stars.length, cy / stars.length);
+      for (final s in stars) {
+        sealsOfStar[s].add(seals.length);
+      }
       seals.add(
         AstralSeal(
           id: p.id,
           name: p.name,
           initial: PersonNames.initial(p.name),
-          x: cx / stars.length,
-          y: cy / stars.length,
+          x: spot.dx,
+          y: spot.dy,
           stars: stars,
         ),
       );
@@ -238,9 +278,10 @@ class AstralScene {
       threadA: Int32List.fromList(ta),
       threadB: Int32List.fromList(tb),
       threadContradiction: tc,
-      skeletonA: Int32List.fromList(sa),
-      skeletonB: Int32List.fromList(sb),
       seals: seals,
+      neighbors: neighbors,
+      sealsOfStar: sealsOfStar,
+      primary: primary,
       clusters: layout.clusters,
       bounds: bounds,
       grid: grid,
@@ -261,14 +302,99 @@ class AstralScene {
     threadA: Int32List(0),
     threadB: Int32List(0),
     threadContradiction: const [],
-    skeletonA: Int32List(0),
-    skeletonB: Int32List(0),
     seals: const [],
+    neighbors: const [],
+    sealsOfStar: const [],
+    primary: const [],
     clusters: const [],
     bounds: (-1, -1, 1, 1),
     grid: SpatialGrid.build(Float64List(0), Float64List(0)),
     fallback: false,
   );
+
+  /// The nearest place to ([x], [y]) where a seal does not sit on a star or on another seal.
+  /// Searched on a widening spiral, so the same people always get the same places.
+  static Offset _freeSpot(
+    SpatialGrid grid,
+    List<AstralSeal> placed,
+    List<AstralCluster> clusters,
+    double x,
+    double y,
+  ) {
+    const clearance = 28.0;
+    const apart = 44.0;
+    for (var k = 0; k < 600; k++) {
+      final r = k == 0 ? 0.0 : 12 * math.sqrt(k);
+      final a = k * AstralLayout.goldenAngle;
+      final px = x + r * math.cos(a);
+      final py = y + r * math.sin(a);
+      if (grid.within(px, py, clearance).isNotEmpty) continue;
+      // Not under a constellation's badge, which sits just above its top edge.
+      if (clusters.any(
+        (c) => (px - c.cx).abs() < 110 && py > c.cy - c.radius - 90 && py < c.cy - c.radius + 10,
+      )) {
+        continue;
+      }
+      if (placed.any((s) => math.pow(s.x - px, 2) + math.pow(s.y - py, 2) < apart * apart)) {
+        continue;
+      }
+      return Offset(px, py);
+    }
+    return Offset(x, y);
+  }
+
+  /// The name of constellation [c] for a badge or a pill: its most telling tag in sentence case, or
+  /// a plain word when it has none.
+  String clusterName(int c) {
+    final words = clusters[c].label;
+    if (words.isEmpty) return 'Memories';
+    return sentenceCase(words.first);
+  }
+
+  /// The indexes of the stars in constellation [c].
+  List<int> starsOf(int c) => [
+    for (var i = 0; i < ids.length; i++)
+      if (clusterOf[i] == c) i,
+  ];
+
+  /// The box of constellation [c]: its disc, in map units.
+  Rect clusterRect(int c) {
+    final cl = clusters[c];
+    return Rect.fromCircle(center: Offset(cl.cx, cl.cy), radius: cl.radius);
+  }
+
+  /// [clusterRect] as (minX, minY, maxX, maxY).
+  (double, double, double, double) clusterBounds(int c) {
+    final r = clusterRect(c);
+    return (r.left, r.top, r.right, r.bottom);
+  }
+
+  /// The whole map as a rectangle.
+  Rect get boundsRect => Rect.fromLTRB(bounds.$1, bounds.$2, bounds.$3, bounds.$4);
+
+  /// Every star that [focus] reaches directly, and the focus itself. These stay lit.
+  Set<int> litStars(AstralFocus focus) {
+    final star = focus.star;
+    if (star != null) return {star, ...neighbors[star]};
+    final seal = focus.seal;
+    if (seal != null && seal >= 0 && seal < seals.length) return {...seals[seal].stars};
+    return const {};
+  }
+
+  /// The seals [focus] reaches directly, and the focus itself when it is a seal.
+  Set<int> litSeals(AstralFocus focus) {
+    final star = focus.star;
+    if (star != null) return {...sealsOfStar[star]};
+    final seal = focus.seal;
+    return seal == null ? const {} : {seal};
+  }
+
+  /// The first two words of [title], for the caption under a primary star.
+  static String shortCaption(String title) {
+    final words = title.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+    if (words.length <= 2) return words.join(' ');
+    return '${words.take(2).join(' ')}...';
+  }
 
   /// The star under map point ([x], [y]) within [reach] map units, or null.
   int? starAt(double x, double y, double reach) => grid.nearest(x, y, reach);

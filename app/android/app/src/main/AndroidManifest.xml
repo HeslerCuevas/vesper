@@ -3,6 +3,9 @@
          notification bell, never at launch. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Voice notes. RECORD_AUDIO is also asked for at run time, the first time a recording starts. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <application
         android:label="Vesper"
         android:name="${applicationName}"

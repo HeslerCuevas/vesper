@@ -14,6 +14,8 @@ import 'package:vesper/features/grimoire/task_row.dart';
 import 'package:vesper/features/grimoire/todo_stream.dart';
 import 'package:vesper/features/notifications/notification_center.dart';
 import 'package:vesper/features/notifications/notification_providers.dart';
+import 'package:vesper/features/settings/settings_action_row.dart';
+import 'package:vesper/theme/quiet_button.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
@@ -199,7 +201,14 @@ void main() {
 
     container.read(routerProvider).go('/settings');
     await settle(tester);
-    final button = find.text('Send a memory-attached notification now');
+    // The action is the button on the row, not its title.
+    final button = find.descendant(
+      of: find.ancestor(
+        of: find.text('Send a memory-attached notification now'),
+        matching: find.byType(SettingsActionRow),
+      ),
+      matching: find.byType(QuietButton),
+    );
     await tester.ensureVisible(button);
     await tester.pump();
     await tester.tap(button);

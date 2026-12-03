@@ -137,7 +137,7 @@ class GhostCard extends StatelessWidget {
                 children: [
                   if (onDismiss != null) QuietButton(label: 'Dismiss', onPressed: onDismiss),
                   if (onResolve != null)
-                    QuietButton(label: 'Resolved \u2014 I changed my mind', onPressed: onResolve),
+                    QuietButton(label: 'Resolved, I changed my mind', onPressed: onResolve),
                 ],
               ),
             ],

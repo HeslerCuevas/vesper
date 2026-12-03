@@ -53,7 +53,7 @@ void main() {
 
   testWidgets('the bottom bar has the four destinations and no archive', (tester) async {
     await pumpVesper(tester, screen: TestScreen.phone);
-    for (final label in ['Stream', 'Grimoire', 'Astral Sea', 'Dossiers']) {
+    for (final label in ['Stream', 'Calendar', 'Stars', 'People']) {
       expect(
         find.descendant(of: find.byType(VesperBottomNav), matching: find.text(label)),
         findsOneWidget,
@@ -65,7 +65,7 @@ void main() {
   testWidgets('tapping a destination switches branch', (tester) async {
     await pumpVesper(tester, screen: TestScreen.phone);
     await tester.tap(
-      find.descendant(of: find.byType(VesperBottomNav), matching: find.text('Grimoire')),
+      find.descendant(of: find.byType(VesperBottomNav), matching: find.text('Calendar')),
     );
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.byType(GrimoireScreen), findsOneWidget);
@@ -86,7 +86,7 @@ void main() {
       expect(find.byType(SummonPalette), findsNothing);
     });
 
-    testWidgets('G then T jumps to the Grimoire', (tester) async {
+    testWidgets('G then T jumps to the Calendar', (tester) async {
       await pumpVesper(tester);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyG, character: 'g');
       await tester.sendKeyEvent(LogicalKeyboardKey.keyT, character: 't');

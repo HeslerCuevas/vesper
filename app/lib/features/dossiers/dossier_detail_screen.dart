@@ -78,6 +78,10 @@ class _DossierDetailScreenState extends ConsumerState<DossierDetailScreen> {
     final type = VesperTypography.of(context);
     final compact = Breakpoint.of(context).isCompact;
     final pad = compact ? VesperMetrics.s4 : VesperMetrics.s10;
+    // Under the floating bottom bar on a phone, so the last card and its player stay visible.
+    final bottomClearance = compact
+        ? MediaQuery.paddingOf(context).bottom + kBottomNavigationBarHeight + 32
+        : VesperMetrics.s10;
 
     Widget back() => Padding(
       padding: const EdgeInsets.fromLTRB(VesperMetrics.s2, VesperMetrics.s2, 0, 0),
@@ -149,200 +153,218 @@ class _DossierDetailScreenState extends ConsumerState<DossierDetailScreen> {
           Expanded(
             child: SingleChildScrollView(
               primary: true,
-              padding: EdgeInsets.fromLTRB(pad, VesperMetrics.s4, pad, VesperMetrics.s10),
+              // On a phone the last memory scrolls clear of the floating bottom bar.
+              padding: EdgeInsets.fromLTRB(pad, VesperMetrics.s4, pad, bottomClearance),
               child: Align(
                 alignment: Alignment.topLeft,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 720),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              PortraitSilhouette(seed: d.id, size: 72),
-                              Positioned(
-                                right: -10,
-                                bottom: -10,
-                                child: WaxSeal(
-                                  initial: WaxSeal.initialOf(d.name),
-                                  seed: d.id,
-                                  size: 32,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(width: VesperMetrics.s5),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                  // Full width up to 720, so every memory card below is exactly as wide as the rest.
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Stack(
+                              clipBehavior: Clip.none,
                               children: [
-                                Semantics(
-                                  header: true,
-                                  child: Text(d.name, style: type.drawerTitle),
-                                ),
-                                const SizedBox(height: VesperMetrics.s1),
-                                Text(
-                                  'Mentioned in ${memoryCount(entry.mentions.length)}. '
-                                  'Last mentioned ${quietTimestamp(entry.lastMention, now: now)}.',
-                                  style: type.caption,
-                                ),
-                                if (d.aliases.isNotEmpty)
-                                  Text(
-                                    'Also written as ${d.aliases.join(', ')}.',
-                                    style: type.caption,
+                                PortraitSilhouette(seed: d.id, size: 72),
+                                Positioned(
+                                  right: -10,
+                                  bottom: -10,
+                                  child: WaxSeal(
+                                    initial: WaxSeal.initialOf(d.name),
+                                    seed: d.id,
+                                    size: 32,
                                   ),
+                                ),
                               ],
                             ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: VesperMetrics.s4),
-                      Wrap(
-                        spacing: VesperMetrics.s2,
-                        runSpacing: VesperMetrics.s2,
-                        children: [
-                          QuietButton(
-                            label: 'Rename',
-                            icon: VesperIcons.renamePerson,
-                            onPressed: () => setState(() {
-                              _name.text = d.name;
-                              _panel = _panel == _Panel.rename ? _Panel.none : _Panel.rename;
-                            }),
-                          ),
-                          if (others.isNotEmpty)
-                            QuietButton(
-                              label: 'Merge',
-                              icon: VesperIcons.mergePeople,
-                              onPressed: () => setState(() {
-                                _mergeWith = null;
-                                _panel = _panel == _Panel.merge ? _Panel.none : _Panel.merge;
-                              }),
-                            ),
-                        ],
-                      ),
-                      if (_panel == _Panel.rename) ...[
-                        const SizedBox(height: VesperMetrics.s3),
-                        _RenamePanel(
-                          controller: _name,
-                          onSave: () => _saveName(d),
-                          onCancel: () => setState(() => _panel = _Panel.none),
-                        ),
-                      ],
-                      if (_panel == _Panel.merge) ...[
-                        const SizedBox(height: VesperMetrics.s3),
-                        _MergePanel(
-                          keep: d,
-                          candidates: others,
-                          chosen: _mergeWith,
-                          onChoose: (id) => setState(() => _mergeWith = id),
-                          onConfirm: () => _merge(d),
-                          onCancel: () => setState(() {
-                            _panel = _Panel.none;
-                            _mergeWith = null;
-                          }),
-                        ),
-                      ],
-                      const SizedBox(height: VesperMetrics.s6),
-                      section('Traits and preferences', [
-                        if (d.aggregatedTraits.isEmpty)
-                          Text('Nothing has been noted about them yet.', style: type.body)
-                        else
-                          for (final t in d.aggregatedTraits)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: VesperMetrics.s3),
+                            const SizedBox(width: VesperMetrics.s5),
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(t.text, style: type.body),
-                                  source(t.sourceCardId),
+                                  Semantics(
+                                    header: true,
+                                    child: Text(d.name, style: type.drawerTitle),
+                                  ),
+                                  const SizedBox(height: VesperMetrics.s1),
+                                  Text(
+                                    'Mentioned in ${memoryCount(entry.mentions.length)}. '
+                                    'Last mentioned ${quietTimestamp(entry.lastMention, now: now)}.',
+                                    style: type.caption,
+                                  ),
+                                  if (d.aliases.isNotEmpty)
+                                    Text(
+                                      'Also written as ${d.aliases.join(', ')}.',
+                                      style: type.caption,
+                                    ),
                                 ],
                               ),
                             ),
-                      ]),
-                      section('Shared recommendations', [
-                        if (recommendations.isEmpty)
-                          Text('They have not recommended anything yet.', style: type.body)
-                        else
-                          for (final r in recommendations)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Padding(
-                                    padding: const EdgeInsets.only(top: 3, right: VesperMetrics.s2),
-                                    child: Icon(
-                                      switch (r.type) {
-                                        EntityType.book => VesperIcons.recommendBook,
-                                        EntityType.tool => VesperIcons.recommendTool,
-                                        EntityType.place => VesperIcons.recommendPlace,
-                                        _ => VesperIcons.recommendOrganization,
-                                      },
-                                      size: VesperMetrics.iconSmall,
-                                      color: VesperColors.textSecondary,
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(r.name, style: type.body),
-                                        source(r.cardId),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
+                          ],
+                        ),
+                        const SizedBox(height: VesperMetrics.s4),
+                        Wrap(
+                          spacing: VesperMetrics.s2,
+                          runSpacing: VesperMetrics.s2,
+                          children: [
+                            QuietButton(
+                              label: 'Rename',
+                              icon: VesperIcons.renamePerson,
+                              onPressed: () => setState(() {
+                                _name.text = d.name;
+                                _panel = _panel == _Panel.rename ? _Panel.none : _Panel.rename;
+                              }),
                             ),
-                      ]),
-                      section('Open items', [
-                        if (openItems.isEmpty)
-                          Text('Nothing open involves them.', style: type.body)
-                        else
-                          for (final a in openItems)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
-                              child: Pressable(
-                                onTap: () => openMemoryFrom(context, ref, a.sourceCardId),
-                                semanticLabel: 'Open item: ${a.title}',
-                                builder: (context, state) => Column(
+                            if (others.isNotEmpty)
+                              QuietButton(
+                                label: 'Merge',
+                                icon: VesperIcons.mergePeople,
+                                onPressed: () => setState(() {
+                                  _mergeWith = null;
+                                  _panel = _panel == _Panel.merge ? _Panel.none : _Panel.merge;
+                                }),
+                              ),
+                          ],
+                        ),
+                        if (_panel == _Panel.rename) ...[
+                          const SizedBox(height: VesperMetrics.s3),
+                          _RenamePanel(
+                            controller: _name,
+                            onSave: () => _saveName(d),
+                            onCancel: () => setState(() => _panel = _Panel.none),
+                          ),
+                        ],
+                        if (_panel == _Panel.merge) ...[
+                          const SizedBox(height: VesperMetrics.s3),
+                          _MergePanel(
+                            keep: d,
+                            candidates: others,
+                            chosen: _mergeWith,
+                            onChoose: (id) => setState(() => _mergeWith = id),
+                            onConfirm: () => _merge(d),
+                            onCancel: () => setState(() {
+                              _panel = _Panel.none;
+                              _mergeWith = null;
+                            }),
+                          ),
+                        ],
+                        const SizedBox(height: VesperMetrics.s6),
+                        section('Traits and preferences', [
+                          if (d.aggregatedTraits.isEmpty)
+                            Text('Nothing has been noted about them yet.', style: type.body)
+                          else
+                            for (final t in d.aggregatedTraits)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: VesperMetrics.s3),
+                                child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      a.title,
-                                      style: type.body.copyWith(
-                                        color: state.hovered
-                                            ? VesperColors.textPrimary
-                                            : type.body.color,
-                                      ),
-                                    ),
-                                    if (a.dueDate != null)
-                                      Text(
-                                        quietTimestamp(a.dueDate!, now: now),
-                                        style: type.caption,
-                                      ),
+                                    Text(t.text, style: type.body),
+                                    source(t.sourceCardId),
                                   ],
                                 ),
                               ),
-                            ),
-                      ]),
-                      InspectionHeading(
-                        'Every memory that mentions them (${entry.mentions.length})',
-                      ),
-                      for (final c in entry.mentions)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: VesperMetrics.s4),
-                          child: IndexCard(
-                            key: ValueKey('feed_${c.id}'),
-                            cardId: c.id,
-                            onTap: () => openMemoryFrom(context, ref, c.id),
-                          ),
+                        ]),
+                        section('Shared recommendations', [
+                          if (recommendations.isEmpty)
+                            Text('They have not recommended anything yet.', style: type.body)
+                          else
+                            for (final r in recommendations)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(
+                                        top: 3,
+                                        right: VesperMetrics.s2,
+                                      ),
+                                      child: Icon(
+                                        switch (r.type) {
+                                          EntityType.book => VesperIcons.recommendBook,
+                                          EntityType.tool => VesperIcons.recommendTool,
+                                          EntityType.place => VesperIcons.recommendPlace,
+                                          _ => VesperIcons.recommendOrganization,
+                                        },
+                                        size: VesperMetrics.iconSmall,
+                                        color: VesperColors.textSecondary,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(r.name, style: type.body),
+                                          source(r.cardId),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                        ]),
+                        section('Open items', [
+                          if (openItems.isEmpty)
+                            Text('Nothing open involves them.', style: type.body)
+                          else
+                            for (final a in openItems)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
+                                child: Pressable(
+                                  onTap: () => openMemoryFrom(context, ref, a.sourceCardId),
+                                  semanticLabel: 'Open item: ${a.title}',
+                                  builder: (context, state) => Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        a.title,
+                                        style: type.body.copyWith(
+                                          color: state.hovered
+                                              ? VesperColors.textPrimary
+                                              : type.body.color,
+                                        ),
+                                      ),
+                                      if (a.dueDate != null)
+                                        Text(
+                                          quietTimestamp(a.dueDate!, now: now),
+                                          style: type.caption,
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                        ]),
+                        InspectionHeading(
+                          'Every memory that mentions them (${entry.mentions.length})',
                         ),
-                    ],
+                        // The memories: one column, every card the same width whatever its text.
+                        Column(
+                          key: const ValueKey('dossier_memories'),
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final c in entry.mentions)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: VesperMetrics.s4),
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  child: IndexCard(
+                                    key: ValueKey('feed_${c.id}'),
+                                    cardId: c.id,
+                                    onTap: () => openMemoryFrom(context, ref, c.id),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -451,7 +473,7 @@ class _MergePanel extends StatelessWidget {
         if (picked != null) ...[
           const SizedBox(height: VesperMetrics.s3),
           Text(
-            'Merging keeps one dossier named ${keep.name} with everything from ${picked.name}. '
+            'Merging keeps one person named ${keep.name} with everything from ${picked.name}. '
             'No memory is changed.',
             style: type.caption,
           ),

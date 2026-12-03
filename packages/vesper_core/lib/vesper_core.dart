@@ -62,6 +62,7 @@ export 'src/tasks/calendar_days.dart';
 export 'src/tasks/calendar_entries.dart';
 export 'src/tasks/task_reducer.dart';
 export 'src/tasks/todo_groups.dart';
+export 'src/text/sentence_case.dart';
 export 'src/urgency/urgency.dart';
 export 'src/vault/seed_anchors.dart';
 export 'src/vault/vault_invariants.dart';

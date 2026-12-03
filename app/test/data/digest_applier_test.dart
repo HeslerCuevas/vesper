@@ -353,7 +353,7 @@ void main() {
         ),
         requestedSteps: allSteps,
       );
-      expect((await read('c1')).structuredTable!.rows.last, ['Galaxy', '—']);
+      expect((await read('c1')).structuredTable!.rows.last, ['Galaxy', '-']);
     });
 
     test('a table that cannot be drawn is dropped, not stored', () async {

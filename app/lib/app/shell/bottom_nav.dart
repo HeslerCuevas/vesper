@@ -88,7 +88,14 @@ class _BottomNavItem extends StatelessWidget {
             children: [
               Icon(section.icon, size: VesperMetrics.iconMedium, color: color),
               const SizedBox(height: VesperMetrics.s1),
-              Text(section.label, style: style.copyWith(color: color), maxLines: 1),
+              Text(
+                section.label,
+                style: style.copyWith(color: color),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
             ],
           ),
         ),

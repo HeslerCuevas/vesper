@@ -25,6 +25,9 @@ import 'action_text.dart';
 // never carries them (design system: no rows of pills).
 
 /// A small outlined control, 28 dp tall: hairline border, no fill until hovered.
+///
+/// With [expand] it fills the width it is given, centres its label and matches a
+/// `QuietButton` (36 dp tall), for a grid of equal buttons.
 class ActionControlButton extends StatelessWidget {
   const ActionControlButton({
     required this.label,
@@ -32,6 +35,7 @@ class ActionControlButton extends StatelessWidget {
     this.icon,
     this.semanticLabel,
     this.selected = false,
+    this.expand = false,
     super.key,
   });
 
@@ -43,18 +47,29 @@ class ActionControlButton extends StatelessWidget {
   /// A chosen option of a pair: a filled surface instead of the bare hairline.
   final bool selected;
 
+  /// Fill the given width and match the 36 dp quiet button. The label is cut with an
+  /// ellipsis before it can wrap.
+  final bool expand;
+
   static const double height = 28;
+
+  /// The height when [expand] is on.
+  static const double expandedHeight = 36;
 
   @override
   Widget build(BuildContext context) {
     final type = VesperTypography.of(context);
+    final textStyle = expand
+        ? type.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600)
+        : type.label.copyWith(fontSize: 12, fontWeight: FontWeight.w500);
     return Pressable(
       onTap: onPressed,
       semanticLabel: semanticLabel ?? label,
       builder: (context, state) => AnimatedContainer(
         duration: VesperMetrics.micro,
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: VesperMetrics.s3),
+        height: expand ? expandedHeight : height,
+        alignment: expand ? Alignment.center : null,
+        padding: EdgeInsets.symmetric(horizontal: expand ? VesperMetrics.s2 : VesperMetrics.s3),
         decoration: BoxDecoration(
           color: selected ? VesperColors.elevated : (state.hovered ? VesperColors.canvas : null),
           borderRadius: BorderRadius.circular(VesperMetrics.radiusControl),
@@ -64,10 +79,25 @@ class ActionControlButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 14, color: VesperColors.textPrimary),
-              const SizedBox(width: VesperMetrics.s1 + 2),
+              Icon(
+                icon,
+                size: expand ? VesperMetrics.iconSmall : 14,
+                color: VesperColors.textPrimary,
+              ),
+              SizedBox(width: expand ? VesperMetrics.s2 : VesperMetrics.s1 + 2),
             ],
-            Text(label, style: type.label.copyWith(fontSize: 12, fontWeight: FontWeight.w500)),
+            if (expand)
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle,
+                ),
+              )
+            else
+              Text(label, style: textStyle),
           ],
         ),
       ),

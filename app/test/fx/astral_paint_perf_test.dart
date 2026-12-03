@@ -64,6 +64,7 @@ void main() {
       camera: camera,
       cache: cache,
       labelStyle: const TextStyle(fontSize: 14),
+      countStyle: const TextStyle(fontSize: 12),
       captionStyle: const TextStyle(fontSize: 12),
       sealStyle: const TextStyle(fontSize: 12),
     );

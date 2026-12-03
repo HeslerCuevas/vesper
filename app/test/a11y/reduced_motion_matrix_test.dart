@@ -35,7 +35,7 @@ final _stillThere = <VaultSurface, Pattern>{
   VaultSurface.streamAfterWelcome: RegExp('Expires in'),
   VaultSurface.grimoire: 'To do',
   VaultSurface.astral: RegExp(r'\d+ memories in \d+ constellations?\.'),
-  VaultSurface.dossiers: RegExp('Dossiers'),
+  VaultSurface.dossiers: RegExp('People'),
   VaultSurface.settings: RegExp('Reduce motion|Settings', caseSensitive: false),
   VaultSurface.notifications: 'Notifications',
   VaultSurface.compileBar: RegExp(r'\d+ selected'),

@@ -69,6 +69,23 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
+  flutter_launcher_icons: ^0.14.4
+
+# App icon: the terracotta seal and white quill, drawn by `python tool/make_app_icon.py` at the
+# repo root. Regenerate every platform's icons with `dart run flutter_launcher_icons`.
+flutter_launcher_icons:
+  android: ic_launcher
+  ios: true
+  remove_alpha_ios: true
+  image_path: assets/icon/vesper_icon.png
+  min_sdk_android: 21
+  adaptive_icon_background: "#0F0D0C"
+  adaptive_icon_foreground: assets/icon/vesper_icon_foreground.png
+  web:
+    generate: true
+    image_path: assets/icon/vesper_icon.png
+    background_color: "#0F0D0C"
+    theme_color: "#0F0D0C"
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

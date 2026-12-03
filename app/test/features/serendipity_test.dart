@@ -12,8 +12,10 @@ import 'package:vesper/data/media/media_store.dart';
 import 'package:vesper/data/serendipity/serendipity_service.dart';
 import 'package:vesper/data/settings/settings_repository.dart';
 import 'package:vesper/features/astral/astral_providers.dart';
+import 'package:vesper/features/astral/astral_serendipity_pill.dart';
 import 'package:vesper/features/serendipity/serendipity_card.dart';
 import 'package:vesper/features/serendipity/serendipity_providers.dart';
+import 'package:vesper/features/stream/index_card.dart';
 import 'package:vesper/features/stream/stream_providers.dart';
 import 'package:vesper/fx/astral_sea_painter.dart';
 import 'package:vesper_core/vesper_core.dart';
@@ -268,52 +270,30 @@ void main() {
       expect(_container(tester).read(selectedCardIdProvider), today.recentId);
     });
 
-    serendipity('the bottle waits on the shore of the Astral Sea and opens the pair', (
-      tester,
-    ) async {
+    serendipity('the Serendipity pill waits on the Astral Sea and opens the pair', (tester) async {
       await pump(tester);
       _container(tester).read(routerProvider).go('/astral');
       await _settle(tester);
-      final painter = tester
-          .widgetList<CustomPaint>(find.byType(CustomPaint))
-          .map((p) => p.painter)
-          .whereType<AstralSeaPainter>()
-          .single;
-      expect(painter.bottle, isNotNull);
-
-      final origin = tester.getTopLeft(
-        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
-      );
-      final size = tester.getSize(
-        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
-      );
-      await tester.tapAt(origin + AstralBottle.restingRect(size).center);
+      expect(find.byType(AstralSerendipityPill), findsOneWidget);
+      // The old painted bottle is gone: the painter only draws stars, seals and labels.
+      await tester.tap(find.byType(AstralSerendipityPill));
       await _settle(tester);
       expect(find.byType(SerendipityPairView), findsOneWidget);
       expect(find.text('Shuffle again'), findsOneWidget);
       expect(find.textContaining('Both mention Carlos'), findsOneWidget);
     });
 
-    serendipity('on a phone the bottle rests above the tab bar and a screen reader can open it', (
+    serendipity('on a phone the pill rests above the tab bar and a screen reader can open it', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
       await pump(tester, screen: TestScreen.phone);
       _container(tester).read(routerProvider).go('/astral');
       await _settle(tester);
-      final painter = tester
-          .widgetList<CustomPaint>(find.byType(CustomPaint))
-          .map((p) => p.painter)
-          .whereType<AstralSeaPainter>()
-          .single;
-      expect(painter.bottomInset, 96);
-      final view = tester.getSize(
-        find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
-      );
-      expect(
-        AstralBottle.restingRect(view, bottomInset: painter.bottomInset).bottom,
-        lessThanOrEqualTo(view.height - 96),
-      );
+      final pill = tester.getRect(find.byType(AstralSerendipityPill));
+      final view = tester.view.physicalSize / tester.view.devicePixelRatio;
+      expect(pill.bottom, lessThanOrEqualTo(view.height - 96), reason: 'above the bottom bar');
+      expect(pill.right, lessThanOrEqualTo(view.width));
 
       final label = find.bySemanticsLabel("Today's Serendipity pairing");
       expect(label, findsOneWidget);
@@ -323,7 +303,32 @@ void main() {
       semantics.dispose();
     });
 
-    serendipity('reduced motion keeps the bottle still on the shore', (tester) async {
+    for (final screen in [TestScreen.phone, TestScreen.laptop]) {
+      serendipity('the pill never covers the memory preview on a ${screen.name}', (tester) async {
+        await pump(tester, screen: screen);
+        _container(tester).read(routerProvider).go('/astral');
+        await _settle(tester);
+        final painter = tester
+            .widgetList<CustomPaint>(find.byType(CustomPaint))
+            .map((p) => p.painter)
+            .whereType<AstralSeaPainter>()
+            .single;
+        final origin = tester.getTopLeft(
+          find.byWidgetPredicate((w) => w is CustomPaint && w.painter is AstralSeaPainter),
+        );
+        final index = painter.scene.indexOf[painter.scene.ids.first]!;
+        await tester.tapAt(
+          origin + painter.camera.toScreen(painter.scene.xs[index], painter.scene.ys[index]),
+        );
+        await _settle(tester);
+        expect(find.byType(IndexCard), findsOneWidget);
+        final pill = tester.getRect(find.byType(AstralSerendipityPill));
+        final preview = tester.getRect(find.byType(IndexCard));
+        expect(pill.overlaps(preview), isFalse, reason: '$pill vs $preview');
+        expect(pill.bottom, lessThanOrEqualTo(preview.top + 0.5), reason: 'the pill is above');
+      });
+    }
+    serendipity('reduced motion keeps the constellations still', (tester) async {
       await pump(tester, settings: const SettingsState(reducedMotion: true));
       _container(tester).read(routerProvider).go('/astral');
       await _settle(tester);
@@ -332,27 +337,8 @@ void main() {
           .map((p) => p.painter)
           .whereType<AstralSeaPainter>()
           .single;
-      expect(painter.bottle, isNotNull);
       expect(painter.clock, isNull);
-      // At rest: the rectangle does not move with time.
-      const view = Size(900, 500);
-      expect(
-        AstralSeaPainter.bottleRectAt(view, progress: 1, bob: 0),
-        AstralBottle.restingRect(view),
-      );
-    });
-
-    test('the bottle drifts in from the left and bobs when motion is on', () {
-      const view = Size(900, 500);
-      final start = AstralSeaPainter.bottleRectAt(view, progress: 0, bob: 0);
-      final middle = AstralSeaPainter.bottleRectAt(view, progress: 0.5, bob: 0);
-      final end = AstralSeaPainter.bottleRectAt(view, progress: 1, bob: 0);
-      expect(start.right, lessThan(0));
-      expect(middle.left, greaterThan(start.left));
-      expect(end.left, greaterThan(middle.left));
-      expect(AstralSeaPainter.bottleRectAt(view, progress: 1, bob: 3).top, end.top + 3);
-      expect(AstralSeaPainter.hitsBottle(view, end.center), isTrue);
-      expect(AstralSeaPainter.hitsBottle(view, const Offset(5, 5)), isFalse);
+      expect(find.byType(AstralSerendipityPill), findsOneWidget);
     });
   });
 }

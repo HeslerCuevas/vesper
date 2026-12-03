@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vesper/app/providers.dart';
+import 'package:vesper/app/shell/sound_toggle.dart';
 import 'package:vesper/app/shell/vesper_shell.dart';
 import 'package:vesper/data/cards/card_repository.dart';
 import 'package:vesper/data/db/vesper_database.dart';
@@ -14,6 +15,7 @@ import 'package:vesper/features/notifications/notification_center.dart';
 import 'package:vesper/features/notifications/notification_providers.dart';
 import 'package:vesper/features/notifications/notification_toast.dart';
 import 'package:vesper/features/search/search_controller.dart';
+import 'package:vesper/features/stream/stream_chrome.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
@@ -278,7 +280,22 @@ void main() {
   notified('390x844: the bell sits at the top and opens the center as a sheet', (tester) async {
     await pumpAlerts(tester, screen: TestScreen.phone);
     expect(find.byType(NotificationBell), findsOneWidget);
-    expect(tester.getTopRight(find.byType(NotificationBell)).dx, greaterThan(300));
+    // The bell is in the Stream's own top bar, in one row with Sound, Search and Settings and
+    // clear of them, 8 dp apart at least.
+    Finder button(String label) =>
+        find.byWidgetPredicate((w) => w is QuietIconButton && w.label == label);
+    final row = [
+      tester.getRect(find.byType(SoundToggle)),
+      tester.getRect(find.byType(NotificationBell)),
+      tester.getRect(button('Search')),
+      tester.getRect(button('Settings')),
+    ];
+    expect(tester.getTopRight(find.byType(NotificationBell)).dx, greaterThan(200));
+    for (var i = 0; i < row.length - 1; i++) {
+      expect(row[i].overlaps(row[i + 1]), isFalse, reason: '${row[i]} vs ${row[i + 1]}');
+      expect(row[i + 1].left - row[i].right, greaterThanOrEqualTo(8 - 0.01));
+      expect(row[i].center.dy, closeTo(row[0].center.dy, 8), reason: 'one aligned row');
+    }
     await openBell(tester);
     expect(find.byType(NotificationCenterPanel), findsOneWidget);
     expect(find.text('Go to the concert'), findsOneWidget);

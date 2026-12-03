@@ -33,12 +33,15 @@ class DossiersScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(header: true, child: Text('People', style: type.hero)),
+                  Semantics(
+                    header: true,
+                    child: Text(VesperSections.dossiers.heading, style: type.hero),
+                  ),
                   const SizedBox(height: VesperMetrics.s2),
                   Text(
                     entries.isEmpty
                         ? 'People you mention in two or more memories will appear here.'
-                        : 'What you know about the people in your memories.',
+                        : 'Everyone your memories remember.',
                     style: type.body,
                   ),
                 ],

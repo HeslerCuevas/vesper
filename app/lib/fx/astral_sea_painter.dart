@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../features/astral/astral_camera.dart';
 import '../features/astral/astral_scene.dart';
 import '../theme/vesper_colors.dart';
-import '../theme/vesper_icons.dart';
 import 'ambient_clock.dart';
 import 'wax_seal.dart';
 
@@ -17,8 +16,8 @@ class AstralPaintCache {
   ui.Picture? _starfield;
   Size? _starfieldSize;
 
-  /// One soft disc, 128 px wide, that every constellation hull is drawn from. A gradient is costly
-  /// to fill over a big area every frame; one small image scaled to each hull is not.
+  /// One soft disc, 128 px wide, that every constellation's nebula is drawn from. A gradient is
+  /// costly to fill over a big area every frame; one small image scaled to each disc is not.
   ui.Image? _hull;
 
   ui.Picture? _statics;
@@ -26,10 +25,14 @@ class AstralPaintCache {
   int _staticsBucket = 0;
   Object? _staticsDim;
 
-  final Map<String, TextPainter> _text = {};
+  /// The stars and seals lit by the focus, kept so the same focus gives the same set object (the
+  /// static layer is only recorded again when this changes).
+  AstralScene? _litScene;
+  AstralFocus? _litFocus;
+  Set<int>? _litStars;
+  Set<int>? _litSeals;
 
-  /// When the bottle was first drawn, in clock seconds: it drifts ashore from then.
-  double? bottleSince;
+  final Map<String, TextPainter> _text = {};
 
   /// How many times the static layer has been recorded. Tests read it.
   int staticRecordings = 0;
@@ -56,6 +59,14 @@ class AstralPaintCache {
     return painter;
   }
 
+  void _lightFor(AstralScene scene, AstralFocus? focus) {
+    if (identical(_litScene, scene) && _litFocus == focus) return;
+    _litScene = scene;
+    _litFocus = focus;
+    _litStars = focus == null ? null : scene.litStars(focus);
+    _litSeals = focus == null ? null : scene.litSeals(focus);
+  }
+
   void dispose() {
     _starfield?.dispose();
     _hull?.dispose();
@@ -70,48 +81,33 @@ class AstralPaintCache {
   }
 }
 
-/// The small card that drifts ashore at the bottom of the map: today's Serendipity pairing.
-class AstralBottle {
-  const AstralBottle();
-
-  /// The card's size on screen.
-  static const size = Size(60, 42);
-
-  /// The resting place of the bottle in a view of [view]: low on the right, above the shore edge.
-  /// [bottomInset] lifts it clear of a bar over the bottom of the view (the phone's tab bar).
-  static Rect restingRect(Size view, {double bottomInset = 0}) => Rect.fromLTWH(
-    view.width - size.width - 72,
-    view.height - size.height - 36 - bottomInset,
-    size.width,
-    size.height,
-  );
-}
-
 /// The Astral Sea (spec 04, task 9.2, Requirement 11): the whole vault as a star chart in one
 /// paint pass per frame.
 ///
-/// From back to front: a starfield of fine noise; softly pulsing constellation hulls; then one
-/// cached [ui.Picture] with the faint skeleton lines, the threads (a contradiction as a doubled
-/// line), the stars (size by recency, brightness by prominence) and the lines to the dossier
-/// seals; then highlight and selection rings; then, at constant screen size, the terracotta
-/// wax-seal nodes, the labels that appear at zoom thresholds and the Serendipity bottle.
+/// From back to front: a starfield of fine noise; a soft nebula behind each constellation; one
+/// cached [ui.Picture] with the stars (size by recency, brightness by prominence, a larger glowing
+/// star for pinned and primary memories); then, only while a memory or a person is picked or
+/// hovered, the arcs to its direct connections in warm terracotta and amber, with everything
+/// unrelated dimmed to 30%; then highlight and selection rings; then, at constant screen size,
+/// the wax-seal people, the topic badge above each constellation, short captions and, when close,
+/// memory titles.
 ///
-/// The cached picture is re-recorded only when the scene, the search highlight or the zoom
-/// bucket changes, never when the camera pans. While motion is reduced the hulls hold still and
-/// the bottle rests on the shore.
+/// The cached picture is re-recorded only when the scene, the dimmed set or the zoom bucket
+/// changes, never when the camera pans. While motion is reduced the nebulae hold still.
 class AstralSeaPainter extends CustomPainter {
   AstralSeaPainter({
     required this.scene,
     required this.camera,
     required this.cache,
     required this.labelStyle,
+    required this.countStyle,
     required this.captionStyle,
     required this.sealStyle,
     this.clock,
     this.highlight,
     this.selected,
-    this.bottle,
-    this.bottomInset = 0,
+    this.focus,
+    this.activeCluster,
     this.reducedMotion = false,
   }) : super(repaint: Listenable.merge([camera, ?clock]));
 
@@ -119,10 +115,13 @@ class AstralSeaPainter extends CustomPainter {
   final AstralCamera camera;
   final AstralPaintCache cache;
 
-  /// Constellation names.
+  /// The topic on a constellation's badge.
   final TextStyle labelStyle;
 
-  /// Memory titles shown when zoomed in, and dossier names.
+  /// The count on a constellation's badge.
+  final TextStyle countStyle;
+
+  /// Memory titles and captions, and dossier names.
   final TextStyle captionStyle;
 
   /// The initial stamped in a seal.
@@ -134,22 +133,41 @@ class AstralSeaPainter extends CustomPainter {
   /// Star indexes that match the search. While set, the other stars dim.
   final Set<int>? highlight;
   final int? selected;
-  final AstralBottle? bottle;
 
-  /// The height of a bar over the bottom of the view, which the bottle rests above.
-  final double bottomInset;
+  /// The memory or person picked or hovered. Its direct connections are drawn as arcs and
+  /// everything unrelated dims.
+  final AstralFocus? focus;
+
+  /// The constellation chosen with a filter pill, or null for all.
+  final int? activeCluster;
   final bool reducedMotion;
 
-  /// Zoom at which constellation names fade out, and memory titles fade in.
-  static const double namesUntil = 1.6;
+  /// How bright an unrelated star, seal or caption stays while something is picked.
+  static const double dimAlpha = 0.30;
+
+  /// Zoom from which memory titles fade in.
   static const double titlesFrom = 2.0;
   static const double sealRadius = 13;
 
   static const _pulsePeriod = 7.0;
-  static const _driftSeconds = 6.0;
 
   bool get _moving => !reducedMotion && clock != null && clock!.active;
   double get _seconds => _moving ? clock!.seconds : 0;
+
+  /// What stays at full strength: the search matches if there is a search, else what the focus
+  /// reaches. Null when nothing is dimmed.
+  Set<int>? get _litStars {
+    final search = highlight;
+    if (search != null) return search;
+    cache._lightFor(scene, focus);
+    return cache._litStars;
+  }
+
+  Set<int>? get _litSeals {
+    if (highlight != null && focus == null) return null;
+    cache._lightFor(scene, focus);
+    return cache._litSeals;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -165,16 +183,16 @@ class AstralSeaPainter extends CustomPainter {
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(scale);
     canvas.translate(-camera.centerX, -camera.centerY);
-    final view = camera.visible.inflate(80);
-    _hulls(canvas, view);
+    final view = camera.visible.inflate(120);
+    _nebulae(canvas, view);
     canvas.drawPicture(_staticLayer(scale));
+    _arcs(canvas, scale);
     _rings(canvas, scale);
     canvas.restore();
 
     // ---- constant screen size
     _seals(canvas, size);
     _labels(canvas, size, scale);
-    if (bottle != null) _bottle(canvas, size);
     canvas.restore();
   }
 
@@ -208,7 +226,7 @@ class AstralSeaPainter extends CustomPainter {
     return picture;
   }
 
-  // ---------------------------------------------------------------- hulls
+  // ---------------------------------------------------------------- nebulae
 
   ui.Image _hullImage() {
     final cached = cache._hull;
@@ -223,11 +241,11 @@ class AstralSeaPainter extends CustomPainter {
           const Offset(side / 2, side / 2),
           side / 2,
           [
-            VesperColors.mist,
-            VesperColors.mist.withValues(alpha: 0.4),
-            VesperColors.mist.withValues(alpha: 0),
+            VesperColors.textPrimary,
+            VesperColors.textPrimary.withValues(alpha: 0.4),
+            VesperColors.textPrimary.withValues(alpha: 0),
           ],
-          const [0.0, 0.6, 1.0],
+          const [0.0, 0.55, 1.0],
         ),
     );
     final picture = recorder.endRecording();
@@ -236,23 +254,29 @@ class AstralSeaPainter extends CustomPainter {
     return cache._hull = image;
   }
 
-  void _hulls(Canvas canvas, Rect view) {
+  /// A soft warm glow behind each constellation, so a group reads as one thing.
+  void _nebulae(Canvas canvas, Rect view) {
     final t = _seconds;
     final image = _hullImage();
     final source = Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble());
     for (final c in scene.clusters) {
-      final disc = Rect.fromCircle(center: Offset(c.cx, c.cy), radius: c.radius * 1.15);
+      final disc = Rect.fromCircle(center: Offset(c.cx, c.cy), radius: c.radius * 1.4);
       if (!view.overlaps(disc)) continue;
       final pulse = _moving
-          ? 0.04 * math.sin(2 * math.pi * (t / _pulsePeriod + c.index * 0.137))
+          ? 0.02 * math.sin(2 * math.pi * (t / _pulsePeriod + c.index * 0.137))
           : 0.0;
+      final active = activeCluster == c.index;
+      final alpha = (active ? 0.26 : 0.16) + pulse;
       canvas.drawImageRect(
         image,
         source,
         disc,
         Paint()
           ..filterQuality = FilterQuality.low
-          ..color = VesperColors.mist.withValues(alpha: 0.11 + pulse),
+          ..colorFilter = ColorFilter.mode(
+            VesperColors.accent.withValues(alpha: alpha),
+            BlendMode.srcIn,
+          ),
       );
     }
   }
@@ -260,10 +284,10 @@ class AstralSeaPainter extends CustomPainter {
   // ---------------------------------------------------------------- the cached layer
 
   ui.Picture _staticLayer(double scale) {
-    // Strokes are recorded at a width that reads as one pixel at this zoom, so the layer is
-    // recorded again when the zoom has moved by about a quarter of an octave.
+    // Marks are recorded at a size that reads right at this zoom, so the layer is recorded again
+    // when the zoom has moved by about a quarter of an octave.
     final bucket = (math.log(scale) / math.ln2 * 2).round();
-    final dimKey = highlight;
+    final dimKey = _litStars;
     final cached = cache._statics;
     if (cached != null &&
         identical(cache._staticsScene, scene) &&
@@ -286,87 +310,112 @@ class AstralSeaPainter extends CustomPainter {
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     final px = 1 / scale; // one screen pixel in map units
-    final dimmed = highlight != null;
+    final lit = _litStars;
 
-    Paint line(Color color, double width) => Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..strokeCap = StrokeCap.round
-      ..color = color;
-
-    // The skeleton: a hairline from each star to its nearest neighbor.
-    final skeleton = Path();
-    for (var i = 0; i < scene.skeletonA.length; i++) {
-      final a = scene.skeletonA[i];
-      final b = scene.skeletonB[i];
-      skeleton
-        ..moveTo(scene.xs[a], scene.ys[a])
-        ..lineTo(scene.xs[b], scene.ys[b]);
-    }
-    canvas.drawPath(skeleton, line(VesperColors.mist.withValues(alpha: 0.16), px));
-
-    // Threads: faint stone lines; a contradiction is a doubled line.
-    final stone = Path();
-    final doubled = Path();
-    for (var i = 0; i < scene.threadA.length; i++) {
-      final a = scene.threadA[i];
-      final b = scene.threadB[i];
-      final ax = scene.xs[a];
-      final ay = scene.ys[a];
-      final bx = scene.xs[b];
-      final by = scene.ys[b];
-      if (scene.threadContradiction[i]) {
-        final dx = bx - ax;
-        final dy = by - ay;
-        final len = math.sqrt(dx * dx + dy * dy);
-        if (len == 0) continue;
-        final nx = -dy / len * 1.6 * px;
-        final ny = dx / len * 1.6 * px;
-        doubled
-          ..moveTo(ax + nx, ay + ny)
-          ..lineTo(bx + nx, by + ny)
-          ..moveTo(ax - nx, ay - ny)
-          ..lineTo(bx - nx, by - ny);
-      } else {
-        stone
-          ..moveTo(ax, ay)
-          ..lineTo(bx, by);
-      }
-    }
-    canvas.drawPath(stone, line(VesperColors.mist.withValues(alpha: 0.42), px));
-    canvas.drawPath(doubled, line(VesperColors.accent.withValues(alpha: 0.55), px));
-
-    // Lines from each dossier seal to the memories it was read from.
-    final tethers = Path();
-    for (final seal in scene.seals) {
-      for (final s in seal.stars) {
-        tethers
-          ..moveTo(seal.x, seal.y)
-          ..lineTo(scene.xs[s], scene.ys[s]);
-      }
-    }
-    canvas.drawPath(tethers, line(VesperColors.accent.withValues(alpha: 0.28), px));
-
-    // Stars.
     final star = Paint()..style = PaintingStyle.fill;
+    final spark = Path();
     for (var i = 0; i < scene.length; i++) {
-      final lit = highlight?.contains(i) ?? false;
+      final isLit = lit?.contains(i) ?? false;
       var alpha = 0.34 + 0.66 * scene.brightness[i];
-      if (dimmed) {
-        // A search hit shines at full strength, however long it has rested (Requirement 7.3).
-        alpha = lit ? 1.0 : alpha * 0.35;
+      if (lit != null) {
+        // A search hit or a connection shines at full strength, however long it has rested
+        // (Requirement 7.3); everything else drops to 30%.
+        alpha = isLit ? 1.0 : alpha * dimAlpha;
+      }
+      final center = Offset(scene.xs[i], scene.ys[i]);
+      if (scene.primary[i]) {
+        // A larger glowing star: a soft halo, then a four-point star.
+        final outer = math.max(scene.radii[i] * 1.9, 3.5 * px);
+        final halo = outer * 2.6;
+        star.shader = ui.Gradient.radial(center, halo, [
+          VesperColors.accent.withValues(alpha: 0.42 * alpha),
+          VesperColors.accent.withValues(alpha: 0),
+        ]);
+        canvas.drawCircle(center, halo, star);
+        star.shader = null;
+        _sparkle(spark, center, outer, outer * 0.42);
+        star.color = VesperColors.textPrimary.withValues(alpha: alpha);
+        canvas.drawPath(spark, star);
+        spark.reset();
+        continue;
       }
       final big = scene.radii[i] >= 4.4;
       star.color = (big ? VesperColors.textPrimary : VesperColors.textSecondary).withValues(
         alpha: alpha,
       );
       // Never smaller than about a pixel and a half on screen, however far out the view is.
-      canvas.drawCircle(Offset(scene.xs[i], scene.ys[i]), math.max(scene.radii[i], 1.6 * px), star);
+      canvas.drawCircle(center, math.max(scene.radii[i], 1.6 * px), star);
     }
     return recorder.endRecording();
   }
 
-  // ---------------------------------------------------------------- rings
+  /// A four-point star around [c]: points [outer] away, waist [inner].
+  static void _sparkle(Path path, Offset c, double outer, double inner) {
+    for (var k = 0; k < 8; k++) {
+      final radius = k.isEven ? outer : inner;
+      final angle = -math.pi / 2 + k * math.pi / 4;
+      final p = Offset(c.dx + radius * math.cos(angle), c.dy + radius * math.sin(angle));
+      if (k == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+    path.close();
+  }
+
+  // ---------------------------------------------------------------- arcs and rings
+
+  Path _arc(Offset a, Offset b, int side) {
+    final mid = Offset.lerp(a, b, 0.5)!;
+    final d = b - a;
+    final len = d.distance;
+    // A gentle bow to one side: 18% of the length, always the same side for the same pair.
+    final normal = len == 0 ? Offset.zero : Offset(-d.dy / len, d.dx / len);
+    final control = mid + normal * (len * 0.18 * side);
+    return Path()
+      ..moveTo(a.dx, a.dy)
+      ..quadraticBezierTo(control.dx, control.dy, b.dx, b.dy);
+  }
+
+  /// The arcs from the picked star or seal to what it is directly connected to. Nothing is drawn
+  /// while nothing is picked.
+  void _arcs(Canvas canvas, double scale) {
+    final f = focus;
+    if (f == null) return;
+    final px = 1 / scale;
+    final thread = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.8 * px
+      ..color = VesperColors.connection.withValues(alpha: 0.95);
+    final person = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 1.6 * px
+      ..color = VesperColors.connectionGlow.withValues(alpha: 0.9);
+    final i = f.star;
+    if (i != null && i >= 0 && i < scene.length) {
+      final from = Offset(scene.xs[i], scene.ys[i]);
+      for (final j in scene.neighbors[i]) {
+        final to = Offset(scene.xs[j], scene.ys[j]);
+        canvas.drawPath(_arc(from, to, i < j ? 1 : -1), thread);
+      }
+      for (final s in scene.sealsOfStar[i]) {
+        final seal = scene.seals[s];
+        canvas.drawPath(_arc(from, Offset(seal.x, seal.y), 1), person);
+      }
+      return;
+    }
+    final s = f.seal;
+    if (s != null && s >= 0 && s < scene.seals.length) {
+      final seal = scene.seals[s];
+      final from = Offset(seal.x, seal.y);
+      for (final j in seal.stars) {
+        canvas.drawPath(_arc(from, Offset(scene.xs[j], scene.ys[j]), 1), person);
+      }
+    }
+  }
 
   void _rings(Canvas canvas, double scale) {
     final px = 1 / scale;
@@ -379,6 +428,19 @@ class AstralSeaPainter extends CustomPainter {
       for (final i in lit) {
         if (i < 0 || i >= scene.length) continue;
         canvas.drawCircle(Offset(scene.xs[i], scene.ys[i]), scene.radii[i] + 4 * px, ring);
+      }
+    }
+    // The memories the picked one reaches, ringed in amber.
+    final f = focus;
+    if (f != null) {
+      cache._lightFor(scene, f);
+      final ring = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5 * px
+        ..color = VesperColors.connectionGlow.withValues(alpha: 0.95);
+      for (final i in cache._litStars ?? const <int>{}) {
+        if (i < 0 || i >= scene.length || i == f.star) continue;
+        canvas.drawCircle(Offset(scene.xs[i], scene.ys[i]), scene.radii[i] + 5 * px, ring);
       }
     }
     final s = selected;
@@ -398,10 +460,18 @@ class AstralSeaPainter extends CustomPainter {
 
   void _seals(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
+    final lit = _litSeals;
     for (var i = 0; i < scene.seals.length; i++) {
       final seal = scene.seals[i];
       final center = sealCenter(i);
       if (!bounds.inflate(sealRadius).contains(center)) continue;
+      final dim = lit != null && !lit.contains(i);
+      if (dim) {
+        canvas.saveLayer(
+          Rect.fromCircle(center: center, radius: sealRadius + 2),
+          Paint()..color = VesperColors.canvas.withValues(alpha: dimAlpha),
+        );
+      }
       canvas.drawPath(
         WaxSealPainter.edge(center, sealRadius, seal.id),
         Paint()
@@ -418,33 +488,108 @@ class AstralSeaPainter extends CustomPainter {
       );
       final initial = cache.text(seal.initial, sealStyle);
       initial.paint(canvas, center - Offset(initial.width / 2, initial.height / 2));
+      if (dim) canvas.restore();
     }
   }
 
   void _labels(Canvas canvas, Size size, double scale) {
-    // Constellation names when looking at the whole sea.
-    final names = ((namesUntil + 0.4 - scale) / 0.5).clamp(0.0, 1.0);
-    if (names > 0) {
-      for (final c in scene.clusters) {
-        if (c.label.isEmpty) continue;
-        final anchor = camera.toScreen(c.cx, c.cy - c.radius * 1.12);
-        if (!(Offset.zero & size).inflate(60).contains(anchor)) continue;
-        final style = labelStyle.copyWith(
-          color: VesperColors.textSecondary.withValues(alpha: 0.85 * names),
-        );
-        final p = cache.text(c.label.join(', '), style);
-        p.paint(canvas, anchor - Offset(p.width / 2, p.height + 2));
+    final visible = (Offset.zero & size).inflate(60);
+    final taken = <Rect>[];
+    final lit = _litStars;
+    double starAlpha(int i) => lit == null || lit.contains(i) ? 1.0 : dimAlpha;
+
+    // The topic badge above each constellation: its name and how many memories it holds.
+    for (final c in scene.clusters) {
+      final anchor = camera.toScreen(c.cx, c.cy - c.radius);
+      if (!visible.contains(anchor)) continue;
+      final active = activeCluster == c.index;
+      final name = cache.text(
+        scene.clusterName(c.index),
+        labelStyle.copyWith(
+          color: active
+              ? VesperColors.textPrimary
+              : VesperColors.textPrimary.withValues(alpha: 0.92),
+        ),
+      );
+      final count = cache.text('${c.count}', countStyle);
+      const padX = 12.0;
+      const padY = 6.0;
+      const gap = 10.0;
+      final height = math.max(name.height, count.height) + padY * 2;
+      final width = padX + name.width + gap + 1 + gap + count.width + padX;
+      // Nudge a badge up when it would sit on another one, so a zoomed-out map stays readable.
+      var rect = Rect.fromLTWH(anchor.dx - width / 2, anchor.dy - height - 8, width, height);
+      for (var tries = 0; tries < 3 && taken.any(rect.overlaps); tries++) {
+        rect = rect.shift(Offset(0, -(height + 4)));
       }
+      final pill = RRect.fromRectAndRadius(rect, Radius.circular(height / 2));
+      // Frosted glass: a translucent surface, a lighter upper half and a hairline edge.
+      canvas.drawRRect(
+        pill,
+        Paint()
+          ..style = PaintingStyle.fill
+          ..color = VesperColors.surface.withValues(alpha: 0.78),
+      );
+      canvas.save();
+      canvas.clipRRect(pill);
+      canvas.drawRect(
+        Rect.fromLTWH(rect.left, rect.top, rect.width, rect.height / 2),
+        Paint()..color = VesperColors.textPrimary.withValues(alpha: 0.045),
+      );
+      canvas.restore();
+      canvas.drawRRect(
+        pill,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1
+          ..color = active ? VesperColors.accent.withValues(alpha: 0.7) : VesperColors.hairline,
+      );
+      name.paint(canvas, Offset(rect.left + padX, rect.top + (height - name.height) / 2));
+      final dividerX = rect.left + padX + name.width + gap;
+      canvas.drawLine(
+        Offset(dividerX, rect.top + padY + 2),
+        Offset(dividerX, rect.bottom - padY - 2),
+        Paint()
+          ..strokeWidth = 1
+          ..color = VesperColors.hairline,
+      );
+      count.paint(canvas, Offset(dividerX + 1 + gap, rect.top + (height - count.height) / 2));
+      taken.add(rect.inflate(2));
     }
-    // Dossier names from a middling zoom.
-    if (scale >= 0.7) {
-      for (var i = 0; i < scene.seals.length; i++) {
-        final c = sealCenter(i);
-        if (!(Offset.zero & size).inflate(60).contains(c)) continue;
-        final p = cache.text(scene.seals[i].name, captionStyle);
-        p.paint(canvas, c + Offset(-p.width / 2, sealRadius + 3));
-      }
+
+    bool place(Rect box) {
+      if (taken.any(box.overlaps)) return false;
+      taken.add(box);
+      return true;
     }
+
+    // Dossier names.
+    for (var i = 0; i < scene.seals.length; i++) {
+      final c = sealCenter(i);
+      if (!visible.contains(c)) continue;
+      final dim = _litSeals != null && !_litSeals!.contains(i);
+      final style = dim
+          ? captionStyle.copyWith(color: VesperColors.textSecondary.withValues(alpha: dimAlpha))
+          : captionStyle;
+      final p = cache.text(scene.seals[i].name, style);
+      final origin = c + Offset(-p.width / 2, sealRadius + 3);
+      if (place((origin & p.size).inflate(3))) p.paint(canvas, origin);
+    }
+
+    // A short caption under each primary star: pinned memories and the heart of each group.
+    final bounds = (Offset.zero & size).inflate(-4);
+    for (var i = 0; i < scene.length; i++) {
+      if (!scene.primary[i]) continue;
+      final at = camera.toScreen(scene.xs[i], scene.ys[i]);
+      if (!bounds.contains(at)) continue;
+      final style = captionStyle.copyWith(
+        color: VesperColors.textStrong.withValues(alpha: starAlpha(i)),
+      );
+      final p = cache.text(AstralScene.shortCaption(scene.titles[i]), style);
+      final origin = at + Offset(-p.width / 2, scene.radii[i] * 1.9 * scale + 6);
+      if (place((origin & p.size).inflate(3))) p.paint(canvas, origin);
+    }
+
     // Memory titles when close.
     final titles = ((scale - titlesFrom + 0.4) / 0.5).clamp(0.0, 1.0);
     if (titles > 0) {
@@ -453,114 +598,38 @@ class AstralSeaPainter extends CustomPainter {
       );
       // Titles that would sit on top of one another are left out: the star's turn comes round
       // again when the view is closer. Stars with a search hit, or the open one, go first.
-      final taken = <Rect>[];
-      final bounds = (Offset.zero & size).inflate(-4);
       final order = <int>[...?highlight, ?selected, for (var i = 0; i < scene.length; i++) i];
       final done = <int>{};
+      var shown = 0;
       for (final i in order) {
-        if (taken.length >= 48) break;
+        if (shown >= 48) break;
         if (i < 0 || i >= scene.length || !done.add(i)) continue;
+        if (scene.primary[i]) continue;
         // While a search is on, only the matches are named: the rest stay quiet stars.
         if (highlight != null && !highlight!.contains(i) && i != selected) continue;
         final at = camera.toScreen(scene.xs[i], scene.ys[i]);
         if (!bounds.contains(at)) continue;
         final p = cache.text(scene.titles[i], style);
         final origin = at + Offset(-p.width / 2, scene.radii[i] * scale + 4);
-        final box = (origin & p.size).inflate(3);
-        if (taken.any(box.overlaps)) continue;
-        taken.add(box);
+        if (!place((origin & p.size).inflate(3))) continue;
         p.paint(canvas, origin);
+        shown++;
       }
     }
   }
-
-  // ---------------------------------------------------------------- the bottle
-
-  /// Where the bottle is at [seconds] after it first appeared (at rest under reduced motion).
-  static Rect bottleRectAt(
-    Size view, {
-    required double progress,
-    required double bob,
-    double bottomInset = 0,
-  }) {
-    final rest = AstralBottle.restingRect(view, bottomInset: bottomInset);
-    final eased = 1 - math.pow(1 - progress.clamp(0.0, 1.0), 3).toDouble();
-    final startX = -AstralBottle.size.width - 24;
-    return Rect.fromLTWH(
-      startX + (rest.left - startX) * eased,
-      rest.top + bob,
-      rest.width,
-      rest.height,
-    );
-  }
-
-  void _bottle(Canvas canvas, Size size) {
-    final t = _seconds;
-    final since = cache.bottleSince ??= t;
-    final progress = _moving ? ((t - since) / _driftSeconds) : 1.0;
-    final bob = _moving ? 3 * math.sin(2 * math.pi * t / 4.5) : 0.0;
-    final rect = bottleRectAt(size, progress: progress, bob: bob, bottomInset: bottomInset);
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(8));
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..style = PaintingStyle.fill
-        ..color = VesperColors.surface,
-    );
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = VesperColors.hairline,
-    );
-    // The feather mark, from the icon font.
-    final icon = VesperIcons.brand;
-    final glyph = TextPainter(
-      text: TextSpan(
-        text: String.fromCharCode(icon.codePoint),
-        style: TextStyle(
-          fontSize: 20,
-          fontFamily: icon.fontFamily,
-          package: icon.fontPackage,
-          color: VesperColors.textSecondary,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    glyph.paint(canvas, rect.center - Offset(glyph.width / 2, glyph.height / 2));
-    glyph.dispose();
-    // A small terracotta dot: something new has washed up.
-    canvas.drawCircle(
-      rect.topRight + const Offset(-8, 8),
-      2.5,
-      Paint()
-        ..style = PaintingStyle.fill
-        ..color = VesperColors.accent,
-    );
-  }
-
-  /// Whether a tap at [position] lands on the bottle.
-  static bool hitsBottle(Size view, Offset position, {double bottomInset = 0}) =>
-      AstralBottle.restingRect(view, bottomInset: bottomInset).inflate(10).contains(position) ||
-      bottleRectAt(
-        view,
-        progress: 1,
-        bob: 3,
-        bottomInset: bottomInset,
-      ).inflate(10).contains(position);
 
   @override
   bool shouldRepaint(AstralSeaPainter old) =>
       old.scene != scene ||
       old.highlight != highlight ||
       old.selected != selected ||
-      old.bottle != bottle ||
-      old.bottomInset != bottomInset ||
+      old.focus != focus ||
+      old.activeCluster != activeCluster ||
       old.reducedMotion != reducedMotion ||
       old.clock != clock ||
       old.camera != camera ||
       old.labelStyle != labelStyle ||
+      old.countStyle != countStyle ||
       old.captionStyle != captionStyle ||
       old.sealStyle != sealStyle;
 }

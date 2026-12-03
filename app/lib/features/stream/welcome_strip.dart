@@ -25,8 +25,11 @@ const welcomeSearchQuery = 'that dark purple website';
 class WelcomeStrip extends ConsumerWidget {
   const WelcomeStrip({super.key});
 
+  /// The gap between the welcome buttons.
+  static const double buttonGap = 12;
+
   static const message =
-      'This is a guest vault. Drop anything below \u2014 Vesper organizes it for you.';
+      'This is a guest vault. Drop anything below, and Vesper organizes it for you.';
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,17 +61,15 @@ class WelcomeStrip extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: VesperMetrics.s2),
-                        child: Text(
-                          message,
-                          style: type.body.copyWith(color: VesperColors.textStrong, fontSize: 14),
-                        ),
+                      child: Text(
+                        message,
+                        style: type.body.copyWith(color: VesperColors.textStrong, fontSize: 14),
                       ),
                     ),
+                    const SizedBox(width: VesperMetrics.s2),
                     Pressable(
                       onTap: () => unawaited(ref.read(settingsProvider.notifier).dismissWelcome()),
                       semanticLabel: 'Dismiss the welcome',
@@ -88,28 +89,41 @@ class WelcomeStrip extends ConsumerWidget {
                 const SizedBox(height: VesperMetrics.s2),
                 Padding(
                   padding: const EdgeInsets.only(right: VesperMetrics.s3),
-                  child: Wrap(
-                    spacing: VesperMetrics.s2,
-                    runSpacing: VesperMetrics.s2,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      QuietButton(
-                        label: 'Try a search',
-                        onPressed: () {
-                          final search = ref.read(searchControllerProvider.notifier)
-                            ..setQuery(welcomeSearchQuery);
-                          unawaited(search.flush());
-                        },
+                      Row(
+                        children: [
+                          Expanded(
+                            child: QuietButton(
+                              label: 'Try a search',
+                              expand: true,
+                              onPressed: () {
+                                final search = ref.read(searchControllerProvider.notifier)
+                                  ..setQuery(welcomeSearchQuery);
+                                unawaited(search.flush());
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: buttonGap),
+                          Expanded(
+                            child: QuietButton(
+                              label: 'Explore Constellations',
+                              expand: true,
+                              onPressed: () => context.go(VesperSections.astralSea.path),
+                            ),
+                          ),
+                        ],
                       ),
-                      if (expiringId != null)
+                      if (expiringId != null) ...[
+                        const SizedBox(height: buttonGap),
                         QuietButton(
                           label: 'Open the expiring note',
+                          expand: true,
                           onPressed: () =>
                               ref.read(inspectionActionsProvider).open(context, expiringId),
                         ),
-                      QuietButton(
-                        label: 'Visit the Astral Sea',
-                        onPressed: () => context.go(VesperSections.astralSea.path),
-                      ),
+                      ],
                     ],
                   ),
                 ),

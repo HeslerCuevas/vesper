@@ -18,6 +18,16 @@ class RecordedAudio {
   final double durationSec;
 }
 
+/// The recorder could not start or stop. [message] is a plain sentence for the person.
+class RecorderException implements Exception {
+  const RecorderException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 /// The microphone, behind an interface so the capture controller is tested with a fake.
 abstract class RecorderService {
   /// Asks for microphone permission when needed. False when denied.
@@ -56,11 +66,20 @@ class RecordPackageRecorder implements RecorderService {
   Stream<double> get amplitudes => _amplitudes.stream;
 
   @override
-  Future<bool> ensurePermission() => _recorder.hasPermission();
+  // On Android this shows the system microphone prompt the first time (`request: true`), and it
+  // runs before `start` so the recorder never starts without the permission.
+  Future<bool> ensurePermission() => _recorder.hasPermission(request: true);
 
   @override
   Future<void> start() async {
-    final path = await newRecordingPath();
+    final String path;
+    try {
+      // The web has no path (the browser keeps the clip); Android and iOS need a writable one
+      // ending in .m4a, in the temporary directory.
+      path = await newRecordingPath();
+    } on Object {
+      throw const RecorderException('Vesper could not find a place to save the recording.');
+    }
     _path = path;
     final config = RecordConfig(
       encoder: kIsWeb ? AudioEncoder.opus : AudioEncoder.aacLc,
@@ -70,7 +89,14 @@ class RecordPackageRecorder implements RecorderService {
       noiseSuppress: true,
       echoCancel: true,
     );
-    await _recorder.start(config, path: path);
+    try {
+      await _recorder.start(config, path: path);
+    } on Object {
+      _path = null;
+      throw const RecorderException(
+        'The recording could not start. Check the microphone and try again.',
+      );
+    }
     _startedAt = clock.now();
     await _amplitudeSub?.cancel();
     _amplitudeSub = _recorder

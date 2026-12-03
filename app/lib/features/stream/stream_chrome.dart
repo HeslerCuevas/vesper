@@ -9,12 +9,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../app/sections.dart';
 import '../../app/shell/brand_lockup.dart';
+import '../../app/shell/sound_toggle.dart';
 import '../../theme/capture_button.dart';
 import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import '../notifications/notification_center.dart';
 import '../search/search_controller.dart';
 import '../search/search_filters.dart';
 import 'stream_providers.dart';
@@ -64,7 +66,9 @@ class QuietIconButton extends StatelessWidget {
   );
 }
 
-/// Phone top bar: the Vesper lockup on the left, then Capture, Search and Settings.
+/// Phone top bar: the Vesper lockup on the left, then Capture, Sound, Notifications, Search and
+/// Settings in one aligned row with 8 dp between them. The sound toggle and the bell live here
+/// (not floating over the screen) so they never cover Search and Settings.
 class CompactTopBar extends ConsumerWidget {
   const CompactTopBar({
     required this.searchOpen,
@@ -77,20 +81,36 @@ class CompactTopBar extends ConsumerWidget {
   final VoidCallback onToggleSearch;
   final VoidCallback onCapture;
 
+  /// The gap between the buttons.
+  static const double gap = VesperMetrics.s2;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) => SizedBox(
     height: VesperMetrics.minTouchTarget,
     child: Row(
       children: [
-        const BrandLockup(),
-        const Spacer(),
+        // The lockup gives way before any button can overflow, on a narrow phone or a large
+        // text size.
+        const Expanded(
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: FittedBox(fit: BoxFit.scaleDown, child: BrandLockup()),
+          ),
+        ),
+        const SizedBox(width: gap),
         QuietIconButton(
           icon: VesperIcons.capture,
           label: 'Capture',
           onTap: onCapture,
           filled: true,
         ),
+        const SizedBox(width: gap),
+        const SoundToggle(),
+        const SizedBox(width: gap),
+        const NotificationBell(),
+        const SizedBox(width: gap),
         QuietIconButton(icon: VesperIcons.search, label: 'Search', onTap: onToggleSearch),
+        const SizedBox(width: gap),
         QuietIconButton(
           icon: VesperIcons.settings,
           label: 'Settings',

@@ -140,6 +140,6 @@ class VaultExporter {
       '\n'
       'Give vault.json to the vesper-vault MCP server of the vesper-crew Kiro Crew app. The\n'
       'Seance Crew answers with a .vesper-insights.json file: in Vesper open Settings and press\n'
-      '"Import insights". Importing only adds threads, contradictions, dossier traits, serendipity\n'
+      '"Import insights". Importing only adds threads, contradictions, person traits, serendipity\n'
       'pairs and Memory Echo digests. It never changes or deletes anything you saved.\n';
 }

@@ -26,7 +26,7 @@ class LinkedDossierTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
       child: Pressable(
         onTap: () => context.go('${VesperSections.dossiers.path}/${d.id}'),
-        semanticLabel: 'Open the dossier of ${d.name}. Mentioned in $count.',
+        semanticLabel: 'Open the page of ${d.name}. Mentioned in $count.',
         builder: (context, state) => AnimatedContainer(
           duration: VesperMetrics.micro,
           padding: const EdgeInsets.all(VesperMetrics.s3),

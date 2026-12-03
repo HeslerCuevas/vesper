@@ -22,7 +22,8 @@ class StructuredTableView extends StatelessWidget {
   /// Column width once the table is too wide to fit and scrolls sideways.
   static const scrollColumnWidth = 132.0;
 
-  static bool isUnknown(String cell) => cell == unknownTableCell;
+  static final _dashOnly = RegExp(r'^\p{Pd}+$', unicode: true);
+  static bool isUnknown(String cell) => _dashOnly.hasMatch(cell.trim());
 
   @override
   Widget build(BuildContext context) {

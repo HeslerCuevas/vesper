@@ -23,7 +23,7 @@ class PlatformLayoutRunner implements LayoutRunner {
     try {
       return await (worker ?? platform.runLayoutOffThread)(input);
     } on Object catch (error, stack) {
-      vesperLog('Astral Sea layout failed, using the grid: $error\n$stack');
+      vesperLog('Constellations layout failed, using the grid: $error\n$stack');
       return AstralLayout.gridFallback(input);
     }
   }

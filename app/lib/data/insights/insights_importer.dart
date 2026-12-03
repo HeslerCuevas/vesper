@@ -45,7 +45,7 @@ class InsightsImportReport {
     final parts = [
       if (threads > 0) part(threads, 'thread', 'threads'),
       if (contradictions > 0) part(contradictions, 'contradiction', 'contradictions'),
-      if (dossierTraits > 0) part(dossierTraits, 'dossier trait', 'dossier traits'),
+      if (dossierTraits > 0) part(dossierTraits, 'person trait', 'person traits'),
       if (serendipity > 0) part(serendipity, 'serendipity pair', 'serendipity pairs'),
       if (echoes > 0) part(echoes, 'Memory Echo', 'Memory Echoes'),
     ];

@@ -176,7 +176,7 @@ void main() {
       );
       expect(
         report.summary,
-        'Imported 2 threads, 1 contradiction, 2 dossier traits, 1 serendipity pair, '
+        'Imported 2 threads, 1 contradiction, 2 person traits, 1 serendipity pair, '
         '1 Memory Echo.',
       );
 
@@ -234,7 +234,7 @@ void main() {
     test('the summary names only what happened, in the singular and the plural', () {
       expect(
         const InsightsImportReport(threads: 12, contradictions: 1, dossierTraits: 4).summary,
-        'Imported 12 threads, 1 contradiction, 4 dossier traits.',
+        'Imported 12 threads, 1 contradiction, 4 person traits.',
       );
       expect(const InsightsImportReport(threads: 1).summary, 'Imported 1 thread.');
       expect(

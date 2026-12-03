@@ -8,11 +8,15 @@ import '../../theme/vesper_typography.dart';
 import '../stream/card_bodies.dart';
 import '../stream/media_providers.dart';
 
-/// A quiet sentence-case heading between the parts of a memory.
+/// A sentence-case heading between the parts of a memory: serif, 16 dp bold, warm parchment,
+/// with a short terracotta rule beside it and 20 dp above, so it stands out from the body.
 class InspectionHeading extends StatelessWidget {
   const InspectionHeading(this.text, {super.key});
 
   final String text;
+
+  /// Space above the heading.
+  static const double topSpacing = 20;
 
   @override
   Widget build(BuildContext context) {
@@ -20,8 +24,34 @@ class InspectionHeading extends StatelessWidget {
     return Semantics(
       header: true,
       child: Padding(
-        padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
-        child: Text(text, style: type.label.copyWith(color: VesperColors.textSecondary)),
+        padding: const EdgeInsets.only(top: topSpacing, bottom: VesperMetrics.s2),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const SizedBox(
+              width: 3,
+              height: 16,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: VesperColors.accent,
+                  borderRadius: BorderRadius.all(Radius.circular(2)),
+                ),
+              ),
+            ),
+            const SizedBox(width: VesperMetrics.s2 + 2),
+            Flexible(
+              child: Text(
+                text,
+                style: type.cardTitle.copyWith(
+                  fontSize: 16,
+                  height: 24 / 16,
+                  fontWeight: FontWeight.w700,
+                  color: VesperColors.parchment,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

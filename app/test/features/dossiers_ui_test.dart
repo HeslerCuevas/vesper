@@ -303,7 +303,7 @@ void main() {
       expect(inPane(find.byType(DossiersSlot)), findsOneWidget);
       expect(inPane(find.byType(LinkedDossierTile)), findsOneWidget);
       expect(inPane(find.text('Marisol Vega')), findsWidgets);
-      await tester.tap(find.bySemanticsLabel(RegExp('Open the dossier of Marisol Vega.*')));
+      await tester.tap(find.bySemanticsLabel(RegExp('Open the page of Marisol Vega.*')));
       await _settle(tester);
       expect(find.byType(DossierDetailScreen), findsOneWidget);
     });

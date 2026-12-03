@@ -331,7 +331,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: _floating,
-          matching: find.widgetWithText(QuietButton, 'Resolved \u2014 I changed my mind'),
+          matching: find.widgetWithText(QuietButton, 'Resolved, I changed my mind'),
         ),
       );
       await _settle(tester);
@@ -366,7 +366,7 @@ void main() {
       );
       expect(inPane(find.widgetWithText(QuietButton, 'Dismiss')), findsOneWidget);
       expect(
-        inPane(find.widgetWithText(QuietButton, 'Resolved \u2014 I changed my mind')),
+        inPane(find.widgetWithText(QuietButton, 'Resolved, I changed my mind')),
         findsOneWidget,
       );
     });

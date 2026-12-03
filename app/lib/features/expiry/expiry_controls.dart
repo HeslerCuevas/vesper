@@ -60,9 +60,12 @@ String expiryControlLabel(DateTime? expiresAt, {required DateTime now}) =>
 /// A small control that says when a card dissolves and opens the presets (`2h`, `24h`,
 /// `7d`, `Never`). It lives in the inspection drawer and on a card on hover or focus.
 class ExpiryControl extends ConsumerWidget {
-  const ExpiryControl({required this.cardId, super.key});
+  const ExpiryControl({required this.cardId, this.expand = false, super.key});
 
   final String cardId;
+
+  /// Fill the width given and match a quiet button, for a grid of equal buttons.
+  final bool expand;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -73,6 +76,7 @@ class ExpiryControl extends ConsumerWidget {
       builder: (anchor) => ActionControlButton(
         label: label,
         icon: VesperIcons.expiry,
+        expand: expand,
         semanticLabel: 'Change when this memory expires. Now: $label',
         onPressed: () => showExpiryMenu(anchor, ref, cardId),
       ),

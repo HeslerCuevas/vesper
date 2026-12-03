@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/astral/astral_providers.dart';
+import '../../features/capture/capture_controller.dart';
 import '../../features/compile/selection_bar.dart';
 import '../../features/grimoire/grimoire_providers.dart';
 import '../../features/inspection/inspection_view.dart';
@@ -31,7 +32,16 @@ class VesperShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bp = Breakpoint.of(context);
+    // A microphone or recorder problem shows once in a snackbar. It never blocks capture.
+    ref.listen(captureControllerProvider.select((s) => s.alert), (_, alert) {
+      if (alert == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(alert)));
+      ref.read(captureControllerProvider.notifier).clearAlert();
+    });
     final index = navigationShell.currentIndex;
+    final streamIndex = VesperSections.all.indexOf(VesperSections.stream);
     final content = Stack(
       children: [
         Positioned.fill(
@@ -45,7 +55,8 @@ class VesperShell extends ConsumerWidget {
         // The Compile bar floats above everything while two or more memories are picked.
         const Positioned.fill(child: SelectionBar()),
         // Phones have no sidebar or rail, so the sound toggle and the bell sit in the top corner.
-        if (bp.isCompact)
+        // The Stream carries them inside its own top bar, so they never cover its buttons.
+        if (bp.isCompact && index != streamIndex)
           Positioned(
             top: MediaQuery.paddingOf(context).top,
             right: VesperMetrics.s1,
@@ -58,7 +69,6 @@ class VesperShell extends ConsumerWidget {
         const Positioned.fill(child: NotificationToastHost()),
       ],
     );
-    final streamIndex = VesperSections.all.indexOf(VesperSections.stream);
     final astralIndex = VesperSections.all.indexOf(VesperSections.astralSea);
     final grimoireIndex = VesperSections.all.indexOf(VesperSections.grimoire);
 

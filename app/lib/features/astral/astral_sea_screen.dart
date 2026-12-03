@@ -10,10 +10,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/breakpoints.dart';
 import '../../app/motion.dart';
 import '../../app/providers.dart';
+import '../../app/sections.dart';
 import '../../fx/ambient_clock.dart';
 import '../../fx/astral_sea_painter.dart';
 import '../../fx/dock_fade.dart';
 import '../../theme/pressable.dart';
+import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
@@ -24,16 +26,27 @@ import '../serendipity/serendipity_bottle.dart';
 import '../stream/index_card.dart';
 import '../stream/stream_chrome.dart' show SearchField;
 import 'astral_camera.dart';
+import 'astral_cluster_cards.dart';
+import 'astral_cluster_pills.dart';
 import 'astral_providers.dart';
 import 'astral_scene.dart';
+import 'astral_serendipity_pill.dart';
+import 'astral_view_toggle.dart';
 
-/// The Astral Sea (spec 04, task 9, Requirement 11): every memory as a star, grouped into softly
-/// pulsing constellations, with threads, dossier seals and, on a good day, a bottle on the shore.
+/// The Astral Sea (spec 04, task 9, Requirement 11): every memory as a star, grouped into
+/// constellations that each wear a badge with their topic and size, with people as wax seals and,
+/// on a good day, a Serendipity pill.
+///
+/// The map starts calm: no lines at all. Pick or hover a memory or a person and only its direct
+/// connections light up as arcs while everything else dims. The `Clusters` view lists the same
+/// constellations as cards, each with a jump to the map.
 ///
 /// Drag or one finger pans, scroll or pinch zooms, the arrow keys pan and `+` and `-` zoom
-/// (`0` shows everything). A tap on a star opens a preview of the memory; a tap on the preview
-/// opens the inspection view. Typing in the search field highlights the matches and flies to the
-/// best one. The selected memory is shared with the stream, so it stays selected when switching.
+/// (`0` shows everything). The view is held to the active constellations plus 80 px, and zoom
+/// stays between 0.85x and 2.2x (a map too big for that fits at its own lowest zoom). A tap on a
+/// star opens a preview of the memory; a tap on the preview opens the inspection view. Typing in
+/// the search field highlights the matches and flies to the best one. The selected memory is
+/// shared with the stream, so it stays selected when switching.
 class AstralSeaScreen extends ConsumerStatefulWidget {
   const AstralSeaScreen({super.key});
 
@@ -51,6 +64,19 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
 
   bool _fitted = false;
   double _lastScale = 1;
+  Size? _lastSize;
+
+  AstralView _view = AstralView.map;
+
+  /// The constellation chosen with a filter pill, or null for all.
+  int? _activeCluster;
+
+  /// What the pointer is over, and the seal that was tapped (an index into the scene's seals).
+  AstralFocus? _hover;
+  int? _selectedSeal;
+
+  /// A constellation to centre on as soon as the map is back on screen.
+  int? _pendingCluster;
 
   // Room kept free of stars: under the top fade, and above the phone's tab bar (set in build).
   static const double _edgeGap = 16;
@@ -75,23 +101,39 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
 
   // ---------------------------------------------------------------- camera
 
-  /// Moves the camera to map point ([x], [y]) at [scale]: a glide, or a jump under reduced motion.
-  void _flyTo(double x, double y, double scale) {
+  Rect _boundsOf(AstralScene scene) =>
+      _activeCluster == null || _activeCluster! >= scene.clusters.length
+      ? scene.boundsRect
+      : scene.clusterRect(_activeCluster!);
+
+  /// Holds the view to the active constellation (or the whole map).
+  void _applyBounds(AstralScene scene) =>
+      _camera.setPanBounds(_boundsOf(scene), top: _topClear, bottom: _bottomClear);
+
+  /// Glides the camera to [target]: a jump under reduced motion. While it glides the whole map is
+  /// open to it, and afterwards the view is held to the active constellation again.
+  void _glide(AstralCameraTarget target, AstralScene scene) {
     _fly.stop();
-    final target = scale.clamp(_camera.minScale, _camera.maxScale);
     if (ref.read(motionPolicyProvider).isReduced) {
-      _camera.jumpTo(x: x, y: y, scale: target);
+      _applyBounds(scene);
+      _camera.jumpTo(x: target.x, y: target.y, scale: target.scale);
       return;
     }
+    _camera.setPanBounds(scene.boundsRect, top: _topClear, bottom: _bottomClear);
     final fromX = _camera.centerX;
     final fromY = _camera.centerY;
     final fromScale = _camera.scale;
+    final to = target.scale.clamp(_camera.minScale, _camera.maxScale);
     final curve = CurvedAnimation(parent: _fly, curve: Curves.easeInOutCubic);
     void tick() {
       final t = curve.value;
       // Zoom on a log scale, so it feels even.
-      final s = math.exp(math.log(fromScale) + (math.log(target) - math.log(fromScale)) * t);
-      _camera.jumpTo(x: fromX + (x - fromX) * t, y: fromY + (y - fromY) * t, scale: s);
+      final s = math.exp(math.log(fromScale) + (math.log(to) - math.log(fromScale)) * t);
+      _camera.jumpTo(
+        x: fromX + (target.x - fromX) * t,
+        y: fromY + (target.y - fromY) * t,
+        scale: s,
+      );
     }
 
     _fly
@@ -102,13 +144,49 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
       _fly.forward().whenComplete(() {
         _fly.removeListener(tick);
         curve.dispose();
+        if (mounted) _applyBounds(scene);
       }),
     );
   }
 
+  /// Flies to map point ([x], [y]) at [scale], for a search match. It leaves any one
+  /// constellation so the match is never out of bounds.
+  void _flyTo(double x, double y, double scale, AstralScene scene) {
+    if (_activeCluster != null) setState(() => _activeCluster = null);
+    _glide((x: x, y: y, scale: scale), scene);
+  }
+
+  /// Shows everything at once, and holds the view to the whole map.
   void _fit(AstralScene scene) {
     _fly.stop();
+    if (_activeCluster != null && mounted) setState(() => _activeCluster = null);
     _camera.fit(scene.bounds, top: _topClear, bottom: _bottomClear);
+  }
+
+  /// A filter pill: glide to constellation [cluster], or to the whole map for null.
+  void _selectCluster(int? cluster, AstralScene scene) {
+    setState(() {
+      _activeCluster = cluster;
+      _selectedSeal = null;
+    });
+    final target = cluster == null
+        ? _camera.targetFor(scene.bounds, top: _topClear, bottom: _bottomClear, wholeMap: true)
+        : _camera.targetFor(
+            scene.clusterBounds(cluster),
+            top: _topClear,
+            bottom: _bottomClear,
+            margin: 40,
+          );
+    _glide(target, scene);
+  }
+
+  /// "Show on map" from a constellation card.
+  void _showOnMap(int cluster) {
+    setState(() {
+      _view = AstralView.map;
+      _activeCluster = cluster;
+      _pendingCluster = cluster;
+    });
   }
 
   // ---------------------------------------------------------------- input
@@ -144,21 +222,46 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
     return KeyEventResult.handled;
   }
 
-  void _onTap(Offset at, AstralScene scene, Size size) {
-    _mapFocus.requestFocus();
+  /// The seal or star under screen position [at], seals first. A fingertip is about 14 px wide,
+  /// whatever the zoom.
+  AstralFocus? _hitTest(Offset at, AstralScene scene) {
     for (var i = 0; i < scene.seals.length; i++) {
       final seal = scene.seals[i];
       final center = _camera.toScreen(seal.x, seal.y);
-      if ((center - at).distance <= AstralSeaPainter.sealRadius + 6) {
-        context.go('/dossiers/${seal.id}');
-        return;
-      }
+      if ((center - at).distance <= AstralSeaPainter.sealRadius + 6) return AstralFocus.seal(i);
     }
     final map = _camera.toMap(at);
-    // A fingertip is about 14 px wide, whatever the zoom.
     final hit = scene.starAt(map.dx, map.dy, math.max(14 / _camera.scale, 3));
-    if (hit == null) return;
-    final id = scene.ids[hit];
+    return hit == null ? null : AstralFocus.star(hit);
+  }
+
+  void _onHover(Offset at, AstralScene scene) {
+    final next = _hitTest(at, scene);
+    if (next != _hover) setState(() => _hover = next);
+  }
+
+  void _onTap(Offset at, AstralScene scene) {
+    _mapFocus.requestFocus();
+    final hit = _hitTest(at, scene);
+    final seal = hit?.seal;
+    if (seal != null) {
+      // A second tap on the same person opens their dossier; the first picks them.
+      if (_selectedSeal == seal) {
+        context.go('/dossiers/${scene.seals[seal].id}');
+        return;
+      }
+      ref.read(astralInspectingProvider.notifier).close();
+      ref.read(selectedCardIdProvider.notifier).select(null);
+      setState(() => _selectedSeal = seal);
+      return;
+    }
+    final star = hit?.star;
+    if (star == null) {
+      if (_selectedSeal != null) setState(() => _selectedSeal = null);
+      return;
+    }
+    if (_selectedSeal != null) setState(() => _selectedSeal = null);
+    final id = scene.ids[star];
     if (ref.read(selectedCardIdProvider) != id) {
       ref.read(astralInspectingProvider.notifier).close();
       ref.read(selectedCardIdProvider.notifier).select(id);
@@ -192,7 +295,7 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
     final reduced = ref.watch(motionPolicyProvider).isReduced;
     final bottle = ref.watch(serendipityBottleVisibleProvider);
     final pad = bp.isCompact ? VesperMetrics.s4 : VesperMetrics.s10;
-    // On phones the tab bar covers the bottom of the map: the bottle rests above it.
+    // On phones the tab bar covers the bottom of the map: what rests there sits above it.
     final bottomInset = bp.isCompact ? 96.0 : 0.0;
     _topClear = TopFade.defaultHeight + _edgeGap;
     _bottomClear = bottomInset + VesperMetrics.s6;
@@ -205,72 +308,141 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
         return;
       }
       final top = next.results.first.cardId;
-      if (top == _flownTo || current == null) return;
+      if (top == _flownTo || current == null || _view != AstralView.map) return;
       final i = current.indexOf[top];
       if (i == null) return;
       _flownTo = top;
-      _flyTo(current.xs[i], current.ys[i], math.max(_camera.scale, 1.8));
+      _flyTo(current.xs[i], current.ys[i], math.max(_camera.scale, 1.8), current);
     });
 
     final highlight = scene == null ? null : _highlightOf(search, scene);
     final matches = highlight?.length ?? 0;
+    final live = scene != null && !scene.isEmpty ? scene : null;
+    final ready = live != null;
 
+    final titleBlock = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(header: true, child: Text(VesperSections.astralSea.heading, style: type.hero)),
+        const SizedBox(height: VesperMetrics.s1),
+        Text(
+          scene == null
+              ? 'Charting your memories.'
+              : search.active
+              ? (matches == 0
+                    ? 'Nothing matches that yet.'
+                    : '$matches ${matches == 1 ? 'memory matches' : 'memories match'}.')
+              : scene.isEmpty
+              ? 'Your memories will gather here once you keep some.'
+              : '${scene.length} ${scene.length == 1 ? 'memory' : 'memories'} in '
+                    '${scene.clusters.length} '
+                    '${scene.clusters.length == 1 ? 'constellation' : 'constellations'}.',
+          style: type.body,
+        ),
+        // What a stranger is looking at: a map has no legend until it is said.
+        if (ready && !search.active && !bp.isCompact) ...[
+          const SizedBox(height: VesperMetrics.s1),
+          Text(
+            'Each star is a memory and a seal is a person. Pick one to see what it connects to.',
+            style: type.caption,
+          ),
+        ],
+      ],
+    );
+    final searchBox = SearchField(showShortcut: false, focusNode: _searchFocus);
+    final toggle = AstralViewToggle(view: _view, onChanged: (v) => setState(() => _view = v));
     return SafeArea(
       bottom: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.fromLTRB(pad, VesperMetrics.s6, pad, VesperMetrics.s3),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(header: true, child: Text('Astral Sea', style: type.hero)),
-                const SizedBox(height: VesperMetrics.s1),
-                Text(
-                  scene == null
-                      ? 'Charting your memories.'
-                      : search.active
-                      ? (matches == 0
-                            ? 'Nothing matches that yet.'
-                            : '$matches ${matches == 1 ? 'memory matches' : 'memories match'}.')
-                      : scene.isEmpty
-                      ? 'Your memories will gather here once you keep some.'
-                      : '${scene.length} ${scene.length == 1 ? 'memory' : 'memories'} in '
-                            '${scene.clusters.length} '
-                            '${scene.clusters.length == 1 ? 'constellation' : 'constellations'}.',
-                  style: type.body,
-                ),
-                // What a stranger is looking at: a map has no legend until it is said.
-                if (scene != null && !scene.isEmpty && !search.active) ...[
-                  const SizedBox(height: VesperMetrics.s1),
-                  Text(
-                    'Each dot is a memory, and nearby dots are related. A seal is a person.',
-                    style: type.caption,
+            padding: EdgeInsets.fromLTRB(pad, VesperMetrics.s6, pad, VesperMetrics.s2),
+            child: bp.hasSidebar
+                // Wide: the title on the left, search and the view toggle beside it, so the map
+                // keeps the height.
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: titleBlock),
+                      const SizedBox(width: VesperMetrics.s4),
+                      SizedBox(width: 320, child: searchBox),
+                      if (ready) ...[
+                        const SizedBox(width: VesperMetrics.s3),
+                        SizedBox(width: 200, child: toggle),
+                      ],
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      titleBlock,
+                      const SizedBox(height: VesperMetrics.s3),
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: searchBox,
+                      ),
+                      if (ready) ...[const SizedBox(height: VesperMetrics.s3), toggle],
+                    ],
                   ),
-                ],
-                const SizedBox(height: VesperMetrics.s3),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420),
-                  child: SearchField(showShortcut: false, focusNode: _searchFocus),
-                ),
-              ],
-            ),
           ),
+          if (live != null && _view == AstralView.map)
+            Padding(
+              padding: EdgeInsets.only(left: pad),
+              child: AstralClusterPills(
+                scene: live,
+                active: _activeCluster,
+                onSelect: (c) => _selectCluster(c, live),
+              ),
+            ),
           Expanded(
-            child: scene == null || scene.isEmpty
+            child: live == null
                 ? const SizedBox.expand()
+                : _view == AstralView.clusters
+                ? AstralClusterCards(
+                    scene: live,
+                    bottomPadding: bottomInset,
+                    onShowOnMap: _showOnMap,
+                    onOpenMemory: (id) {
+                      ref.read(selectedCardIdProvider.notifier).select(id);
+                      _openSelected(id);
+                    },
+                  )
                 : LayoutBuilder(
                     builder: (context, constraints) {
                       final size = constraints.biggest;
                       _camera.attachViewport(size);
                       if (!_fitted) {
                         _fitted = true;
+                        _lastSize = size;
                         WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) _fit(scene);
+                          if (mounted) _fit(live);
+                        });
+                      } else if (size != _lastSize) {
+                        _lastSize = size;
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) _applyBounds(live);
                         });
                       }
-                      final selectedIndex = selectedId == null ? null : scene.indexOf[selectedId];
+                      final pending = _pendingCluster;
+                      if (pending != null) {
+                        _pendingCluster = null;
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) _selectCluster(pending, live);
+                        });
+                      }
+                      final selectedIndex = selectedId == null ? null : live.indexOf[selectedId];
+                      final sealIndex = _selectedSeal != null && _selectedSeal! < live.seals.length
+                          ? _selectedSeal
+                          : null;
+                      final focus =
+                          _hover ??
+                          (sealIndex != null
+                              ? AstralFocus.seal(sealIndex)
+                              : (selectedIndex != null ? AstralFocus.star(selectedIndex) : null));
+                      final hasPreview =
+                          sealIndex != null ||
+                          (selectedId != null && live.indexOf.containsKey(selectedId));
                       return Stack(
                         children: [
                           Positioned.fill(
@@ -278,7 +450,11 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                               camera: _camera,
                               focus: _mapFocus,
                               onKey: _onKey,
-                              onTap: (at) => _onTap(at, scene, size),
+                              onTap: (at) => _onTap(at, live),
+                              onHover: (at) => _onHover(at, live),
+                              onExit: () {
+                                if (_hover != null) setState(() => _hover = null);
+                              },
                               onScaleStart: () {
                                 _fly.stop();
                                 _lastScale = 1;
@@ -294,19 +470,22 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                                 }
                               },
                               label:
-                                  'Astral Sea map: ${scene.length} memories in '
-                                  '${scene.clusters.length} constellations. Arrow keys pan, plus '
+                                  'Constellations map: ${live.length} memories in '
+                                  '${live.clusters.length} constellations. Arrow keys pan, plus '
                                   'and minus zoom, zero shows everything.',
                               child: RepaintBoundary(
                                 child: CustomPaint(
                                   painter: AstralSeaPainter(
-                                    scene: scene,
+                                    scene: live,
                                     camera: _camera,
                                     cache: _cache,
-                                    labelStyle: type.body.copyWith(
-                                      fontFamily: type.cardTitle.fontFamily,
-                                      fontStyle: FontStyle.italic,
-                                      fontSize: 14,
+                                    labelStyle: type.label.copyWith(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    countStyle: type.caption.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: VesperColors.textSecondary,
                                     ),
                                     captionStyle: type.caption,
                                     sealStyle: type.cardTitle.copyWith(
@@ -318,8 +497,8 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                                     clock: reduced ? null : AmbientClockScope.maybeOf(context),
                                     highlight: highlight,
                                     selected: selectedIndex,
-                                    bottle: bottle ? const AstralBottle() : null,
-                                    bottomInset: bottomInset,
+                                    focus: focus,
+                                    activeCluster: _activeCluster,
                                     reducedMotion: reduced,
                                   ),
                                   size: Size.infinite,
@@ -327,21 +506,6 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                               ),
                             ),
                           ),
-                          // The bottle is painted, so this is what a keyboard, a screen reader and a
-                          // tap find.
-                          if (bottle)
-                            Positioned.fromRect(
-                              rect: AstralBottle.restingRect(
-                                size,
-                                bottomInset: bottomInset,
-                              ).inflate(6),
-                              child: Pressable(
-                                onTap: () => unawaited(openSerendipityBottle(context, ref)),
-                                semanticLabel: "Today's Serendipity pairing",
-                                radius: VesperMetrics.radiusControl,
-                                builder: (context, state) => const SizedBox.expand(),
-                              ),
-                            ),
                           // Stars thin out under the header instead of running into it.
                           const Positioned(top: 0, left: 0, right: 0, child: TopFade()),
                           Positioned(
@@ -350,20 +514,54 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
                             child: _ZoomControls(
                               onIn: () => _camera.zoomBy(1.4),
                               onOut: () => _camera.zoomBy(1 / 1.4),
-                              onFit: () => _fit(scene),
+                              onFit: () => _fit(live),
                             ),
                           ),
-                          if (selectedId != null && scene.indexOf.containsKey(selectedId))
+                          // The Serendipity pill and the preview share one column, the pill on top,
+                          // so neither can cover the other, and both rest above the bottom bar.
+                          if (bottle || hasPreview)
                             Positioned(
                               left: pad,
+                              right: pad,
                               bottom: bp.isCompact ? 96 : VesperMetrics.s6,
-                              child: _Preview(
-                                cardId: selectedId,
-                                onOpen: () => _openSelected(selectedId),
-                                onClose: () {
-                                  ref.read(astralInspectingProvider.notifier).close();
-                                  ref.read(selectedCardIdProvider.notifier).select(null);
-                                },
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (bottle)
+                                    Align(
+                                      alignment: Alignment.centerRight,
+                                      child: AstralSerendipityPill(
+                                        onOpen: () =>
+                                            unawaited(openSerendipityBottle(context, ref)),
+                                      ),
+                                    ),
+                                  if (bottle && hasPreview)
+                                    const SizedBox(height: VesperMetrics.s3),
+                                  if (sealIndex != null)
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: _SealPreview(
+                                        seal: live.seals[sealIndex],
+                                        onOpen: () =>
+                                            context.go('/dossiers/${live.seals[sealIndex].id}'),
+                                        onClose: () => setState(() => _selectedSeal = null),
+                                      ),
+                                    )
+                                  else if (selectedId != null &&
+                                      live.indexOf.containsKey(selectedId))
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: _Preview(
+                                        cardId: selectedId,
+                                        onOpen: () => _openSelected(selectedId),
+                                        onClose: () {
+                                          ref.read(astralInspectingProvider.notifier).close();
+                                          ref.read(selectedCardIdProvider.notifier).select(null);
+                                        },
+                                      ),
+                                    ),
+                                ],
                               ),
                             ),
                         ],
@@ -377,13 +575,15 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
   }
 }
 
-/// The gesture, wheel and keyboard surface under the painter.
+/// The gesture, wheel, hover and keyboard surface under the painter.
 class _MapSurface extends StatelessWidget {
   const _MapSurface({
     required this.camera,
     required this.focus,
     required this.onKey,
     required this.onTap,
+    required this.onHover,
+    required this.onExit,
     required this.onScaleStart,
     required this.onScale,
     required this.label,
@@ -394,6 +594,8 @@ class _MapSurface extends StatelessWidget {
   final FocusNode focus;
   final FocusOnKeyEventCallback onKey;
   final void Function(Offset at) onTap;
+  final void Function(Offset at) onHover;
+  final VoidCallback onExit;
   final VoidCallback onScaleStart;
   final void Function(ScaleUpdateDetails details) onScale;
   final String label;
@@ -415,6 +617,8 @@ class _MapSurface extends StatelessWidget {
         },
         child: MouseRegion(
           cursor: SystemMouseCursors.grab,
+          onHover: (event) => onHover(event.localPosition),
+          onExit: (_) => onExit(),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapUp: (details) => onTap(details.localPosition),
@@ -505,4 +709,65 @@ class _Preview extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// The preview of a picked person: who they are, how many memories mention them, and a way into
+/// their dossier. A touch screen has no hover, so picking a seal shows this first.
+class _SealPreview extends StatelessWidget {
+  const _SealPreview({required this.seal, required this.onOpen, required this.onClose});
+
+  final AstralSeal seal;
+  final VoidCallback onOpen;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = VesperTypography.of(context);
+    final count = seal.stars.length;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 340),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: VesperColors.surface,
+          borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
+          border: Border.all(color: VesperColors.hairline),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(VesperMetrics.s4),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(seal.name, style: type.cardTitle.copyWith(fontSize: 18)),
+                    const SizedBox(height: VesperMetrics.s1),
+                    Text(
+                      count == 1 ? 'Mentioned in 1 memory' : 'Mentioned in $count memories',
+                      style: type.caption,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: VesperMetrics.s3),
+              QuietButton(label: 'View person', onPressed: onOpen),
+              Pressable(
+                onTap: onClose,
+                semanticLabel: 'Close preview',
+                builder: (context, state) => const SizedBox.square(
+                  dimension: 28,
+                  child: Icon(
+                    VesperIcons.close,
+                    size: VesperMetrics.iconSmall,
+                    color: VesperColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

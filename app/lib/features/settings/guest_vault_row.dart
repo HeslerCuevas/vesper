@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../data/seed/seed_importer.dart';
 import '../../theme/quiet_button.dart';
-import '../../theme/vesper_metrics.dart';
 import '../../theme/vesper_typography.dart';
+import 'settings_action_row.dart';
 
 /// "Reset Guest Vault" (Requirement 6.5): puts the sample memories back as they were,
 /// after an explicit confirmation. It is a settings action, so a confirmation dialog is
@@ -45,36 +45,15 @@ class _GuestVaultRowState extends ConsumerState<GuestVaultRow> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final type = VesperTypography.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: VesperMetrics.s4),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Reset Guest Vault', style: type.label),
-                const SizedBox(height: VesperMetrics.s1),
-                Text(
-                  'Put the sample memories back as they were, with fresh dates. '
-                  'Anything you wrote yourself stays.',
-                  style: type.caption,
-                ),
-                if (_message != null) ...[
-                  const SizedBox(height: VesperMetrics.s2),
-                  Text(_message!, style: type.caption.copyWith(color: type.label.color)),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: VesperMetrics.s4),
-          QuietButton(label: _working ? 'Resetting' : 'Reset', onPressed: _working ? null : _reset),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SettingsActionRow(
+    title: 'Reset Guest Vault',
+    description:
+        'Put the sample memories back as they were, with fresh dates. '
+        'Anything you wrote yourself stays.',
+    button: _working ? 'Resetting' : 'Reset',
+    onPressed: _working ? null : _reset,
+    message: _message,
+  );
 }
 
 class _ConfirmReset extends StatelessWidget {

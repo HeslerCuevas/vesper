@@ -124,35 +124,29 @@ void main() {
       expect(r.clusters.map((c) => c.label.single).toSet(), {'rain', 'rent'});
     });
 
-    test('threads pull their two stars together', () {
+    test('stars sit on a sunflower spiral, the most typical one in the middle', () {
       Float32List v(int i) => Float32List.fromList([1, 0.02 * i, 0, 0]);
       final nodes = [
         for (var i = 0; i < 30; i++)
           AstralNodeInput(id: 'n${i.toString().padLeft(2, '0')}', vector: v(i)),
       ];
-      double gap(AstralLayoutResult r, String a, String b) {
-        final pa = r.nodes.firstWhere((p) => p.id == a);
-        final pb = r.nodes.firstWhere((p) => p.id == b);
-        return sqrt(pow(pa.x - pb.x, 2) + pow(pa.y - pb.y, 2));
+      final r = AstralLayout.compute(inputOf(nodes));
+      for (final c in r.clusters) {
+        final mine = [
+          for (final p in r.nodes)
+            if (p.cluster == c.index) p,
+        ];
+        final distances = [for (final p in mine) sqrt(pow(p.x - c.cx, 2) + pow(p.y - c.cy, 2))];
+        // One star is at the centre, within half a step of it.
+        expect(distances.reduce(min), lessThan(AstralLayout.starSpacing));
+        // The same input gives the very same places, run after run.
+        final again = AstralLayout.compute(inputOf(nodes));
+        expect(
+          [for (final p in again.nodes) (p.id, p.x, p.y)],
+          [for (final p in r.nodes) (p.id, p.x, p.y)],
+        );
       }
-
-      final plain = AstralLayout.compute(inputOf(nodes));
-      // The two stars of one constellation that sit furthest apart.
-      var far = ('', '', 0.0);
-      for (final a in plain.nodes) {
-        for (final b in plain.nodes) {
-          if (a.cluster != b.cluster || a.id.compareTo(b.id) >= 0) continue;
-          final g = gap(plain, a.id, b.id);
-          if (g > far.$3) far = (a.id, b.id, g);
-        }
-      }
-      expect(far.$3, greaterThan(0));
-      final linked = AstralLayout.compute(
-        AstralLayoutInput(nodes: nodes, edges: [(far.$1, far.$2)]),
-      );
-      expect(gap(linked, far.$1, far.$2), lessThan(far.$3));
     });
-
     test('a layout run in slices equals one run', () {
       final nodes = [
         for (var i = 0; i < 90; i++)
@@ -234,6 +228,26 @@ void main() {
             final cb = r.clusters[b];
             final d = sqrt(pow(ca.cx - cb.cx, 2) + pow(ca.cy - cb.cy, 2));
             expect(d, greaterThanOrEqualTo(ca.radius + cb.radius));
+          }
+        }
+      });
+    });
+
+    property('property: no two stars of a constellation are nearer than the minimum gap', () {
+      forAll(inputArb, (nodes) {
+        final r = AstralLayout.compute(inputOf(nodes));
+        if (r.fallback) return;
+        for (var a = 0; a < r.nodes.length; a++) {
+          for (var b = a + 1; b < r.nodes.length; b++) {
+            final pa = r.nodes[a];
+            final pb = r.nodes[b];
+            if (pa.cluster != pb.cluster) continue;
+            final d = sqrt(pow(pa.x - pb.x, 2) + pow(pa.y - pb.y, 2));
+            expect(
+              d,
+              greaterThanOrEqualTo(AstralLayout.minStarGap),
+              reason: '${pa.id} and ${pb.id}',
+            );
           }
         }
       });
