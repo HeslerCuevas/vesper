@@ -134,6 +134,11 @@ void main() {
       await tester.pump();
 
       expect(inDayPanel(find.text('Go to The Quiet Hours concert')), findsNothing);
+      // The to-do row stays one beat, finished, and then folds away.
+      expect(inTodo(find.text('Go to The Quiet Hours concert')), findsOneWidget);
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 250));
+      }
       expect(inTodo(find.text('Go to The Quiet Hours concert')), findsNothing);
       expect(itemOf(container, 'task_concert').status, ActionStatus.completed);
       expect(

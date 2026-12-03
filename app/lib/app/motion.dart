@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../theme/vesper_motion.dart';
 import 'providers.dart';
 
 /// How much the haunting may move (REQ-POL-03). Every effect reads this one value.
@@ -62,5 +63,6 @@ class _PlatformMotionBridgeState extends ConsumerState<PlatformMotionBridge> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      VesperMotionScope(reduced: ref.watch(motionPolicyProvider).isReduced, child: widget.child);
 }

@@ -21,6 +21,7 @@ import 'package:vesper/features/actions/action_text.dart';
 import 'package:vesper/features/inspection/inspection_view.dart';
 import 'package:vesper/features/stream/index_card.dart';
 import 'package:vesper/features/stream/stream_providers.dart';
+import 'package:vesper/theme/vesper_motion.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
@@ -67,6 +68,10 @@ Future<void> frames(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
 }
+
+/// Whether the title that [text] finds is drawn with its strikethrough.
+bool struckOf(WidgetTester tester, Finder text) =>
+    tester.widget<StrikeText>(find.ancestor(of: text, matching: find.byType(StrikeText))).struck;
 
 Future<void> settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
@@ -377,8 +382,7 @@ void main() {
       expect(sent.itemId, 'a1');
       expect(Ulid.isValid(sent.commandId), isTrue, reason: 'a ULID per tap');
       // Within one frame: struck through, done, and the controls are Undo only.
-      final title = tester.widget<Text>(inPane(find.text('Phone Maya')));
-      expect(title.style!.decoration, TextDecoration.lineThrough);
+      expect(struckOf(tester, inPane(find.text('Phone Maya'))), isTrue);
       expect(inPane(find.text('Done')), findsOneWidget);
       expect(inPane(find.text('Undo')), findsOneWidget);
       expect(inPane(find.text('Mark done')), findsNothing);
@@ -417,10 +421,7 @@ void main() {
       expect(Ulid.isValid(undo.commandId), isTrue);
       expect(inPane(find.text('Mark done')), findsOneWidget);
       expect(inPane(find.text('Undo')), findsNothing);
-      expect(
-        tester.widget<Text>(inPane(find.text('Phone Maya'))).style!.decoration,
-        isNot(TextDecoration.lineThrough),
-      );
+      expect(struckOf(tester, inPane(find.text('Phone Maya'))), isFalse);
     });
 
     tasks('Dismiss takes the task off the list after the undo window', (tester) async {

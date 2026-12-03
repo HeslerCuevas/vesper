@@ -7,6 +7,7 @@ import '../../fx/wax_seal.dart';
 import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../stream/quiet_timestamp.dart';
 import 'dossier_providers.dart';
@@ -36,59 +37,62 @@ class DossierCard extends ConsumerWidget {
       onTap: onTap,
       radius: VesperMetrics.radiusCard,
       semanticLabel: '${d.name}. Mentioned in $count. Last mentioned $last.',
-      builder: (context, state) => AnimatedContainer(
-        duration: VesperMetrics.micro,
-        decoration: BoxDecoration(
-          color: state.hovered ? VesperColors.elevated : VesperColors.surface,
-          borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
-          border: Border.all(color: VesperColors.hairline),
-        ),
-        padding: const EdgeInsets.all(VesperMetrics.s5),
-        child: ExcludeSemantics(
-          child: Stack(
-            children: [
-              Padding(
-                // Room for the seal in the corner.
-                padding: const EdgeInsets.only(right: 44),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    PortraitSilhouette(seed: d.id),
-                    const SizedBox(width: VesperMetrics.s4),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            d.name,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.cardTitle,
-                          ),
-                          const SizedBox(height: VesperMetrics.s1),
-                          Text('Mentioned in $count', style: type.caption),
-                          Text('Last mentioned $last', style: type.caption),
-                          if (trait != null) ...[
-                            const SizedBox(height: VesperMetrics.s2),
+      builder: (context, state) => PressScale(
+        pressed: state.pressed,
+        child: AnimatedContainer(
+          duration: VesperMetrics.micro,
+          decoration: BoxDecoration(
+            color: state.hovered ? VesperColors.elevated : VesperColors.surface,
+            borderRadius: BorderRadius.circular(VesperMetrics.radiusCard),
+            border: Border.all(color: VesperColors.hairline),
+          ),
+          padding: const EdgeInsets.all(VesperMetrics.s5),
+          child: ExcludeSemantics(
+            child: Stack(
+              children: [
+                Padding(
+                  // Room for the seal in the corner.
+                  padding: const EdgeInsets.only(right: 44),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PortraitSilhouette(seed: d.id),
+                      const SizedBox(width: VesperMetrics.s4),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
                             Text(
-                              trait,
+                              d.name,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: type.body,
+                              style: type.cardTitle,
                             ),
+                            const SizedBox(height: VesperMetrics.s1),
+                            Text('Mentioned in $count', style: type.caption),
+                            Text('Last mentioned $last', style: type.caption),
+                            if (trait != null) ...[
+                              const SizedBox(height: VesperMetrics.s2),
+                              Text(
+                                trait,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: type.body,
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              Positioned(
-                top: 0,
-                right: 0,
-                child: WaxSeal(initial: WaxSeal.initialOf(d.name), seed: d.id),
-              ),
-            ],
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: WaxSeal(initial: WaxSeal.initialOf(d.name), seed: d.id),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -7,6 +7,7 @@ import '../../app/breakpoints.dart';
 import '../../app/digest_providers.dart' show dossierServiceProvider;
 import '../../app/providers.dart';
 import '../../app/sections.dart';
+import '../../data/db/vesper_database.dart' show ActionItemRow;
 import '../../fx/portrait_silhouette.dart';
 import '../../fx/wax_seal.dart';
 import '../../theme/pressable.dart';
@@ -14,7 +15,10 @@ import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
+import '../actions/action_providers.dart';
+import '../grimoire/task_row.dart' show CompleteRing;
 import '../inspection/inspection_actions.dart';
 import '../inspection/inspection_widgets.dart';
 import '../stream/card_text.dart';
@@ -120,6 +124,13 @@ class _DossierDetailScreenState extends ConsumerState<DossierDetailScreen> {
     final cards = {for (final c in entry.mentions) c.id: c};
     final recommendations = ref.watch(dossierRecommendationsProvider(d.id));
     final openItems = ref.watch(dossierOpenItemsProvider(d.id)).value ?? const [];
+    // The tasks as they are shown now (a tap shows at once), to tick them and to tell a finished
+    // one from one that left the list for another reason.
+    final shownItems = {for (final i in ref.watch(shownActionItemsProvider)) i.id: i};
+    final finished = {
+      for (final i in shownItems.values)
+        if (i.status == ActionStatus.completed) i.id,
+    };
 
     Widget section(String title, List<Widget> children) => Padding(
       padding: const EdgeInsets.only(bottom: VesperMetrics.s6),
@@ -312,34 +323,58 @@ class _DossierDetailScreenState extends ConsumerState<DossierDetailScreen> {
                         ]),
                         section('Open items', [
                           if (openItems.isEmpty)
-                            Text('Nothing open involves them.', style: type.body)
-                          else
-                            for (final a in openItems)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
-                                child: Pressable(
-                                  onTap: () => openMemoryFrom(context, ref, a.sourceCardId),
-                                  semanticLabel: 'Open item: ${a.title}',
-                                  builder: (context, state) => Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        a.title,
-                                        style: type.body.copyWith(
-                                          color: state.hovered
-                                              ? VesperColors.textPrimary
-                                              : type.body.color,
+                            Text('Nothing open involves them.', style: type.body),
+                          // A task ticked here draws its tick and strike in place, then folds away.
+                          ChoreographedColumn<ActionItemRow>(
+                            items: openItems,
+                            idOf: (a) => a.id,
+                            completedIds: finished,
+                            itemBuilder: (context, a, done) => Padding(
+                              padding: const EdgeInsets.only(bottom: VesperMetrics.s2),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CompleteRing(
+                                    label: 'Mark done: ${a.title}',
+                                    done: done,
+                                    onPressed: shownItems[a.id] == null
+                                        ? null
+                                        : () => ref
+                                              .read(actionItemsControllerProvider.notifier)
+                                              .markDone(shownItems[a.id]!),
+                                  ),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(top: VesperMetrics.s2),
+                                      child: Pressable(
+                                        onTap: () => openMemoryFrom(context, ref, a.sourceCardId),
+                                        semanticLabel: 'Open item: ${a.title}',
+                                        builder: (context, state) => Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            StrikeText(
+                                              a.title,
+                                              style: type.body.copyWith(
+                                                color: state.hovered
+                                                    ? VesperColors.textPrimary
+                                                    : type.body.color,
+                                              ),
+                                              struck: done,
+                                            ),
+                                            if (a.dueDate != null)
+                                              Text(
+                                                quietTimestamp(a.dueDate!, now: now),
+                                                style: type.caption,
+                                              ),
+                                          ],
                                         ),
                                       ),
-                                      if (a.dueDate != null)
-                                        Text(
-                                          quietTimestamp(a.dueDate!, now: now),
-                                          style: type.caption,
-                                        ),
-                                    ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
+                            ),
+                          ),
                         ]),
                         InspectionHeading(
                           'Every memory that mentions them (${entry.mentions.length})',

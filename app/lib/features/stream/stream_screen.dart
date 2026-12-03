@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:vesper_core/vesper_core.dart';
@@ -11,6 +12,7 @@ import '../../fx/lantern.dart';
 import '../../fx/result_rect_registry.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../capture/capture_widgets.dart';
 import '../inspection/inspection_actions.dart';
@@ -63,11 +65,31 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
   bool _searchOpen = false;
   bool _autoSelected = false;
 
+  /// Every memory this stream has shown, so a newly kept one can be told from one that was always
+  /// here, and the ones whose arrival has already played.
+  final _seen = <String>{};
+  final _played = <String>{};
+  final _arriving = <String>{};
+  bool _seeded = false;
+
+  /// A memory kept this long ago or less, and not seen before, settles in.
+  static const _arrivalWindow = Duration(seconds: 10);
+
   /// The width of the stream pane below which it is one column whatever the breakpoint says.
   static const twoColumnWidth = 560.0;
 
   static const _dockReserve = 76.0;
   static const _barReserve = 100.0;
+
+  /// Notes which memories have just been kept. The first memories this stream shows are the
+  /// starting point; after that, one that is new and was kept moments ago is an arrival.
+  void _noteArrivals(List<MemoryCard> list, {required bool loading}) {
+    final cutoff = clock.now().subtract(_arrivalWindow);
+    for (final card in list) {
+      if (_seen.add(card.id) && _seeded && card.createdAt.isAfter(cutoff)) _arriving.add(card.id);
+    }
+    if (!loading) _seeded = true;
+  }
 
   /// The phone's Capture button: put the cursor in the dock, which is always on screen.
   void _jumpToCapture() => ref.read(captureFocusNodeProvider).requestFocus();
@@ -92,6 +114,7 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
     // On desktop the drawer opens on the newest memory once, so the first sight of the
     // stream already shows a memory being read. Esc then closes it for good.
     final list = lanes.ordered;
+    _noteArrivals(list, loading: cards.isLoading);
     // Not on a first run: the welcome strip is the first thing to read, and a stranger's
     // opening screen should not look like a note that someone else was reading.
     if (welcome) _autoSelected = true;
@@ -262,12 +285,17 @@ class _StreamScreenState extends ConsumerState<StreamScreen> {
                         );
                       }
                       final ids = (item as _RowItem).ids;
-                      Widget cardAt(String id) => IndexCard(
-                        key: ValueKey(id),
-                        cardId: id,
-                        selected: bp.hasSidebar && id == selectedId,
-                        fillHeight: columns > 1,
-                        onTap: () => ref.read(inspectionActionsProvider).open(context, id),
+                      Widget cardAt(String id) => EntranceFade(
+                        key: ValueKey('enter_$id'),
+                        play: _arriving.contains(id) && !_played.contains(id),
+                        onPlayed: () => _played.add(id),
+                        child: IndexCard(
+                          key: ValueKey(id),
+                          cardId: id,
+                          selected: bp.hasSidebar && id == selectedId,
+                          fillHeight: columns > 1,
+                          onTap: () => ref.read(inspectionActionsProvider).open(context, id),
+                        ),
                       );
                       if (columns == 1) {
                         return Padding(

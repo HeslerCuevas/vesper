@@ -8,6 +8,7 @@ import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
 import '../actions/action_providers.dart';
@@ -125,8 +126,8 @@ class _Thumb extends ConsumerWidget {
   }
 }
 
-/// The round tick of a to-do: an outline ring that fills with a check on hover and press.
-/// One tap marks the task done.
+/// The round tick of a to-do: an outline ring that previews its check on hover. One tap marks
+/// the task done, and the ring fills with warm terracotta while the check draws itself.
 class CompleteRing extends StatelessWidget {
   const CompleteRing({required this.label, required this.onPressed, this.done = false, super.key});
 
@@ -144,42 +145,10 @@ class CompleteRing extends StatelessWidget {
     builder: (context, state) => SizedBox.square(
       dimension: VesperMetrics.minTouchTarget - 8,
       child: Center(
-        child: CustomPaint(
-          size: const Size.square(size),
-          painter: _RingPainter(
-            color: done || state.hovered ? VesperColors.textPrimary : VesperColors.textSecondary,
-          ),
-          child: SizedBox.square(
-            dimension: size,
-            child: done || state.hovered
-                ? const Icon(VesperIcons.done, size: 14, color: VesperColors.textPrimary)
-                : null,
-          ),
-        ),
+        child: TaskCheck(done: done, hovered: state.hovered, size: size),
       ),
     ),
   );
-}
-
-class _RingPainter extends CustomPainter {
-  const _RingPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawCircle(
-      size.center(Offset.zero),
-      size.shortestSide / 2 - 0.75,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..color = color,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) => old.color != color;
 }
 
 /// One to-do or calendar entry: the ring that completes it, its title and context, when it
@@ -194,10 +163,15 @@ class TaskRow extends ConsumerWidget {
     this.thumbnail = false,
     this.dense = false,
     this.sayUndated = true,
+    this.done = false,
     super.key,
   });
 
   final ActionItem item;
+
+  /// Shown as finished: the tick filled and the title struck. A task that was just completed stays
+  /// like this for a beat before it folds out of the list.
+  final bool done;
 
   /// Say "No date yet" on a task without a date. Off under the Someday heading, which already
   /// says it, so those rows read as a clean list of titles instead of a column of repeats.
@@ -225,6 +199,7 @@ class TaskRow extends ConsumerWidget {
         children: [
           CompleteRing(
             label: 'Mark done: ${item.title}',
+            done: done,
             onPressed: () => controller.markDone(item),
           ),
           const SizedBox(width: VesperMetrics.s1),
@@ -234,7 +209,11 @@ class TaskRow extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(item.title, style: type.bodyLarge.copyWith(fontSize: 15, height: 1.4)),
+                  StrikeText(
+                    item.title,
+                    style: type.bodyLarge.copyWith(fontSize: 15, height: 1.4),
+                    struck: done,
+                  ),
                   if (item.contextSnippet.isNotEmpty) ...[
                     const SizedBox(height: VesperMetrics.s1),
                     Text(
@@ -351,9 +330,12 @@ class _Swipe extends StatelessWidget {
 /// A micro-step on the calendar: its ring, its words and the goal it belongs to. It can be
 /// ticked off in one tap.
 class StepRow extends ConsumerWidget {
-  const StepRow({required this.entry, this.showDay = false, super.key});
+  const StepRow({required this.entry, this.showDay = false, this.done = false, super.key});
 
   final CalendarEntry entry;
+
+  /// Shown as finished, for the beat before the step folds out of the list.
+  final bool done;
 
   /// Say which day the step is on (the to-do stream), not only the time (the day panel).
   final bool showDay;
@@ -373,6 +355,7 @@ class StepRow extends ConsumerWidget {
         children: [
           CompleteRing(
             label: 'Mark step done: ${step.title}',
+            done: done,
             onPressed: () => ref
                 .read(actionItemsControllerProvider.notifier)
                 .send(
@@ -391,7 +374,11 @@ class StepRow extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(step.title, style: type.bodyLarge.copyWith(fontSize: 15, height: 1.4)),
+                  StrikeText(
+                    step.title,
+                    style: type.bodyLarge.copyWith(fontSize: 15, height: 1.4),
+                    struck: done,
+                  ),
                   const SizedBox(height: VesperMetrics.s1),
                   Text(
                     when == 'overdue' ? 'Missed, for ${item.title}' : '$when for ${item.title}',
@@ -425,17 +412,15 @@ class DoneRow extends ConsumerWidget {
         children: [
           const SizedBox(
             width: VesperMetrics.minTouchTarget - 8,
-            child: Center(
-              child: Icon(VesperIcons.done, size: 16, color: VesperColors.textSecondary),
-            ),
+            child: Center(child: TaskCheck(done: true, size: 16)),
           ),
           const SizedBox(width: VesperMetrics.s1),
           Expanded(
-            child: Text(
+            child: StrikeText(
               item.title,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: struck(type.bodyLarge.copyWith(fontSize: 14)),
+              style: type.bodyLarge.copyWith(fontSize: 14),
+              struck: true,
             ),
           ),
           const SizedBox(width: VesperMetrics.s2),

@@ -12,6 +12,7 @@ import '../features/stream/stream_screen.dart';
 import '../theme/vesper_metrics.dart';
 import 'motion.dart';
 import 'sections.dart';
+import 'shell/section_fader.dart';
 import 'shell/vesper_shell.dart';
 
 /// The root navigator, for dialogs opened from outside the widget tree (shortcuts).
@@ -23,8 +24,11 @@ GoRouter buildRouter({String initialLocation = '/stream'}) => GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: initialLocation,
   routes: [
-    StatefulShellRoute.indexedStack(
+    StatefulShellRoute(
       builder: (context, state, shell) => VesperShell(navigationShell: shell),
+      // The same stack of branches as indexedStack, with a soft fade between sections.
+      navigatorContainerBuilder: (context, shell, children) =>
+          SectionFader(currentIndex: shell.currentIndex, children: children),
       branches: [
         StatefulShellBranch(
           routes: [

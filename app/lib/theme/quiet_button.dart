@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'pressable.dart';
 import 'vesper_colors.dart';
 import 'vesper_metrics.dart';
+import 'vesper_motion.dart';
 import 'vesper_typography.dart';
 
 /// A secondary action: a hairline outline, an optional Lucide icon and a short label.
@@ -14,6 +15,7 @@ class QuietButton extends StatelessWidget {
     this.icon,
     this.semanticLabel,
     this.expand = false,
+    this.animateLabel = false,
     super.key,
   });
 
@@ -28,9 +30,14 @@ class QuietButton extends StatelessWidget {
   /// never wraps: it is cut with an ellipsis before it can.
   final bool expand;
 
+  /// A label that changes with the state of what it controls (Pin and Unpin) fades to its
+  /// replacement instead of snapping.
+  final bool animateLabel;
+
   @override
   Widget build(BuildContext context) {
     final type = VesperTypography.of(context);
+    final labelStyle = type.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600);
     return Pressable(
       onTap: onPressed,
       semanticLabel: semanticLabel ?? label,
@@ -48,21 +55,25 @@ class QuietButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: VesperMetrics.iconSmall, color: VesperColors.textPrimary),
+              IconSwap(icon!, size: VesperMetrics.iconSmall, color: VesperColors.textPrimary),
               const SizedBox(width: VesperMetrics.s2),
             ],
             if (expand)
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600),
-                ),
+                child: animateLabel
+                    ? LabelSwap(text: label, style: labelStyle, maxLines: 1)
+                    : Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: labelStyle,
+                      ),
               )
+            else if (animateLabel)
+              LabelSwap(text: label, style: labelStyle)
             else
-              Text(label, style: type.label.copyWith(fontSize: 13, fontWeight: FontWeight.w600)),
+              Text(label, style: labelStyle),
           ],
         ),
       ),

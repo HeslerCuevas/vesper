@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../expiry/expiry_controls.dart';
 import '../inspection/inspection_widgets.dart';
@@ -36,6 +39,7 @@ class ActionControlButton extends StatelessWidget {
     this.semanticLabel,
     this.selected = false,
     this.expand = false,
+    this.animateLabel = false,
     super.key,
   });
 
@@ -50,6 +54,10 @@ class ActionControlButton extends StatelessWidget {
   /// Fill the given width and match the 36 dp quiet button. The label is cut with an
   /// ellipsis before it can wrap.
   final bool expand;
+
+  /// A label that changes with the state of the thing it controls (an expiry time) fades to its
+  /// replacement instead of snapping.
+  final bool animateLabel;
 
   static const double height = 28;
 
@@ -79,8 +87,8 @@ class ActionControlButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(
-                icon,
+              IconSwap(
+                icon!,
                 size: expand ? VesperMetrics.iconSmall : 14,
                 color: VesperColors.textPrimary,
               ),
@@ -88,14 +96,18 @@ class ActionControlButton extends StatelessWidget {
             ],
             if (expand)
               Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyle,
-                ),
+                child: animateLabel
+                    ? LabelSwap(text: label, style: textStyle, maxLines: 1)
+                    : Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: textStyle,
+                      ),
               )
+            else if (animateLabel)
+              LabelSwap(text: label, style: textStyle)
             else
               Text(label, style: textStyle),
           ],
@@ -255,13 +267,6 @@ class ActionItemControls extends ConsumerWidget {
   }
 }
 
-/// A done item as a struck-through line.
-TextStyle struck(TextStyle base) => base.copyWith(
-  decoration: TextDecoration.lineThrough,
-  decorationColor: VesperColors.textSecondary,
-  color: VesperColors.textSecondary,
-);
-
 /// The drawer's "To do": up to two items with their controls, then `+N more`.
 class ActionItemsSection extends ConsumerStatefulWidget {
   const ActionItemsSection({required this.cardId, super.key});
@@ -313,7 +318,7 @@ class _ActionItemsSectionState extends ConsumerState<ActionItemsSection> {
   }
 }
 
-class _ItemTile extends StatelessWidget {
+class _ItemTile extends ConsumerWidget {
   const _ItemTile({required this.row, required this.now, required this.type});
 
   final ActionRow row;
@@ -321,9 +326,9 @@ class _ItemTile extends StatelessWidget {
   final VesperTypography type;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final item = row.item;
-    final done = !row.isOpen;
+    final struckThrough = !row.isOpen;
     final base = type.bodyLarge.copyWith(fontSize: 15);
     final status = row.isDone
         ? 'Done'
@@ -333,7 +338,32 @@ class _ItemTile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(item.title, style: done ? struck(base) : base),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // A picture of the state: the named buttons below are the accessible way to change it.
+            ExcludeSemantics(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  final controller = ref.read(actionItemsControllerProvider.notifier);
+                  if (row.isOpen) {
+                    unawaited(controller.markDone(item));
+                  } else if (row.isDone) {
+                    unawaited(controller.reopen(item));
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 2, right: VesperMetrics.s2, bottom: 2),
+                  child: TaskCheck(done: row.isDone, size: 18),
+                ),
+              ),
+            ),
+            Expanded(
+              child: StrikeText(item.title, style: base, struck: struckThrough),
+            ),
+          ],
+        ),
         const SizedBox(height: VesperMetrics.s1),
         Text(status, style: type.caption),
         GoalStepsPanel(item: item),
@@ -401,7 +431,9 @@ class CardActionSlot extends ConsumerWidget {
                 ExpiryControl(cardId: cardId),
               ],
             ] else ...[
-              Text(first.item.title, style: struck(type.caption)),
+              const TaskCheck(done: true, size: 14, animateOnMount: true),
+              const SizedBox(width: VesperMetrics.s2),
+              StrikeText(first.item.title, style: type.caption, struck: true, animateOnMount: true),
               const SizedBox(width: VesperMetrics.s3),
               UndoControl(row: first),
             ],

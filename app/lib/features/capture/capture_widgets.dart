@@ -15,6 +15,7 @@ import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import 'capture_controller.dart';
 import 'evp_waveform.dart';
@@ -491,6 +492,13 @@ class _MicButtonState extends ConsumerState<MicButton> {
   PointerDeviceKind _kind = PointerDeviceKind.mouse;
   bool _holding = false;
 
+  /// A pointer is down on the button: a terracotta ring answers it.
+  bool _pressed = false;
+
+  void _press({required bool down}) {
+    if (_pressed != down) setState(() => _pressed = down);
+  }
+
   bool get _touch => _kind == PointerDeviceKind.touch || _kind == PointerDeviceKind.stylus;
 
   CaptureController get _controller => ref.read(captureControllerProvider.notifier);
@@ -543,7 +551,12 @@ class _MicButtonState extends ConsumerState<MicButton> {
     // During a Brain Dump the Brain Dump control is the lit one; this stays a plain stop.
     final brainDump = ref.watch(captureControllerProvider.select((s) => s.brainDump));
     return Listener(
-      onPointerDown: (e) => _kind = e.kind,
+      onPointerDown: (e) {
+        _kind = e.kind;
+        _press(down: true);
+      },
+      onPointerUp: (_) => _press(down: false),
+      onPointerCancel: (_) => _press(down: false),
       child: GestureDetector(
         behavior: HitTestBehavior.translucent,
         // The button inside names itself and carries the tap; a screen reader toggles it. The
@@ -553,12 +566,15 @@ class _MicButtonState extends ConsumerState<MicButton> {
         onLongPressMoveUpdate: (d) => _holdMove(d.offsetFromOrigin),
         onLongPressEnd: (_) => unawaited(_holdEnd()),
         onLongPressCancel: () => unawaited(_holdEnd()),
-        child: _IconAction(
-          icon: VesperIcons.microphone,
-          label: recording ? 'Stop recording and capture' : 'Record a voice note',
-          size: widget.size,
-          active: recording && !brainDump,
-          onTap: () => unawaited(_tap()),
+        child: PressRing(
+          active: _pressed,
+          child: _IconAction(
+            icon: VesperIcons.microphone,
+            label: recording ? 'Stop recording and capture' : 'Record a voice note',
+            size: widget.size,
+            active: recording && !brainDump,
+            onTap: () => unawaited(_tap()),
+          ),
         ),
       ),
     );

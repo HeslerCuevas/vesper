@@ -30,6 +30,11 @@ abstract final class VesperColors {
   static const connection = Color(0xFFC85A3B);
   static const connectionGlow = Color(0xFFE2A857);
 
+  /// The warm terracotta (`#C85A3B`) and antique amber (`#E2A857`) of the small motion accents:
+  /// the tick of a finished task, its glow, the ring around the microphone.
+  static const motionTerracotta = connection;
+  static const motionAmber = connectionGlow;
+
   /// The hairline at [strength] of its normal alpha (1 = unchanged). Misted cards fade
   /// their border with this; it is still the hairline, never a second color.
   static Color hairlineAt(double strength) =>

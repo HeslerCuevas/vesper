@@ -7,6 +7,7 @@ import '../../data/actions/action_command_bus.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
 import '../actions/action_providers.dart';
@@ -179,21 +180,12 @@ class _StepLine extends ConsumerWidget {
                   ),
               child: Padding(
                 padding: const EdgeInsets.only(right: VesperMetrics.s2, top: 2, bottom: 2),
-                child: Icon(
-                  step.completed ? VesperIcons.taskDone : VesperIcons.taskOpen,
-                  size: VesperMetrics.iconSmall,
-                  color: step.completed ? VesperColors.textSecondary : VesperColors.textPrimary,
-                ),
+                child: TaskCheck(done: step.completed, size: VesperMetrics.iconSmall),
               ),
             ),
           ),
           Expanded(
-            child: Text(
-              step.title,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: step.completed ? struck(base) : base,
-            ),
+            child: StrikeText(step.title, maxLines: 2, style: base, struck: step.completed),
           ),
           const SizedBox(width: VesperMetrics.s2),
           Text(

@@ -11,6 +11,7 @@ import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_switch.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
@@ -109,6 +110,17 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
         );
   }
 
+  /// Changes whenever what Vesper read of [card] does, and not while the tags are being edited.
+  String _readKey(MemoryCard card) => [
+    DerivedSection.hasContent(card),
+    isDivining(card),
+    card.summary,
+    card.visualDescription,
+    card.ocrText,
+    card.structuredTable != null,
+    card.topicTags.join(','),
+  ].join('|');
+
   @override
   Widget build(BuildContext context) {
     final card = ref.watch(cardProvider(widget.cardId)).value;
@@ -157,7 +169,14 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                     GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () => _startEdit(card),
-                      child: Text(cardTitle(card), style: type.drawerTitle),
+                      // A title Vesper has just written arrives as a crossfade.
+                      child: DigestSwitcher(
+                        child: Text(
+                          cardTitle(card),
+                          key: ValueKey<String>(cardTitle(card)),
+                          style: type.drawerTitle,
+                        ),
+                      ),
                     ),
                   const SizedBox(height: VesperMetrics.s3),
                   _DetailActions(
@@ -185,23 +204,28 @@ class _MemoryDetailState extends ConsumerState<MemoryDetail> {
                     voice: isVoiceCard(card) ? EvpPlayer(card: card) : null,
                   ),
                   const InspectionHeading('As Vesper read it'),
-                  if (derivedShown)
-                    DerivedSection(
-                      card: card,
-                      editing: _editing,
-                      tags: _editing ? _tags : card.topicTags,
-                      onTagsChanged: (tags) => setState(() => _tags = tags),
-                    )
-                  else
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: VesperMetrics.s4),
-                      child: Text(
-                        isDivining(card)
-                            ? 'Vesper is still reading this.'
-                            : 'Nothing was added to this memory.',
-                        style: type.body,
-                      ),
+                  // What Vesper read arrives as a crossfade, not a snap.
+                  DigestSwitcher(
+                    child: KeyedSubtree(
+                      key: ValueKey<String>(_readKey(card)),
+                      child: derivedShown
+                          ? DerivedSection(
+                              card: card,
+                              editing: _editing,
+                              tags: _editing ? _tags : card.topicTags,
+                              onTagsChanged: (tags) => setState(() => _tags = tags),
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.only(bottom: VesperMetrics.s4),
+                              child: Text(
+                                isDivining(card)
+                                    ? 'Vesper is still reading this.'
+                                    : 'Nothing was added to this memory.',
+                                style: type.body,
+                              ),
+                            ),
                     ),
+                  ),
                   ConnectedMemoriesSlot(cardId: card.id),
                   ContradictionsSlot(cardId: card.id),
                   DossiersSlot(cardId: card.id),
@@ -240,6 +264,12 @@ class _PinRow extends ConsumerWidget {
       ),
       child: Row(
         children: [
+          IconSwap(
+            card.isPinned ? VesperIcons.pin : VesperIcons.unpin,
+            size: VesperMetrics.iconSmall,
+            color: card.isPinned ? VesperColors.accent : VesperColors.textSecondary,
+          ),
+          const SizedBox(width: VesperMetrics.s3),
           Expanded(child: Text('Keep this close to the surface', style: type.body)),
           VesperSwitch(
             label: 'Pin this memory',
@@ -297,6 +327,7 @@ class _DetailActions extends ConsumerWidget {
       label: card.isPinned ? 'Unpin' : 'Pin',
       icon: card.isPinned ? VesperIcons.unpin : VesperIcons.pin,
       expand: compact,
+      animateLabel: true,
       onPressed: () => ref.read(cardTriageProvider).togglePin(card.id),
     );
     // When it dissolves, and the presets 2h, 24h, 7d and Never.

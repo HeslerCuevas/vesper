@@ -22,6 +22,7 @@ import 'package:vesper/features/grimoire/task_row.dart';
 import 'package:vesper/features/grimoire/todo_stream.dart';
 import 'package:vesper/features/grimoire/undo_bar.dart';
 import 'package:vesper/features/inspection/inspection_view.dart';
+import 'package:vesper/theme/vesper_motion.dart';
 import 'package:vesper_core/vesper_core.dart';
 
 import '../support/app_harness.dart';
@@ -64,6 +65,10 @@ Future<void> frames(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 500));
 }
+
+/// Whether the title that [text] finds is drawn with its strikethrough.
+bool struckOf(WidgetTester tester, Finder text) =>
+    tester.widget<StrikeText>(find.ancestor(of: text, matching: find.byType(StrikeText))).struck;
 
 Future<void> settle(WidgetTester tester) async {
   await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));
@@ -407,6 +412,8 @@ void main() {
       _clockNow = DateTime(2025, 11, 20, 0, 1);
       await tester.pump(const Duration(seconds: 31));
       await tester.pump(const Duration(milliseconds: 100));
+      // It opens into Today over a moment.
+      await frames(tester);
       expect(y('Phone Maya'), lessThan(y('Upcoming')), reason: 'now in Today');
       expect(y('Phone Maya'), greaterThan(y('Today')));
     });
@@ -415,8 +422,12 @@ void main() {
       final p = await pumpGrimoire(tester);
       expect(inTodo(find.text('Done today')), findsNothing, reason: 'nothing done yet');
       await tapVisible(tester, inTodo(find.bySemanticsLabel('Mark done: Think about a gift')));
-      await frames(tester);
+      await tester.pump();
       expect(p.bus.commands.single, isA<Complete>());
+      // The row stays where it was for a beat, struck through, before it folds away.
+      expect(struckOf(tester, inTodo(find.text('Think about a gift'))), isTrue);
+      await frames(tester);
+      await frames(tester);
       expect(inTodo(find.text('Think about a gift')), findsNothing);
       expect(inTodo(find.text('Done today')), findsOneWidget);
       expect(find.byType(DoneRow), findsNothing, reason: 'folded');
@@ -611,6 +622,10 @@ void main() {
       );
       await tester.pump();
 
+      // It is struck at once and leaves once its row has folded away.
+      expect(struckOf(tester, inTodo(find.text('Buy concert tickets'))), isTrue);
+      await frames(tester);
+      await frames(tester);
       expect(
         inTodo(find.text('Buy concert tickets')),
         findsNothing,
@@ -640,7 +655,7 @@ void main() {
 
       final title = find.descendant(of: drawer, matching: find.text('Buy concert tickets'));
       expect(title, findsOneWidget);
-      expect(tester.widget<Text>(title).style!.decoration, TextDecoration.lineThrough);
+      expect(struckOf(tester, title), isTrue);
       expect(find.descendant(of: drawer, matching: find.text('Done')), findsOneWidget);
     });
 

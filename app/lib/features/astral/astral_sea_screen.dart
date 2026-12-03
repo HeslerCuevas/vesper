@@ -19,6 +19,7 @@ import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../inspection/inspection_actions.dart';
 import '../search/search_controller.dart';
@@ -67,6 +68,9 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
   Size? _lastSize;
 
   AstralView _view = AstralView.map;
+
+  /// The view was changed by a person, so the new one fades in (the first one does not).
+  bool _viewSwitched = false;
 
   /// The constellation chosen with a filter pill, or null for all.
   int? _activeCluster;
@@ -183,6 +187,7 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
   /// "Show on map" from a constellation card.
   void _showOnMap(int cluster) {
     setState(() {
+      _viewSwitched = true;
       _view = AstralView.map;
       _activeCluster = cluster;
       _pendingCluster = cluster;
@@ -350,7 +355,13 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
       ],
     );
     final searchBox = SearchField(showShortcut: false, focusNode: _searchFocus);
-    final toggle = AstralViewToggle(view: _view, onChanged: (v) => setState(() => _view = v));
+    final toggle = AstralViewToggle(
+      view: _view,
+      onChanged: (v) => setState(() {
+        _viewSwitched = true;
+        _view = v;
+      }),
+    );
     return SafeArea(
       bottom: false,
       child: Column(
@@ -396,178 +407,186 @@ class _AstralSeaScreenState extends ConsumerState<AstralSeaScreen>
               ),
             ),
           Expanded(
-            child: live == null
-                ? const SizedBox.expand()
-                : _view == AstralView.clusters
-                ? AstralClusterCards(
-                    scene: live,
-                    bottomPadding: bottomInset,
-                    onShowOnMap: _showOnMap,
-                    onOpenMemory: (id) {
-                      ref.read(selectedCardIdProvider.notifier).select(id);
-                      _openSelected(id);
-                    },
-                  )
-                : LayoutBuilder(
-                    builder: (context, constraints) {
-                      final size = constraints.biggest;
-                      _camera.attachViewport(size);
-                      if (!_fitted) {
-                        _fitted = true;
-                        _lastSize = size;
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) _fit(live);
-                        });
-                      } else if (size != _lastSize) {
-                        _lastSize = size;
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) _applyBounds(live);
-                        });
-                      }
-                      final pending = _pendingCluster;
-                      if (pending != null) {
-                        _pendingCluster = null;
-                        WidgetsBinding.instance.addPostFrameCallback((_) {
-                          if (mounted) _selectCluster(pending, live);
-                        });
-                      }
-                      final selectedIndex = selectedId == null ? null : live.indexOf[selectedId];
-                      final sealIndex = _selectedSeal != null && _selectedSeal! < live.seals.length
-                          ? _selectedSeal
-                          : null;
-                      final focus =
-                          _hover ??
-                          (sealIndex != null
-                              ? AstralFocus.seal(sealIndex)
-                              : (selectedIndex != null ? AstralFocus.star(selectedIndex) : null));
-                      final hasPreview =
-                          sealIndex != null ||
-                          (selectedId != null && live.indexOf.containsKey(selectedId));
-                      return Stack(
-                        children: [
-                          Positioned.fill(
-                            child: _MapSurface(
-                              camera: _camera,
-                              focus: _mapFocus,
-                              onKey: _onKey,
-                              onTap: (at) => _onTap(at, live),
-                              onHover: (at) => _onHover(at, live),
-                              onExit: () {
-                                if (_hover != null) setState(() => _hover = null);
-                              },
-                              onScaleStart: () {
-                                _fly.stop();
-                                _lastScale = 1;
-                              },
-                              onScale: (details) {
-                                _camera.panByScreen(details.focalPointDelta);
-                                if (details.scale != 1) {
-                                  _camera.zoomAt(
-                                    details.localFocalPoint,
-                                    details.scale / _lastScale,
-                                  );
-                                  _lastScale = details.scale;
-                                }
-                              },
-                              label:
-                                  'Constellations map: ${live.length} memories in '
-                                  '${live.clusters.length} constellations. Arrow keys pan, plus '
-                                  'and minus zoom, zero shows everything.',
-                              child: RepaintBoundary(
-                                child: CustomPaint(
-                                  painter: AstralSeaPainter(
-                                    scene: live,
-                                    camera: _camera,
-                                    cache: _cache,
-                                    labelStyle: type.label.copyWith(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
+            // Switching between the map and the cluster cards is a soft 200 ms fade.
+            child: EntranceFade(
+              key: ValueKey<AstralView>(_view),
+              play: _viewSwitched,
+              offset: 0,
+              duration: VesperMotion.fade,
+              child: live == null
+                  ? const SizedBox.expand()
+                  : _view == AstralView.clusters
+                  ? AstralClusterCards(
+                      scene: live,
+                      bottomPadding: bottomInset,
+                      onShowOnMap: _showOnMap,
+                      onOpenMemory: (id) {
+                        ref.read(selectedCardIdProvider.notifier).select(id);
+                        _openSelected(id);
+                      },
+                    )
+                  : LayoutBuilder(
+                      builder: (context, constraints) {
+                        final size = constraints.biggest;
+                        _camera.attachViewport(size);
+                        if (!_fitted) {
+                          _fitted = true;
+                          _lastSize = size;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _fit(live);
+                          });
+                        } else if (size != _lastSize) {
+                          _lastSize = size;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _applyBounds(live);
+                          });
+                        }
+                        final pending = _pendingCluster;
+                        if (pending != null) {
+                          _pendingCluster = null;
+                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                            if (mounted) _selectCluster(pending, live);
+                          });
+                        }
+                        final selectedIndex = selectedId == null ? null : live.indexOf[selectedId];
+                        final sealIndex =
+                            _selectedSeal != null && _selectedSeal! < live.seals.length
+                            ? _selectedSeal
+                            : null;
+                        final focus =
+                            _hover ??
+                            (sealIndex != null
+                                ? AstralFocus.seal(sealIndex)
+                                : (selectedIndex != null ? AstralFocus.star(selectedIndex) : null));
+                        final hasPreview =
+                            sealIndex != null ||
+                            (selectedId != null && live.indexOf.containsKey(selectedId));
+                        return Stack(
+                          children: [
+                            Positioned.fill(
+                              child: _MapSurface(
+                                camera: _camera,
+                                focus: _mapFocus,
+                                onKey: _onKey,
+                                onTap: (at) => _onTap(at, live),
+                                onHover: (at) => _onHover(at, live),
+                                onExit: () {
+                                  if (_hover != null) setState(() => _hover = null);
+                                },
+                                onScaleStart: () {
+                                  _fly.stop();
+                                  _lastScale = 1;
+                                },
+                                onScale: (details) {
+                                  _camera.panByScreen(details.focalPointDelta);
+                                  if (details.scale != 1) {
+                                    _camera.zoomAt(
+                                      details.localFocalPoint,
+                                      details.scale / _lastScale,
+                                    );
+                                    _lastScale = details.scale;
+                                  }
+                                },
+                                label:
+                                    'Constellations map: ${live.length} memories in '
+                                    '${live.clusters.length} constellations. Arrow keys pan, plus '
+                                    'and minus zoom, zero shows everything.',
+                                child: RepaintBoundary(
+                                  child: CustomPaint(
+                                    painter: AstralSeaPainter(
+                                      scene: live,
+                                      camera: _camera,
+                                      cache: _cache,
+                                      labelStyle: type.label.copyWith(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                      countStyle: type.caption.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                        color: VesperColors.textSecondary,
+                                      ),
+                                      captionStyle: type.caption,
+                                      sealStyle: type.cardTitle.copyWith(
+                                        fontSize: 12,
+                                        height: 1,
+                                        fontWeight: FontWeight.w600,
+                                        color: VesperColors.onAccentFill,
+                                      ),
+                                      clock: reduced ? null : AmbientClockScope.maybeOf(context),
+                                      highlight: highlight,
+                                      selected: selectedIndex,
+                                      focus: focus,
+                                      activeCluster: _activeCluster,
+                                      reducedMotion: reduced,
                                     ),
-                                    countStyle: type.caption.copyWith(
-                                      fontWeight: FontWeight.w600,
-                                      color: VesperColors.textSecondary,
-                                    ),
-                                    captionStyle: type.caption,
-                                    sealStyle: type.cardTitle.copyWith(
-                                      fontSize: 12,
-                                      height: 1,
-                                      fontWeight: FontWeight.w600,
-                                      color: VesperColors.onAccentFill,
-                                    ),
-                                    clock: reduced ? null : AmbientClockScope.maybeOf(context),
-                                    highlight: highlight,
-                                    selected: selectedIndex,
-                                    focus: focus,
-                                    activeCluster: _activeCluster,
-                                    reducedMotion: reduced,
+                                    size: Size.infinite,
                                   ),
-                                  size: Size.infinite,
                                 ),
                               ),
                             ),
-                          ),
-                          // Stars thin out under the header instead of running into it.
-                          const Positioned(top: 0, left: 0, right: 0, child: TopFade()),
-                          Positioned(
-                            top: VesperMetrics.s2,
-                            right: pad,
-                            child: _ZoomControls(
-                              onIn: () => _camera.zoomBy(1.4),
-                              onOut: () => _camera.zoomBy(1 / 1.4),
-                              onFit: () => _fit(live),
-                            ),
-                          ),
-                          // The Serendipity pill and the preview share one column, the pill on top,
-                          // so neither can cover the other, and both rest above the bottom bar.
-                          if (bottle || hasPreview)
+                            // Stars thin out under the header instead of running into it.
+                            const Positioned(top: 0, left: 0, right: 0, child: TopFade()),
                             Positioned(
-                              left: pad,
+                              top: VesperMetrics.s2,
                               right: pad,
-                              bottom: bp.isCompact ? 96 : VesperMetrics.s6,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (bottle)
-                                    Align(
-                                      alignment: Alignment.centerRight,
-                                      child: AstralSerendipityPill(
-                                        onOpen: () =>
-                                            unawaited(openSerendipityBottle(context, ref)),
-                                      ),
-                                    ),
-                                  if (bottle && hasPreview)
-                                    const SizedBox(height: VesperMetrics.s3),
-                                  if (sealIndex != null)
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: _SealPreview(
-                                        seal: live.seals[sealIndex],
-                                        onOpen: () =>
-                                            context.go('/dossiers/${live.seals[sealIndex].id}'),
-                                        onClose: () => setState(() => _selectedSeal = null),
-                                      ),
-                                    )
-                                  else if (selectedId != null &&
-                                      live.indexOf.containsKey(selectedId))
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: _Preview(
-                                        cardId: selectedId,
-                                        onOpen: () => _openSelected(selectedId),
-                                        onClose: () {
-                                          ref.read(astralInspectingProvider.notifier).close();
-                                          ref.read(selectedCardIdProvider.notifier).select(null);
-                                        },
-                                      ),
-                                    ),
-                                ],
+                              child: _ZoomControls(
+                                onIn: () => _camera.zoomBy(1.4),
+                                onOut: () => _camera.zoomBy(1 / 1.4),
+                                onFit: () => _fit(live),
                               ),
                             ),
-                        ],
-                      );
-                    },
-                  ),
+                            // The Serendipity pill and the preview share one column, the pill on top,
+                            // so neither can cover the other, and both rest above the bottom bar.
+                            if (bottle || hasPreview)
+                              Positioned(
+                                left: pad,
+                                right: pad,
+                                bottom: bp.isCompact ? 96 : VesperMetrics.s6,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    if (bottle)
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: AstralSerendipityPill(
+                                          onOpen: () =>
+                                              unawaited(openSerendipityBottle(context, ref)),
+                                        ),
+                                      ),
+                                    if (bottle && hasPreview)
+                                      const SizedBox(height: VesperMetrics.s3),
+                                    if (sealIndex != null)
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: _SealPreview(
+                                          seal: live.seals[sealIndex],
+                                          onOpen: () =>
+                                              context.go('/dossiers/${live.seals[sealIndex].id}'),
+                                          onClose: () => setState(() => _selectedSeal = null),
+                                        ),
+                                      )
+                                    else if (selectedId != null &&
+                                        live.indexOf.containsKey(selectedId))
+                                      Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: _Preview(
+                                          cardId: selectedId,
+                                          onOpen: () => _openSelected(selectedId),
+                                          onClose: () {
+                                            ref.read(astralInspectingProvider.notifier).close();
+                                            ref.read(selectedCardIdProvider.notifier).select(null);
+                                          },
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                          ],
+                        );
+                      },
+                    ),
+            ),
           ),
         ],
       ),

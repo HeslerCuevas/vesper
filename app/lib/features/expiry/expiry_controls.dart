@@ -77,6 +77,7 @@ class ExpiryControl extends ConsumerWidget {
         label: label,
         icon: VesperIcons.expiry,
         expand: expand,
+        animateLabel: true,
         semanticLabel: 'Change when this memory expires. Now: $label',
         onPressed: () => showExpiryMenu(anchor, ref, cardId),
       ),

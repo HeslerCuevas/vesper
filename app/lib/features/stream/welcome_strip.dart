@@ -11,6 +11,7 @@ import '../../theme/quiet_button.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../inspection/inspection_actions.dart';
 import '../search/search_controller.dart';
@@ -32,8 +33,18 @@ class WelcomeStrip extends ConsumerWidget {
       'This is a guest vault. Drop anything below, and Vesper organizes it for you.';
 
   @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      BannerCollapse(visible: ref.watch(welcomeVisibleProvider), child: const _WelcomeBody());
+}
+
+class _WelcomeBody extends ConsumerWidget {
+  const _WelcomeBody();
+
+  static const buttonGap = WelcomeStrip.buttonGap;
+  static const message = WelcomeStrip.message;
+
+  @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(welcomeVisibleProvider)) return const SizedBox.shrink();
     final type = VesperTypography.of(context);
     // The memory that is about to fade, if it has not gone yet.
     final expiringId = ref.watch(

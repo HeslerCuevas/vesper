@@ -14,6 +14,7 @@ import '../../theme/pressable.dart';
 import '../../theme/vesper_colors.dart';
 import '../../theme/vesper_icons.dart';
 import '../../theme/vesper_metrics.dart';
+import '../../theme/vesper_motion.dart';
 import '../../theme/vesper_typography.dart';
 import '../actions/action_controls.dart';
 import '../compile/selection_controller.dart';
@@ -130,21 +131,25 @@ class IndexCard extends ConsumerWidget {
                         inBand ||
                         pressLit ||
                         highlight != null;
-                    return TweenAnimationBuilder<double>(
-                      tween: Tween<double>(end: lit ? 1.0 : decayed),
-                      duration: reduced ? Duration.zero : VesperMetrics.micro,
-                      curve: VesperMetrics.microCurve,
-                      builder: (context, prominence, _) => _CardBody(
-                        model: model,
-                        now: now,
-                        prominence: prominence,
-                        urgency: urgency,
-                        raised: state.hovered || selected || pulsing || picked,
-                        picked: picked,
-                        picking: picking,
-                        showControls: state.hovered || state.focused,
-                        fillHeight: fillHeight,
-                        highlight: highlight,
+                    // The card gives a little under a finger, then lets go.
+                    return PressScale(
+                      pressed: state.pressed,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(end: lit ? 1.0 : decayed),
+                        duration: reduced ? Duration.zero : VesperMetrics.micro,
+                        curve: VesperMetrics.microCurve,
+                        builder: (context, prominence, _) => _CardBody(
+                          model: model,
+                          now: now,
+                          prominence: prominence,
+                          urgency: urgency,
+                          raised: state.hovered || selected || pulsing || picked,
+                          picked: picked,
+                          picking: picking,
+                          showControls: state.hovered || state.focused,
+                          fillHeight: fillHeight,
+                          highlight: highlight,
+                        ),
                       ),
                     );
                   },
@@ -266,11 +271,17 @@ class _CardBody extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  HighlightedText(
-                    model.title,
-                    spans: Highlighter.spans(model.title, terms),
-                    style: mistedStyle(type.cardTitle, TextRole.primary, prominence),
-                    maxLines: 2,
+                  // A title Vesper writes after reading the memory arrives as a crossfade.
+                  DigestSwitcher(
+                    child: KeyedSubtree(
+                      key: ValueKey<String>(model.title),
+                      child: HighlightedText(
+                        model.title,
+                        spans: Highlighter.spans(model.title, terms),
+                        style: mistedStyle(type.cardTitle, TextRole.primary, prominence),
+                        maxLines: 2,
+                      ),
+                    ),
                   ),
                   if (link != null) ...[
                     const SizedBox(height: VesperMetrics.s2),
@@ -286,11 +297,17 @@ class _CardBody extends StatelessWidget {
                   ],
                   if (showExcerpt) ...[
                     const SizedBox(height: VesperMetrics.s3),
-                    HighlightedText(
-                      snippet?.text ?? excerpt,
-                      spans: snippet?.spans ?? excerptSpans,
-                      style: mistedStyle(type.body, TextRole.secondary, prominence),
-                      maxLines: 2,
+                    DigestSwitcher(
+                      child: KeyedSubtree(
+                        // Keyed by the memory's own words, so a search highlight never fades.
+                        key: ValueKey<String>(excerpt),
+                        child: HighlightedText(
+                          snippet?.text ?? excerpt,
+                          spans: snippet?.spans ?? excerptSpans,
+                          style: mistedStyle(type.body, TextRole.secondary, prominence),
+                          maxLines: 2,
+                        ),
+                      ),
                     ),
                     if (highlight?.seekSec != null) ...[
                       const SizedBox(height: VesperMetrics.s2),
